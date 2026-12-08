@@ -1,0 +1,291 @@
+<style>
+  .founders {
+    padding: var(--fd-pad-top) 24px var(--fd-pad-bottom);
+  }
+  .founders .founders_inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 5fr 6fr;
+    align-items: center;
+    gap: 80px;
+  }
+  .founders.is-reversed .founders_media { order: 2; }
+  .founders .founders_media {
+    margin: 0;
+    overflow: hidden;
+  }
+  .founders .founders_img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .founders .founders_media--ratio .founders_img {
+    aspect-ratio: var(--fd-ratio);
+    object-fit: cover;
+  }
+  .founders .founders_placeholder svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #ebe9e5;
+  }
+  .founders .founders_box {
+    background: var(--fd-box-bg);
+    color: var(--fd-box-text);
+    padding: 28px 24px 24px;
+  }
+  .founders .founders_eyebrow {
+    margin: 0 0 14px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+  }
+  .founders .founders_heading {
+    margin: 0 0 20px;
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.15;
+    text-transform: uppercase;
+    color: inherit;
+  }
+  .founders .founders_text {
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .founders .founders_text p {
+    margin: 0 0 10px;
+  }
+  .founders .founders_text p:last-child {
+    margin-bottom: 0;
+  }
+  .founders .founders_buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .founders .founders_btn {
+    display: inline-block;
+    padding: 14px 34px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    text-decoration: none;
+    text-align: center;
+    border: 1px solid transparent;
+    transition: opacity 0.2s, background-color 0.2s, color 0.2s;
+  }
+  .founders .founders_btn--primary {
+    background: #000;
+    color: #fff;
+  }
+  .founders .founders_btn--secondary {
+    background: #fff;
+    color: #000;
+  }
+  .founders .founders_btn:hover {
+    opacity: 0.85;
+  }
+  .founders .founders_btn:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+  @media (max-width: 989px) {
+    .founders .founders_inner {
+      gap: 40px;
+    }
+  }
+  @media (max-width: 749px) {
+    .founders {
+      padding-inline: 16px;
+    }
+    .founders .founders_inner {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .founders.is-reversed .founders_media {
+      order: 0;
+    }
+    .founders .founders_heading {
+      font-size: 22px;
+    }
+    .founders .founders_btn {
+      flex: 1 1 auto;
+    }
+  }
+</style>
+
+{%- liquid
+  assign ratio = section.settings.image_ratio
+-%}
+
+<section class="founders{% if section.settings.reverse %} is-reversed{% endif %}"
+  style=" --fd-box-bg: {{ section.settings.box_bg }}; --fd-box-text: {{ section.settings.box_text }}; --fd-pad-top: {{ section.settings.padding_top }}px; --fd-pad-bottom: {{ section.settings.padding_bottom }}px; {% if ratio != 'adapt' %}--fd-ratio: {{ ratio }};{% endif %}">
+  <div class="founders_inner">
+    <div class="founders_media{% if ratio != 'adapt' %} founders_media--ratio{% endif %}">
+      {%- if section.settings.image != blank -%}
+        {{ section.settings.image | image_url: width: 1400 | image_tag: loading: 'lazy', widths: '400, 600, 800, 1000, 1400', sizes: '(min-width: 990px) 45vw, 100vw', alt: section.settings.image.alt | default: section.settings.heading, class: 'founders_img' }}
+      {%- else -%}
+        <div class="founders_placeholder">{{ 'lifestyle-1' | placeholder_svg_tag }}</div>
+      {%- endif -%}
+    </div>
+    <div class="founders_box">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="founders_eyebrow">{{ section.settings.eyebrow }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="founders_heading">{{ section.settings.heading }}</h2>
+      {%- endif -%}
+      {%- if section.settings.text != blank -%}
+        <div class="founders_text">{{ section.settings.text }}</div>
+      {%- endif -%}
+      {%- if section.settings.button_1_label != blank or section.settings.button_2_label != blank -%}
+        <div class="founders_buttons">
+          {%- if section.settings.button_1_label != blank -%}
+            <a href="{{ section.settings.button_1_link | default: '#' }}" class="founders_btn founders_btn--primary">
+              {{- section.settings.button_1_label -}}
+            </a>
+          {%- endif -%}
+          {%- if section.settings.button_2_label != blank -%}
+            <a href="{{ section.settings.button_2_link | default: '#' }}" class="founders_btn founders_btn--secondary">
+              {{- section.settings.button_2_label -}}
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Founders",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image shape",
+      "options": [
+        { "value": "adapt", "label": "Keep original shape" },
+        { "value": "4 / 3", "label": "Landscape (4:3)" },
+        { "value": "1 / 1", "label": "Square" },
+        { "value": "4 / 5", "label": "Portrait (4:5)" }
+      ],
+      "default": "adapt"
+    },
+    {
+      "type": "checkbox",
+      "id": "reverse",
+      "label": "Show image on the right",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Text box"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Small title",
+      "default": "Show Tote Founders"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "The right size bag"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Show Tote was founded in 2024 by childhood friends Christine Kane &amp; Deborah Bowles. A music manager and lover respectively, Christine &amp; Deborah know first-hand the frustration that comes from being turned away from a concert for having the wrong-size bag. They made it their mission to ensure that everyone can find the right-size bag to feel confident and free while expressing their own personal style.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Buttons"
+    },
+    {
+      "type": "text",
+      "id": "button_1_label",
+      "label": "Button 1 text (black)",
+      "default": "Shop the bags"
+    },
+    {
+      "type": "url",
+      "id": "button_1_link",
+      "label": "Button 1 link"
+    },
+    {
+      "type": "text",
+      "id": "button_2_label",
+      "label": "Button 2 text (white)",
+      "default": "Search your venue"
+    },
+    {
+      "type": "url",
+      "id": "button_2_link",
+      "label": "Button 2 link"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "box_bg",
+      "label": "Text box background",
+      "default": "#6b1f14"
+    },
+    {
+      "type": "color",
+      "id": "box_text",
+      "label": "Text box text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    }
+  ],
+  "presets": [
+    {
+      "name": "Founders"
+    }
+  ]
+}
+{% endschema %}
