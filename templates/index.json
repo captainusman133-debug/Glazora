@@ -6,329 +6,280 @@
  * or related systems. Please exercise caution as any changes
  * made to this file may be overwritten.
  * ------------------------------------------------------------
- */
-{
+ */{
   "sections": {
-    "banner_nBjQLL": {
-      "type": "banner",
-      "name": "Custom Banner",
-      "settings": {
-        "headline": "Our Newest Collection is Here",
-        "description": "Breeze through security with refined silhouettes and fresh colors, specially designed for every event on your calendar.",
-        "banner_text": "FIND YOUR VENUE",
-        "btn_link": "",
-        "banner_text_2": "SHOP BAGS",
-        "btn_link_2": "",
-        "bg_image": "shopify://shop_images/Hero_Group_Shot.webp",
-        "banner_sign": "shopify://shop_images/write.webp",
-        "bg_color": "#171c20",
-        "heading_color": "#ffffff",
-        "heading_size": 44,
-        "heading_weight": 600,
-        "text_color": "#ffffff",
-        "text_size": 20,
-        "button_bg": "#ffffff",
-        "button_text": "#111111",
-        "button_border": "#ffffff",
-        "button_hover_bg": "#111111",
-        "button_hover_text": "#ffffff",
-        "button_hover_border": "#ffffff",
-        "button_border_width": 0,
-        "button_width": 200,
-        "button_height": 46,
-        "button_font_size": 14,
-        "button_font_weight": 600,
-        "banner_height": 600,
-        "content_width": 600,
-        "sign_width": 300,
-        "padding_top": 0,
-        "padding_bottom": 0,
-        "mobile_banner_height": 600,
-        "mobile_heading_size": 32,
-        "mobile_text_size": 16,
-        "mobile_sign_width": 180,
-        "mobile_padding_top": 0,
-        "mobile_padding_bottom": 0,
-        "mobile_bg_position": "center center"
-      }
-    },
-    "product_slider_hMCffB": {
-      "type": "product-slider",
+    "hero_jVaWmY": {
+      "type": "hero",
       "blocks": {
-        "tab_FhNHNH": {
-          "type": "tab",
+        "text_YLPk4p": {
+          "type": "text",
+          "name": "t:names.heading",
           "settings": {
-            "tab_title": "Best sellers",
-            "description": "<p>The styles everyone's reaching for. Venue-approved, elegantly crafted, and made to move with you.</p>",
-            "shop_all_link": "",
-            "source": "collection",
-            "collection": "best-sellers",
-            "products": [],
-            "products_limit": 12
-          }
+            "text": "<p>Browse our latest products</p>",
+            "text_color": "{{ settings.color_palette.background }}",
+            "width": "fit-content",
+            "max_width": "normal",
+            "alignment": "left",
+            "type_preset": "h2",
+            "font": "var(--font-body--family)",
+            "font_size": "1rem",
+            "line_height": "normal",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
         },
-        "tab_cPHNqz": {
-          "type": "tab",
+        "button_H9gpTf": {
+          "type": "button",
+          "name": "t:names.button",
           "settings": {
-            "tab_title": "Leather bags",
-            "description": "<p>The styles everyone's reaching for. Venue-approved, elegantly crafted, and made to move with you.</p>",
-            "shop_all_link": "",
-            "source": "collection",
-            "collection": "custom-collection",
-            "products": [],
-            "products_limit": 12
-          }
-        },
-        "tab_nEVL4D": {
-          "type": "tab",
-          "settings": {
-            "tab_title": "Clear bags",
-            "description": "<p>The styles everyone's reaching for. Venue-approved, elegantly crafted, and made to move with you.</p>",
-            "shop_all_link": "",
-            "source": "collection",
-            "collection": "",
-            "products": [
-              "aag-e-jisam",
-              "antique-drawers",
-              "asool",
-              "baadlaav",
-              "leather-anchor",
-              "chain-bracelet"
-            ],
-            "products_limit": 12
-          }
-        },
-        "tab_Qbrmn9": {
-          "type": "tab",
-          "settings": {
-            "tab_title": "Accessories",
-            "description": "<p>The styles everyone's reaching for. Venue-approved, elegantly crafted, and made to move with you.</p>",
-            "shop_all_link": "",
-            "source": "collection",
-            "collection": "mens-tanks",
-            "products": [],
-            "products_limit": 12
-          }
+            "label": "Shop all",
+            "link": "shopify://collections/all",
+            "open_in_new_tab": false,
+            "style_class": "button-custom",
+            "custom_button_background": "rgba(0,0,0,0)",
+            "custom_button_text": "{{ settings.color_palette.background }}",
+            "custom_button_border": "{{ settings.color_palette.background }}",
+            "width": "fit-content",
+            "custom_width": 100,
+            "width_mobile": "fit-content",
+            "custom_width_mobile": 100
+          },
+          "blocks": {}
         }
       },
       "block_order": [
-        "tab_FhNHNH",
-        "tab_cPHNqz",
-        "tab_nEVL4D",
-        "tab_Qbrmn9"
+        "text_YLPk4p",
+        "button_H9gpTf"
       ],
-      "name": "Tabbed product slider",
+      "name": "t:names.hero",
       "settings": {
-        "tablist_label": "Product categories",
-        "shop_all_label": "Shop all",
-        "products_per_view": 4,
-        "badge_tag": "fits-most-venues",
-        "badge_text": "Fits Most Venues",
-        "accent_color": "#6b1f14",
-        "card_bg": "#dcd8cd",
-        "sale_color": "#6b1f14",
-        "padding_top": 24,
-        "padding_bottom": 24
+        "media_type_1": "image",
+        "media_type_2": "image",
+        "stack_media_on_mobile": false,
+        "custom_mobile_media": false,
+        "media_type_1_mobile": "image",
+        "media_type_2_mobile": "image",
+        "open_in_new_tab": false,
+        "content_direction": "column",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "space-between",
+        "vertical_alignment": "flex-end",
+        "align_baseline": true,
+        "horizontal_alignment_flex_direction_column": "center",
+        "vertical_alignment_flex_direction_column": "flex-end",
+        "gap": 24,
+        "section_width": "page-width",
+        "section_height": "medium",
+        "section_height_custom": 50,
+        "background_color": "rgba(0,0,0,0)",
+        "toggle_overlay": true,
+        "overlay_color": "#12121266",
+        "overlay_style": "solid",
+        "gradient_direction": "to bottom",
+        "blurred_reflection": false,
+        "reflection_opacity": 75,
+        "padding-block-start": 100,
+        "padding-block-end": 72
       }
     },
-    "product_spotlight_fBd3eY": {
-      "type": "product-spotlight",
-      "name": "Product spotlight split",
-      "settings": {
-        "product": "jurrat",
-        "heading": "Streamlined. Secure.<br> Surprisingly roomy.",
-        "button_label": "Shop phone size bags",
-        "image": "shopify://shop_images/sda.webp",
-        "reverse": false,
-        "left_width": 50,
-        "min_height": 700,
-        "badge_tag": "fits-most-venues",
-        "badge_text": "Fits Most Venues",
-        "bg_color": "#6b1f14",
-        "text_color": "#ffffff",
-        "card_bg": "#dcd8cd",
-        "sale_color": "#6b1f14"
-      }
-    },
-    "as_seen_on_g6KQx6": {
-      "type": "as-seen-on",
+    "product_list_fa6P9H": {
+      "type": "product-list",
       "blocks": {
-        "slide_JeDrfh": {
-          "type": "slide",
+        "static-header": {
+          "type": "_product-list-content",
+          "name": "t:names.header",
+          "static": true,
           "settings": {
-            "image": "shopify://shop_images/baeth_11.webp",
-            "link": "shopify://collections/all"
-          }
+            "content_direction": "row",
+            "vertical_on_mobile": false,
+            "horizontal_alignment": "space-between",
+            "vertical_alignment": "flex-end",
+            "align_baseline": true,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 12,
+            "width": "fill",
+            "custom_width": 100,
+            "width_mobile": "fill",
+            "custom_width_mobile": 100,
+            "height": "fit",
+            "custom_height": 100,
+            "background_media": "none",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "product_list_text_YFtzcL": {
+              "type": "_product-list-text",
+              "name": "t:names.collection_title",
+              "settings": {
+                "text": "<h3>{{ closest.collection.title }}</h3>",
+                "width": "fit-content",
+                "max_width": "normal",
+                "alignment": "left",
+                "type_preset": "h4",
+                "font": "var(--font-body--family)",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "product_list_button_MWeP9V": {
+              "type": "_product-list-button",
+              "name": "t:names.product_list_button",
+              "settings": {
+                "label": "View all",
+                "open_in_new_tab": false,
+                "style_class": "link",
+                "width": "fit-content",
+                "custom_width": 100,
+                "width_mobile": "fit-content",
+                "custom_width_mobile": 100
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "product_list_text_YFtzcL",
+            "product_list_button_MWeP9V"
+          ]
         },
-        "slide_jy3DqM": {
-          "type": "slide",
+        "static-product-card": {
+          "type": "_product-card",
+          "name": "t:names.product_card",
+          "static": true,
           "settings": {
-            "image": "shopify://shop_images/baeth_11.webp",
-            "link": "shopify://collections/all"
-          }
-        },
-        "slide_f9zddn": {
-          "type": "slide",
-          "settings": {
-            "image": "shopify://shop_images/baeth_11.webp",
-            "link": "shopify://collections/all"
-          }
-        },
-        "slide_jDiLVd": {
-          "type": "slide",
-          "settings": {
-            "image": "shopify://shop_images/baeth_11.webp",
-            "link": "shopify://collections/all"
-          }
-        },
-        "slide_DENzU9": {
-          "type": "slide",
-          "settings": {
-            "image": "shopify://shop_images/baeth_11.webp",
-            "link": "shopify://collections/all"
-          }
-        },
-        "slide_PEHdJd": {
-          "type": "slide",
-          "settings": {
-            "image": "shopify://shop_images/baeth_11.webp",
-            "link": "shopify://collections/all"
-          }
-        },
-        "slide_Y7JxNw": {
-          "type": "slide",
-          "settings": {
-            "image": "shopify://shop_images/baeth_11.webp",
-            "link": "shopify://collections/all"
-          }
-        },
-        "slide_BfwAfU": {
-          "type": "slide",
-          "settings": {
-            "image": "shopify://shop_images/baeth_11.webp",
-            "link": "shopify://collections/all"
-          }
-        },
-        "slide_jyFmMU": {
-          "type": "slide",
-          "settings": {
-            "image": "shopify://shop_images/baeth_11.webp",
-            "link": "shopify://collections/all"
-          }
+            "product_card_gap": 4,
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "product_card_gallery_677WP3": {
+              "type": "_product-card-gallery",
+              "name": "t:names.product_card_media",
+              "settings": {
+                "image_ratio": "adapt",
+                "border": "none",
+                "border_width": 1,
+                "border_opacity": 100,
+                "border_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "product_title_YXxMTj": {
+              "type": "product-title",
+              "name": "t:names.product_title",
+              "settings": {
+                "width": "100%",
+                "max_width": "normal",
+                "alignment": "left",
+                "type_preset": "rte",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 4,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "price_JQzVV4": {
+              "type": "price",
+              "name": "t:names.product_price",
+              "settings": {
+                "show_sale_price_first": true,
+                "show_installments": false,
+                "show_tax_info": false,
+                "type_preset": "h6",
+                "width": "100%",
+                "alignment": "left",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "product_card_gallery_677WP3",
+            "product_title_YXxMTj",
+            "price_JQzVV4"
+          ]
         }
       },
-      "block_order": [
-        "slide_JeDrfh",
-        "slide_jy3DqM",
-        "slide_f9zddn",
-        "slide_jDiLVd",
-        "slide_DENzU9",
-        "slide_PEHdJd",
-        "slide_Y7JxNw",
-        "slide_BfwAfU",
-        "slide_jyFmMU"
-      ],
-      "name": "As Seen On",
+      "name": "t:names.product_list",
       "settings": {
-        "heading": "As Seen On",
-        "subtext": "Our styles don't just get you in—they help you stand out. From concerts to the big game, rely on Show Tote to get you in.",
-        "button_label": "Explore the looks",
-        "button_link": "#",
-        "slides_desktop": 6.6,
-        "slides_tablet": 3.2,
-        "slides_mobile": 1.6,
-        "space_between": 16,
-        "image_ratio": "5 / 6",
-        "show_arrows": true,
-        "autoplay": false,
-        "autoplay_delay": 3,
-        "loop": false,
-        "bg_color": "#ffffff",
-        "text_color": "#111111",
-        "button_bg": "#000000",
-        "button_text": "#ffffff",
-        "heading_size": 20,
-        "subtext_size": 14,
-        "header_max_width": 1200,
-        "side_padding": 24,
-        "slider_side_padding": 16,
-        "padding_top": 32,
-        "padding_bottom": 32
-      }
-    },
-    "founder_Fwc9PA": {
-      "type": "founder",
-      "name": "Founders",
-      "settings": {
-        "image": "shopify://shop_images/Frame_48102238.webp",
-        "image_ratio": "adapt",
-        "reverse": false,
-        "eyebrow": "Show Tote Founders",
-        "heading": "The right size bag",
-        "text": "<p>Show Tote was founded in 2024 by childhood friends Christine Kane & Deborah Bowles. A music manager and lover respectively, Christine & Deborah know first-hand the frustration that comes from being turned away from a concert for having the wrong-size bag. They made it their mission to ensure that everyone can find the right-size bag to feel confident and free while expressing their own personal style.</p>",
-        "button_1_label": "Shop the bags",
-        "button_1_link": "",
-        "button_2_label": "Search your venue",
-        "button_2_link": "",
-        "box_bg": "#6b1f14",
-        "box_text": "#ffffff",
-        "padding_top": 24,
-        "padding_bottom": 24
-      }
-    },
-    "press_testimonial_wiwXxm": {
-      "type": "press-testimonial",
-      "blocks": {
-        "quote_ihER9D": {
-          "type": "quote",
-          "settings": {
-            "quote": "<p>“What makes the bags even better is that you can use them <em>anywhere</em>, not just at a concert or a sporting event.”</p>",
-            "source_name": "People"
-          }
-        },
-        "quote_fT8z7x": {
-          "type": "quote",
-          "settings": {
-            "quote": "<p>“They have a wide line of options sure to fit your own specific aesthetic.”</p>",
-            "source_name": "UPROXX"
-          }
-        },
-        "quote_8gfmCj": {
-          "type": "quote",
-          "settings": {
-            "quote": "<p>“I’ve worn these to concerts and football games and it’s nice not to have to worry about bag regulations.”</p>",
-            "source_name": "Glamour"
-          }
-        }
-      },
-      "block_order": [
-        "quote_ihER9D",
-        "quote_fT8z7x",
-        "quote_8gfmCj"
-      ],
-      "name": "Press testimonial",
-      "settings": {
-        "autoplay": true,
-        "interval": 3,
-        "show_all_sources": false,
-        "bg_color": "#f0eeea",
-        "text_color": "#1a1a1a",
-        "accent_color": "#651e15",
-        "arrow_color": "#4a4e58",
-        "quote_size": 20,
-        "source_size": 18,
-        "logo_height": 34,
-        "padding_top": 120,
-        "padding_bottom": 120
+        "collection": "all",
+        "layout_type": "grid",
+        "carousel_on_mobile": false,
+        "max_products": 8,
+        "columns": 4,
+        "mobile_columns": "2",
+        "mobile_card_size": "60cqw",
+        "columns_gap": 8,
+        "rows_gap": 24,
+        "icons_style": "arrow",
+        "icons_shape": "none",
+        "section_width": "page-width",
+        "horizontal_alignment": "flex-start",
+        "gap": 28,
+        "background_color": "{{ settings.color_palette.background }}",
+        "padding-block-start": 48,
+        "padding-block-end": 48
       }
     }
   },
   "order": [
-    "banner_nBjQLL",
-    "product_slider_hMCffB",
-    "product_spotlight_fBd3eY",
-    "as_seen_on_g6KQx6",
-    "founder_Fwc9PA",
-    "press_testimonial_wiwXxm"
+    "hero_jVaWmY",
+    "product_list_fa6P9H"
   ]
 }

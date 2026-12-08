@@ -33,9 +33,16 @@ html {
   }
 }
 
-html[scroll-lock],
-html[scroll-lock] .page-wrapper {
+html[scroll-lock] {
   overflow: hidden;
+}
+
+/* Only lock .page-wrapper where it is the scroll container. Below 990px the document scrolls, and
+   overflow on .page-wrapper would make it the sticky header's scroll container, moving the header off screen. */
+@media (min-width: 990px) {
+  html[scroll-lock] .page-wrapper {
+    overflow: hidden;
+  }
 }
 
 .page-wrapper {
@@ -79,8 +86,13 @@ svg {
 }
 
 img {
-  width: 100%;
   height: auto;
+}
+
+/* Theme images fill their container. Images in blog post content keep the size from their width
+   attribute or their intrinsic size, and max-width keeps them inside the column. */
+img:where(:not(.blog-post-content img)) {
+  width: 100%;
 }
 
 input,
@@ -832,6 +844,8 @@ button.shopify-payment-button__button--unbranded {
 
 .button {
   font-family: var(--button-font-family-primary);
+  font-style: var(--button-font-style-primary);
+  font-weight: var(--button-font-weight-primary);
   text-transform: var(--button-text-case-primary);
   border-radius: var(--style-border-radius-buttons-primary);
 }
@@ -842,12 +856,16 @@ button.shopify-payment-button__button--unbranded {
 
 .button-secondary {
   font-family: var(--button-font-family-secondary);
+  font-style: var(--button-font-style-secondary);
+  font-weight: var(--button-font-weight-secondary);
   text-transform: var(--button-text-case-secondary);
   border-radius: var(--style-border-radius-buttons-secondary);
 }
 
 button.shopify-payment-button__button--unbranded {
   font-family: var(--button-font-family-primary);
+  font-style: var(--button-font-style-primary);
+  font-weight: var(--button-font-weight-primary);
   text-transform: var(--button-text-case-primary);
 }
 
@@ -916,6 +934,8 @@ button.shopify-payment-button__button--unbranded:hover:not([disabled]) {
   --button-focus-outline-color: var(--color-primary-button-focus-outline);
 
   font-family: var(--button-font-family-primary);
+  font-style: var(--button-font-style-primary);
+  font-weight: var(--button-font-weight-primary);
   text-transform: var(--button-text-case-primary);
   border-radius: var(--style-border-radius-buttons-primary);
   outline-color: var(--button-focus-outline-color, var(--button-background-color));
@@ -944,6 +964,11 @@ button.shopify-payment-button__button--unbranded:hover:not([disabled]) {
   font-family: var(--font-paragraph--family);
   font-style: var(--font-paragraph--style);
   font-size: var(--font-paragraph--size);
+}
+
+/* Link-style buttons that also carry a button class keep the paragraph weight, not the button font weight */
+.button-unstyled:where(.button, .button-secondary, .button-custom) {
+  font-weight: var(--font-paragraph--weight);
 }
 
 .button-unstyled:hover {
@@ -1668,6 +1693,20 @@ input[type='radio'] {
 slideshow-container[animate-arrows]:hover > slideshow-arrows .slideshow-control,
 slideshow-component:focus-within > slideshow-container[animate-arrows] > slideshow-arrows .slideshow-control {
   animation: arrowsSlideIn var(--animation-speed) var(--animation-easing) forwards;
+}
+
+/* Clipped controls preserve accessible paging without intercepting touch taps. */
+@media (hover: none) and (pointer: coarse) {
+  .resource-list__carousel > [animate-arrows] > :where(slideshow-arrows) > .slideshow-control:not(:focus-visible) {
+    position: absolute;
+    clip: rect(0 0 0 0);
+    animation: none;
+  }
+
+  .resource-list__carousel > [animate-arrows] > :where(slideshow-arrows) > .slideshow-control:focus-visible {
+    opacity: 1;
+    animation: none;
+  }
 }
 
 @keyframes arrowsSlideIn {

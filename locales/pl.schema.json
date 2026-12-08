@@ -346,7 +346,6 @@
     "icon_background": "Tło ikony",
     "icons": "Ikony",
     "image_border_radius": "Promień narożnika obrazu",
-    "installments": "Raty",
     "integrated_button": "Zintegrowany przycisk",
     "language_selector": "Selektor języka",
     "large": "Duży",
@@ -583,7 +582,10 @@
     "input_style": "Styl pola wprowadzania",
     "selected_button_style": "Styl wybranego przycisku",
     "open_by_default": "Domyślnie otwarte",
-    "title_preset": "Gotowe ustawienie tytułu"
+    "title_preset": "Gotowe ustawienie tytułu",
+    "customer_account_menu": "Menu konta klienta",
+    "shop_pay_payment_options": "Pokaż opcje płatności Shop Pay",
+    "show_physical_stores": "Pokaż sklepy fizyczne"
   },
   "options": {
     "apple": "Apple",
@@ -1117,7 +1119,9 @@
     "page_text_color_default_info": "Domyślne dla sekcji szablonu",
     "actions_display_style": "Na urządzeniach mobilnych zawsze używane są ikony",
     "edit_input_field_in_theme_settings": "Edytuj pole wprowadzania w [ustawieniach szablonu](/editor?context=theme&category=input%20fields)",
-    "edit_variants_in_theme_settings": "Edytuj styl wariantów w [ustawieniach szablonu](/editor?context=theme&category=variant%20pickers)"
+    "edit_variants_in_theme_settings": "Edytuj styl wariantów w [ustawieniach szablonu](/editor?context=theme&category=variant%20pickers)",
+    "shop_pay_payment_options": "Wyświetla plakietki Rat Shop Pay oraz HSA/FSA, gdy są dostępne.",
+    "show_physical_stores_help": "Wyświetlaj również lokalizacje oznaczone jako fizyczna witryna sklepu, które mają produkt na stanie, nawet jeśli nie oferują odbioru."
   },
   "categories": {
     "product_list": "Polecana kolekcja",
