@@ -234,6 +234,36 @@
         "copy_background": "#e1e7e7"
       }
     },
+    "premium_campaign_hero_DF7EwM": {
+      "type": "premium-campaign-hero",
+      "name": "t:names.hero",
+      "settings": {
+        "image": "shopify://shop_images/102726_Holiday-Gift-Guides_HP-Hero_D.webp",
+        "custom_mobile_media": false,
+        "image_position": "center center",
+        "image_position_mobile": "center center",
+        "eyebrow": "A little something for every ritual",
+        "heading_level": "h1",
+        "heading": "Make every moment a little more special",
+        "description": "<p>Explore our latest products.</p>",
+        "primary_label": "Shop by moment",
+        "primary_link": "shopify://collections/all",
+        "secondary_label": "Shop by price",
+        "secondary_link": "shopify://collections/all",
+        "text_color": "{{ settings.color_palette.background }}",
+        "height": 700,
+        "height_mobile": 620,
+        "content_width": 50,
+        "content_alignment": "flex-start",
+        "content_vertical_alignment": "center",
+        "content_alignment_mobile": "flex-start",
+        "content_vertical_alignment_mobile": "center",
+        "toggle_overlay": true,
+        "overlay_color": "#00000066",
+        "overlay_style": "gradient",
+        "gradient_direction": "to right"
+      }
+    },
     "glazora_categories": {
       "type": "glazora-category-navigation",
       "settings": {
@@ -246,6 +276,7 @@
     "glazora_hero",
     "featured_products",
     "glazora_feature_banner_ARkFUr",
+    "premium_campaign_hero_DF7EwM",
     "glazora_categories"
   ]
 }
