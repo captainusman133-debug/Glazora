@@ -1,144 +1,205 @@
 {% comment %}
   Section contract.
-  Renders a six-image campaign mosaic beside concise editorial copy and up to two calls to action.
+  Renders one campaign image as a full-bleed background with accessible editorial copy and calls to action.
   @example
-  <!-- Add the section to a page, choose campaign images, and set both action destinations. -->
+  <!-- Select desktop and optional mobile images, then set copy, actions, alignment, and overlay. -->
 {% endcomment %}
 
 {% liquid
-  assign image_settings = 'image_1,image_2,image_3,image_4,image_5,image_6' | split: ','
-  assign image_sizes = '(min-width: 750px) 20vw, 50vw'
-  assign loading = 'lazy'
-  assign fetchpriority = 'auto'
+  assign image_loading = 'lazy'
+  assign image_fetchpriority = 'auto'
+
+  if section.index <= 2
+    assign image_loading = 'eager'
+    assign image_fetchpriority = 'high'
+  endif
+
+  assign text_alignment = 'start'
+  if section.settings.content_alignment == 'center'
+    assign text_alignment = 'center'
+  elsif section.settings.content_alignment == 'flex-end'
+    assign text_alignment = 'end'
+  endif
+
+  assign mobile_text_alignment = 'start'
+  if section.settings.content_alignment_mobile == 'center'
+    assign mobile_text_alignment = 'center'
+  elsif section.settings.content_alignment_mobile == 'flex-end'
+    assign mobile_text_alignment = 'end'
+  endif
 %}
 
+{% style %}
+  #PremiumCampaignHero-{{ section.id }} {
+    --premium-hero-height: {{ section.settings.height }}px;
+    --premium-hero-height-mobile: {{ section.settings.height_mobile }}px;
+    --premium-hero-content-width: {{ section.settings.content_width }}%;
+    --premium-hero-content-align: {{ section.settings.content_alignment }};
+    --premium-hero-content-justify: {{ section.settings.content_vertical_alignment }};
+    --premium-hero-text-align: {{ text_alignment }};
+    --premium-hero-content-align-mobile: {{ section.settings.content_alignment_mobile }};
+    --premium-hero-content-justify-mobile: {{ section.settings.content_vertical_alignment_mobile }};
+    --premium-hero-text-align-mobile: {{ mobile_text_alignment }};
+    --premium-hero-text-color: {{ section.settings.text_color }};
+    --premium-hero-image-position: {{ section.settings.image_position }};
+    --premium-hero-image-position-mobile: {{ section.settings.image_position_mobile }};
+  }
+{% endstyle %}
+
 <section
-  class="section section--full-width premium-campaign-hero premium-campaign-hero--{{ section.settings.content_position }}"
+  id="PremiumCampaignHero-{{ section.id }}"
+  class="section section--full-width premium-campaign-hero"
   {% if section.settings.heading != blank %}
     aria-labelledby="PremiumCampaignHeading-{{ section.id }}"
   {% endif %}
 >
-  <div class="premium-campaign-hero__mosaic" aria-hidden="true">
-    {% for image_key in image_settings %}
-      {% assign campaign_image = section.settings[image_key] %}
-      {% assign image_loading = loading %}
-      {% assign image_fetchpriority = fetchpriority %}
-      {% if forloop.first and section.index <= 2 %}
-        {% assign image_loading = 'eager' %}
-        {% assign image_fetchpriority = 'high' %}
-      {% endif %}
-      <div class="premium-campaign-hero__tile">
-        {% if campaign_image != blank %}
-          {{ campaign_image
-            | image_url: width: 1400
+  <div class="premium-campaign-hero__media" aria-hidden="true">
+    {% if section.settings.image != blank %}
+      {% if section.settings.custom_mobile_media and section.settings.mobile_image != blank %}
+        <picture>
+          <source
+            media="(max-width: 749px)"
+            srcset="
+              {{ section.settings.mobile_image | image_url: width: 480 }} 480w,
+              {{ section.settings.mobile_image | image_url: width: 750 }} 750w,
+              {{ section.settings.mobile_image | image_url: width: 1000 }} 1000w,
+              {{ section.settings.mobile_image | image_url: width: 1500 }} 1500w
+            "
+            sizes="100vw"
+            width="{{ section.settings.mobile_image.width }}"
+            height="{{ section.settings.mobile_image.height }}"
+          >
+          {{ section.settings.image
+            | image_url: width: 2560
             | image_tag:
-              widths: '320, 480, 640, 800, 1000, 1200, 1400',
-              sizes: image_sizes,
+              width: section.settings.image.width,
+              height: section.settings.image.height,
+              widths: '750, 1000, 1280, 1600, 1920, 2240, 2560',
+              sizes: '100vw',
               loading: image_loading,
               fetchpriority: image_fetchpriority,
-              alt: ''
+              alt: '',
+              class: 'premium-campaign-hero__image'
           }}
-        {% else %}
-          {{ 'lifestyle-1' | placeholder_svg_tag: 'premium-campaign-hero__placeholder' }}
-        {% endif %}
-      </div>
-    {% endfor %}
+        </picture>
+      {% else %}
+        {{ section.settings.image
+          | image_url: width: 2560
+          | image_tag:
+            width: section.settings.image.width,
+            height: section.settings.image.height,
+            widths: '750, 1000, 1280, 1600, 1920, 2240, 2560',
+            sizes: '100vw',
+            loading: image_loading,
+            fetchpriority: image_fetchpriority,
+            alt: '',
+            class: 'premium-campaign-hero__image'
+        }}
+      {% endif %}
+    {% else %}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'premium-campaign-hero__placeholder' }}
+    {% endif %}
+
+    {% if section.settings.toggle_overlay %}
+      {% render 'overlay', settings: section.settings, layer: 'var(--layer-flat)' %}
+    {% endif %}
   </div>
 
   <div class="premium-campaign-hero__content">
-    {% if section.settings.eyebrow != blank %}
-      <p class="premium-campaign-hero__eyebrow">{{ section.settings.eyebrow | escape }}</p>
-    {% endif %}
-
-    {% if section.settings.heading != blank %}
-      {% if section.settings.heading_level == 'h1' %}
-        <h1 id="PremiumCampaignHeading-{{ section.id }}" class="premium-campaign-hero__heading">
-          {{ section.settings.heading | escape }}
-        </h1>
-      {% else %}
-        <h2 id="PremiumCampaignHeading-{{ section.id }}" class="premium-campaign-hero__heading">
-          {{ section.settings.heading | escape }}
-        </h2>
+    <div class="premium-campaign-hero__content-inner">
+      {% if section.settings.eyebrow != blank %}
+        <p class="premium-campaign-hero__eyebrow">{{ section.settings.eyebrow | escape }}</p>
       {% endif %}
-    {% endif %}
 
-    {% if section.settings.description != blank %}
-      <div class="premium-campaign-hero__description rte">{{ section.settings.description }}</div>
-    {% endif %}
+      {% if section.settings.heading != blank %}
+        {% if section.settings.heading_level == 'h1' %}
+          <h1 id="PremiumCampaignHeading-{{ section.id }}" class="premium-campaign-hero__heading">
+            {{ section.settings.heading | escape }}
+          </h1>
+        {% else %}
+          <h2 id="PremiumCampaignHeading-{{ section.id }}" class="premium-campaign-hero__heading">
+            {{ section.settings.heading | escape }}
+          </h2>
+        {% endif %}
+      {% endif %}
 
-    {% if section.settings.primary_label != blank and section.settings.primary_link != blank
-      or section.settings.secondary_label != blank and section.settings.secondary_link != blank
-    %}
-      <div class="premium-campaign-hero__actions">
-        {% if section.settings.primary_label != blank and section.settings.primary_link != blank %}
-          <a class="premium-campaign-hero__button premium-campaign-hero__button--primary" href="{{ section.settings.primary_link | escape }}">
-            {{ section.settings.primary_label | escape }}
-          </a>
-        {% endif %}
-        {% if section.settings.secondary_label != blank and section.settings.secondary_link != blank %}
-          <a class="premium-campaign-hero__button premium-campaign-hero__button--secondary" href="{{ section.settings.secondary_link | escape }}">
-            {{ section.settings.secondary_label | escape }}
-          </a>
-        {% endif %}
-      </div>
-    {% endif %}
+      {% if section.settings.description != blank %}
+        <div class="premium-campaign-hero__description rte">{{ section.settings.description }}</div>
+      {% endif %}
+
+      {% if section.settings.primary_label != blank and section.settings.primary_link != blank
+        or section.settings.secondary_label != blank and section.settings.secondary_link != blank
+      %}
+        <div class="premium-campaign-hero__actions">
+          {% if section.settings.primary_label != blank and section.settings.primary_link != blank %}
+            <a class="premium-campaign-hero__button premium-campaign-hero__button--primary" href="{{ section.settings.primary_link | escape }}">
+              {{ section.settings.primary_label | escape }}
+            </a>
+          {% endif %}
+          {% if section.settings.secondary_label != blank and section.settings.secondary_link != blank %}
+            <a class="premium-campaign-hero__button premium-campaign-hero__button--secondary" href="{{ section.settings.secondary_link | escape }}">
+              {{ section.settings.secondary_label | escape }}
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
   </div>
 </section>
 
 {% stylesheet %}
   .premium-campaign-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.45fr) minmax(19rem, 0.9fr);
-    min-width: 0;
-    background: var(--color-background);
-    color: var(--color-foreground);
-  }
-
-  .premium-campaign-hero--left .premium-campaign-hero__mosaic {
-    grid-column: 2;
-  }
-
-  .premium-campaign-hero--left .premium-campaign-hero__content {
-    grid-column: 1;
-  }
-
-  .premium-campaign-hero__mosaic {
-    display: grid;
-    grid-column: 1;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: repeat(2, clamp(12rem, 24vw, 21rem));
-    gap: var(--gap-2xs);
-    min-width: 0;
-    background: var(--color-background);
-  }
-
-  .premium-campaign-hero__tile {
-    min-width: 0;
+    position: relative;
+    min-height: var(--premium-hero-height, 42rem);
     overflow: hidden;
-    background: rgb(var(--color-foreground-rgb) / var(--opacity-5));
+    isolation: isolate;
+    color: var(--premium-hero-text-color, var(--color-background));
+    background: var(--color-foreground);
   }
 
-  .premium-campaign-hero__tile img,
+  .premium-campaign-hero__media {
+    position: absolute;
+    z-index: var(--layer-base);
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .premium-campaign-hero__media picture,
+  .premium-campaign-hero__image,
   .premium-campaign-hero__placeholder {
     display: block;
     width: 100%;
     height: 100%;
+  }
+
+  .premium-campaign-hero__image,
+  .premium-campaign-hero__placeholder {
     object-fit: cover;
+    object-position: var(--premium-hero-image-position, center center);
   }
 
   .premium-campaign-hero__content {
+    position: absolute;
+    z-index: var(--layer-raised);
+    inset: 0;
     display: flex;
-    grid-column: 2;
     flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
+    align-items: var(--premium-hero-content-align, flex-start);
+    justify-content: var(--premium-hero-content-justify, center);
+    padding: clamp(2rem, 7vw, 7rem);
+    text-align: var(--premium-hero-text-align, start);
+  }
+
+  .premium-campaign-hero__content-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: var(--premium-hero-content-align, flex-start);
+    width: min(var(--premium-hero-content-width, 52%), 48rem);
     min-width: 0;
-    padding: clamp(2rem, 5vw, 6.5rem);
   }
 
   .premium-campaign-hero__eyebrow {
     margin: 0 0 var(--gap-md);
-    color: var(--color-foreground-subdued);
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -150,16 +211,15 @@
     max-width: 12ch;
     margin: 0;
     font-family: var(--font-heading--family);
-    font-size: clamp(2.25rem, 4.8vw, 3rem);
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
     font-weight: var(--font-heading--weight);
-    line-height: 1.05;
+    line-height: 1.08;
     text-wrap: balance;
   }
 
   .premium-campaign-hero__description {
-    max-width: 34rem;
+    max-width: 36rem;
     margin-block-start: var(--gap-lg);
-    color: var(--color-foreground-subdued);
     line-height: 1.6;
   }
 
@@ -174,6 +234,8 @@
   .premium-campaign-hero__actions {
     display: flex;
     flex-wrap: wrap;
+    justify-content: var(--premium-hero-content-align, flex-start);
+    width: 100%;
     gap: var(--gap-sm);
     margin-block-start: var(--gap-xl);
   }
@@ -184,7 +246,7 @@
     align-items: center;
     justify-content: center;
     padding-inline: 1.5rem;
-    border: 1px solid var(--color-foreground);
+    border: 1px solid transparent;
     border-radius: 999px;
     font-size: 0.875rem;
     font-weight: 600;
@@ -195,45 +257,30 @@
   }
 
   .premium-campaign-hero__button--primary {
-    background: var(--color-foreground);
-    color: var(--color-background);
+    border-color: var(--color-primary-button-border);
+    background: var(--color-primary-button-background);
+    color: var(--color-primary-button-text);
   }
 
   .premium-campaign-hero__button--primary:hover {
-    border-color: rgb(var(--color-foreground-rgb) / var(--opacity-80));
-    background: rgb(var(--color-foreground-rgb) / var(--opacity-80));
+    border-color: var(--color-primary-button-hover-border);
+    background: var(--color-primary-button-hover-background);
+    color: var(--color-primary-button-hover-text);
   }
 
   .premium-campaign-hero__button--secondary {
+    border-color: currentColor;
     background: transparent;
-    color: var(--color-foreground);
+    color: inherit;
   }
 
   .premium-campaign-hero__button--secondary:hover {
-    background: rgb(var(--color-foreground-rgb) / var(--opacity-5));
+    background: rgb(var(--color-background-rgb) / var(--opacity-15));
   }
 
   .premium-campaign-hero__button:focus-visible {
-    outline: 2px solid var(--color-foreground);
+    outline: 2px solid currentColor;
     outline-offset: 3px;
-  }
-
-  @media screen and (min-width: 750px) {
-    [dir='rtl'] .premium-campaign-hero--right .premium-campaign-hero__mosaic {
-      grid-column: 2;
-    }
-
-    [dir='rtl'] .premium-campaign-hero--right .premium-campaign-hero__content {
-      grid-column: 1;
-    }
-
-    [dir='rtl'] .premium-campaign-hero--left .premium-campaign-hero__mosaic {
-      grid-column: 1;
-    }
-
-    [dir='rtl'] .premium-campaign-hero--left .premium-campaign-hero__content {
-      grid-column: 2;
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -242,49 +289,38 @@
     }
   }
 
-  @media screen and (max-width: 989px) {
-    .premium-campaign-hero {
-      grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.85fr);
-    }
-
-    .premium-campaign-hero__mosaic {
-      grid-template-rows: repeat(2, clamp(11rem, 27vw, 17rem));
-    }
-
-    .premium-campaign-hero__content {
-      padding: clamp(1.5rem, 4vw, 3rem);
-    }
-
-  }
-
   @media screen and (max-width: 749px) {
     .premium-campaign-hero {
-      grid-template-columns: minmax(0, 1fr);
+      min-height: var(--premium-hero-height-mobile, 38rem);
     }
 
-    .premium-campaign-hero__mosaic,
-    .premium-campaign-hero__content {
-      grid-column: 1 / -1;
-    }
-
-    .premium-campaign-hero__mosaic {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-template-rows: repeat(3, minmax(0, 1fr));
-      aspect-ratio: 1.08 / 1;
+    .premium-campaign-hero__image,
+    .premium-campaign-hero__placeholder {
+      object-position: var(--premium-hero-image-position-mobile, center center);
     }
 
     .premium-campaign-hero__content {
-      padding: clamp(2rem, 8vw, 3rem) var(--page-margin);
+      align-items: var(--premium-hero-content-align-mobile, flex-start);
+      justify-content: var(--premium-hero-content-justify-mobile, center);
+      padding: clamp(1.5rem, 7vw, 3rem) var(--page-margin);
+      text-align: var(--premium-hero-text-align-mobile, start);
+    }
+
+    .premium-campaign-hero__content-inner {
+      width: 100%;
+      align-items: var(--premium-hero-content-align-mobile, flex-start);
     }
 
     .premium-campaign-hero__heading {
       max-width: 14ch;
+      font-size: clamp(2.25rem, 10vw, 3.5rem);
     }
 
     .premium-campaign-hero__actions {
       display: grid;
-      width: 100%;
+      width: min(100%, 24rem);
       grid-template-columns: minmax(0, 1fr);
+      justify-content: stretch;
     }
 
     .premium-campaign-hero__button {
@@ -305,33 +341,47 @@
     },
     {
       "type": "image_picker",
-      "id": "image_1",
-      "label": "t:settings.image_1"
-    },
-    {
-      "type": "image_picker",
-      "id": "image_2",
-      "label": "t:settings.image_2"
-    },
-    {
-      "type": "image_picker",
-      "id": "image_3",
+      "id": "image",
       "label": "t:settings.image"
     },
     {
-      "type": "image_picker",
-      "id": "image_4",
-      "label": "t:settings.image"
+      "type": "checkbox",
+      "id": "custom_mobile_media",
+      "label": "t:settings.custom_mobile_media",
+      "default": false
     },
     {
       "type": "image_picker",
-      "id": "image_5",
-      "label": "t:settings.image"
+      "id": "mobile_image",
+      "label": "t:settings.image",
+      "visible_if": "{{ section.settings.custom_mobile_media }}"
     },
     {
-      "type": "image_picker",
-      "id": "image_6",
-      "label": "t:settings.image"
+      "type": "select",
+      "id": "image_position",
+      "label": "t:settings.image_position",
+      "options": [
+        { "value": "left center", "label": "t:options.left" },
+        { "value": "center center", "label": "t:options.center" },
+        { "value": "right center", "label": "t:options.right" },
+        { "value": "center top", "label": "t:options.top" },
+        { "value": "center bottom", "label": "t:options.bottom" }
+      ],
+      "default": "center center"
+    },
+    {
+      "type": "select",
+      "id": "image_position_mobile",
+      "label": "t:settings.image_position",
+      "options": [
+        { "value": "left center", "label": "t:options.left" },
+        { "value": "center center", "label": "t:options.center" },
+        { "value": "right center", "label": "t:options.right" },
+        { "value": "center top", "label": "t:options.top" },
+        { "value": "center bottom", "label": "t:options.bottom" }
+      ],
+      "default": "center center",
+      "visible_if": "{{ section.settings.custom_mobile_media }}"
     },
     {
       "type": "header",
@@ -387,18 +437,130 @@
       "label": "t:settings.link"
     },
     {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:settings.text_color",
+      "default": "{{ settings.color_palette.background }}"
+    },
+    {
       "type": "header",
       "content": "t:content.layout"
     },
     {
+      "type": "range",
+      "id": "height",
+      "label": "t:settings.height",
+      "min": 400,
+      "max": 1000,
+      "step": 20,
+      "unit": "px",
+      "default": 700
+    },
+    {
+      "type": "range",
+      "id": "height_mobile",
+      "label": "t:settings.size_mobile",
+      "min": 400,
+      "max": 800,
+      "step": 20,
+      "unit": "px",
+      "default": 620
+    },
+    {
+      "type": "range",
+      "id": "content_width",
+      "label": "t:settings.content_width",
+      "min": 30,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "default": 50
+    },
+    {
       "type": "select",
-      "id": "content_position",
+      "id": "content_alignment",
+      "label": "t:settings.alignment",
+      "options": [
+        { "value": "flex-start", "label": "t:options.direction_start" },
+        { "value": "center", "label": "t:options.center" },
+        { "value": "flex-end", "label": "t:options.direction_end" }
+      ],
+      "default": "flex-start"
+    },
+    {
+      "type": "select",
+      "id": "content_vertical_alignment",
       "label": "t:settings.content_position",
       "options": [
-        { "value": "right", "label": "t:options.right" },
-        { "value": "left", "label": "t:options.left" }
+        { "value": "flex-start", "label": "t:options.top" },
+        { "value": "center", "label": "t:options.center" },
+        { "value": "flex-end", "label": "t:options.bottom" }
       ],
-      "default": "right"
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "content_alignment_mobile",
+      "label": "t:settings.alignment_mobile",
+      "options": [
+        { "value": "flex-start", "label": "t:options.direction_start" },
+        { "value": "center", "label": "t:options.center" },
+        { "value": "flex-end", "label": "t:options.direction_end" }
+      ],
+      "default": "flex-start"
+    },
+    {
+      "type": "select",
+      "id": "content_vertical_alignment_mobile",
+      "label": "t:settings.content_position",
+      "options": [
+        { "value": "flex-start", "label": "t:options.top" },
+        { "value": "center", "label": "t:options.center" },
+        { "value": "flex-end", "label": "t:options.bottom" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "t:content.appearance"
+    },
+    {
+      "type": "checkbox",
+      "id": "toggle_overlay",
+      "label": "t:settings.background_overlay",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "t:settings.overlay_color",
+      "alpha": true,
+      "default": "#00000066",
+      "visible_if": "{{ section.settings.toggle_overlay }}"
+    },
+    {
+      "type": "select",
+      "id": "overlay_style",
+      "label": "t:settings.overlay_style",
+      "options": [
+        { "value": "solid", "label": "t:options.solid" },
+        { "value": "gradient", "label": "t:options.gradient" }
+      ],
+      "default": "gradient",
+      "visible_if": "{{ section.settings.toggle_overlay }}"
+    },
+    {
+      "type": "select",
+      "id": "gradient_direction",
+      "label": "t:settings.gradient_direction",
+      "options": [
+        { "value": "to right", "label": "t:options.right" },
+        { "value": "to left", "label": "t:options.left" },
+        { "value": "to top", "label": "t:options.up" },
+        { "value": "to bottom", "label": "t:options.down" }
+      ],
+      "default": "to right",
+      "visible_if": "{{ section.settings.toggle_overlay and section.settings.overlay_style == 'gradient' }}"
     }
   ],
   "presets": [
