@@ -1,0 +1,37 @@
+
+
+<section class="glazora-feature-banner" aria-labelledby="GlazoraFeatureHeading-{{ section.id }}" style="--glazora-feature-copy-background: {{ section.settings.copy_background }};">
+  {% if section.settings.image != blank %}
+    <div class="glazora-feature-banner__media">
+      {{ section.settings.image | image_url: width: 2400 | image_tag: widths: '750, 1100, 1500, 1900, 2400', sizes: '100vw', loading: 'eager', fetchpriority: 'low', alt: '' }}
+    </div>
+  {% endif %}
+
+  <div class="glazora-feature-banner__copy">
+    {% if section.settings.heading != blank %}
+      <h2 class="glazora-feature-banner__heading" id="GlazoraFeatureHeading-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+    {% endif %}
+    {% if section.settings.body != blank %}
+      <div class="glazora-feature-banner__body">{{ section.settings.body }}</div>
+    {% endif %}
+    {% if section.settings.button_label != blank and section.settings.button_link != blank %}
+      <a class="button glazora-feature-banner__button" href="{{ section.settings.button_link }}">{{ section.settings.button_label | escape }}</a>
+    {% endif %}
+  </div>
+</section>
+
+
+{% schema %}
+{
+  "name": "glazora_feature_banner",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "t:settings.image" },
+    { "type": "text", "id": "heading", "label": "t:settings.heading", "default": "A little something for every gathering" },
+    { "type": "richtext", "id": "body", "label": "t:settings.description", "default": "<p>Thoughtful pieces for serving, sharing, and making everyday moments feel special.</p>" },
+    { "type": "text", "id": "button_label", "label": "t:settings.button_label", "default": "Shop All" },
+    { "type": "url", "id": "button_link", "label": "t:settings.link" },
+    { "type": "color", "id": "copy_background", "label": "t:settings.background_color", "default": "#e1e7e7" }
+  ],
+  "presets": [{ "name": "glazora_feature_banner", "category": "t:categories.banners" }]
+}
+{% endschema %}
