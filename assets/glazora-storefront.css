@@ -231,6 +231,7 @@
 
   .glazora-feature-banner__media img {
     object-position: center;
+    object-fit: cover;
   }
 
   .glazora-feature-banner__copy {

@@ -196,6 +196,9 @@
     align-items: var(--premium-hero-content-align, flex-start);
     width: min(var(--premium-hero-content-width, 52%), 48rem);
     min-width: 0;
+    position: absolute;
+    bottom: 55px;
+    left: 60px;
   }
 
   .premium-campaign-hero__eyebrow {
@@ -307,7 +310,9 @@
     }
 
     .premium-campaign-hero__content-inner {
-      width: 100%;
+      position: static;
+      inset: auto;
+      width: min(100%, 28rem);
       align-items: var(--premium-hero-content-align-mobile, flex-start);
     }
 
