@@ -125,7 +125,7 @@
                 %}
                 {{
                   media.preview_image
-                  | image_url: width: 144
+                  | image_url: width: 360
                   | image_tag: loading: 'lazy', alt: media.alt, style: focal_point_style
                   | escape
                 }}
@@ -244,7 +244,14 @@
     justify-content: space-between;
   }
 
-  @media screen and (min-width: 750px) {
+  /* Side (left/right) thumbnails only from 1200px; below that they sit in a row under the media */
+  @media screen and (max-width: 1199px) {
+    slideshow-controls[thumbnails]:is([pagination-position='right'], [pagination-position='left']) {
+      width: 100%;
+    }
+  }
+
+  @media screen and (min-width: 1200px) {
     slideshow-controls[thumbnails]:is([pagination-position='right'], [pagination-position='left']) {
       display: flex;
       flex-direction: column;
@@ -450,16 +457,17 @@
     padding-inline: var(--slideshow-thumbnails-padding-inline, var(--padding-sm));
     padding-block: var(--slideshow-thumbnails-padding-block, var(--padding-sm));
     gap: var(--gap-xs);
-    margin-inline: auto;
     height: fit-content;
 
     .slideshow-control {
       border-radius: var(--thumbnail-radius, var(--media-radius));
-      width: clamp(44px, 7vw, var(--thumbnail-width));
-      height: auto;
-      aspect-ratio: var(--aspect-ratio);
+      width: clamp(44px, 10vw, var(--thumbnail-width));
+      height: var(--thumbnail-height, auto);
+      aspect-ratio: var(--thumbnail-aspect, var(--aspect-ratio));
 
       img {
+        display: block;
+        width: 100%;
         height: 100%;
         object-fit: cover;
         border-radius: var(--thumbnail-radius, var(--media-radius));
@@ -475,6 +483,14 @@
 
   .slideshow-controls__thumbnail {
     position: relative;
+  }
+
+  @media screen and (max-width: 1199px) {
+    .slideshow-controls__thumbnails .slideshow-control {
+      width: 70px;
+      height: 70px;
+      aspect-ratio: auto;
+    }
   }
 
   .slideshow-controls__thumbnail-badge {

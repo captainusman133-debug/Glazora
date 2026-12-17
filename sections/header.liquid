@@ -84,12 +84,17 @@
     content_for 'block', type: '_header-logo', id: 'header-logo'
   endcapture
 
+  # Collections chosen for top-level mega menu links (see blocks/_mega-menu-products.liquid)
+  capture product_sources
+    content_for 'blocks'
+  endcapture
+
   capture menu
-    content_for 'block', type: '_header-menu', id: 'header-menu'
+    content_for 'block', type: '_header-menu', id: 'header-menu', product_sources: product_sources
   endcapture
 
   capture drawer_menu
-    content_for 'block', type: '_header-menu', id: 'header-menu', variant: 'mobile'
+    content_for 'block', type: '_header-menu', id: 'header-menu', variant: 'mobile', product_sources: product_sources
   endcapture
 
   capture navigation_bar
@@ -107,6 +112,16 @@
 
   if shop.customer_accounts_enabled
     assign search_class = 'search-action--hidden-on-drawer'
+  endif
+
+  # Desktop-only call-to-action button, styled as a primary button
+  assign header_button = ''
+  if section.settings.header_button_label != blank and section.settings.header_button_link != blank
+    capture header_button
+      echo '<a href="' | append: section.settings.header_button_link | append: '" class="button header__button">'
+      echo section.settings.header_button_label | escape
+      echo '</a>'
+    endcapture
   endif
 
   # Handle localization positioning
@@ -385,7 +400,7 @@
      * The browser can paint while the rest of the page is still loading. Without a menu style, that
      * first frame shows the drawer layout and the mobile navigation bar on desktop, and the
      * pre-paint header measurement in layout/theme.liquid includes the navigation bar.
-     * The overflow list is not parsed yet, so only touch support decides the style here.
+     * The overflow list is not parsed yet, so only width and touch support decide the style here.
      * Mimics setHeaderMenuStyle() in utilities.js
      */
     (function setHeaderMenuStyle() {
@@ -393,7 +408,8 @@
       if (!headerComponent) return;
 
       const isTouchDevice = 'ontouchstart' in window && navigator.maxTouchPoints > 0;
-      headerComponent.dataset.menuStyle = isTouchDevice ? 'drawer' : 'menu';
+      const isNarrow = window.matchMedia('(max-width: 1023px)').matches;
+      headerComponent.dataset.menuStyle = isNarrow || isTouchDevice ? 'drawer' : 'menu';
     })();
   </script>
   <div class="header__underlay header__underlay-closed"></div>
@@ -469,6 +485,7 @@
         logo: logo,
         menu: menu,
         actions: actions,
+        button: header_button,
         localization: localization_markup,
         search: search,
         drawer_search: drawer_search
@@ -776,6 +793,33 @@
 
   /* End Underlays ================ */
 
+  /* Sticky state: the bar lifts off the page and the logo settles slightly smaller.
+     Only shadow and transform change, so the header keeps its height and the page never jumps. */
+  .header__underlay-closed {
+    transition: height var(--animation-speed-slow) var(--ease-out-cubic), box-shadow 0.35s var(--ease-out-cubic);
+  }
+
+  .header .header-logo {
+    transition: transform 0.35s var(--ease-out-cubic);
+  }
+
+  .header[data-sticky-state='active']:not([data-scroll-direction='none']) {
+    .header__underlay-closed {
+      box-shadow: 0 8px 28px rgb(var(--color-foreground-rgb) / var(--opacity-8));
+    }
+
+    .header-logo {
+      transform: scale(0.9);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .header__underlay-closed,
+    .header .header-logo {
+      transition: none;
+    }
+  }
+
   .header__row {
     /* The account component uses a different background color, but we need to override it to inherit the color of the header row */
     --color-account-icon: var(--color-foreground);
@@ -845,6 +889,34 @@
     header-menu:only-child .overflow-menu::part(list) {
       justify-content: center;
     }
+  }
+
+  .header__button.header__button {
+    display: none;
+    place-items: center;
+    flex-shrink: 0;
+    max-width: 200px;
+    height: 42px;
+    margin-inline-end: var(--margin-2xs);
+    padding-block: 0;
+    padding-inline: 26px;
+    overflow: hidden;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: color 0.3s var(--ease-out-cubic), background-color 0.3s var(--ease-out-cubic),
+      box-shadow 0.3s var(--ease-out-cubic);
+
+    @media screen and (min-width: 989px) {
+      display: grid;
+    }
+  }
+
+  /* The drawer layout has no grid area for the button */
+  #header-component[data-menu-style='drawer'] .header__button {
+    display: none;
   }
 
   .header__column--right {
@@ -1260,6 +1332,14 @@
     font-family: var(--menu-localization-font);
     font-size: var(--menu-localization-font-size);
   }
+
+  /* Bold Stride: hide account + search icons in the header on mobile */
+  @media screen and (max-width: 749px) {
+    #header-component .header__columns .search-action,
+    #header-component header-actions .account-button {
+      display: none;
+    }
+  }
 {% endstylesheet %}
 
 {% unless request.design_mode %}
@@ -1276,6 +1356,14 @@
   "name": "t:names.header",
   "tag": "header",
   "class": "header-section",
+  "blocks": [
+    {
+      "type": "_mega-menu-card"
+    },
+    {
+      "type": "_mega-menu-products"
+    }
+  ],
   "settings": [
     {
       "type": "header",
@@ -1704,6 +1792,24 @@
       ],
       "default": "none",
       "visible_if": "{{ section.settings.actions_display_style == 'text' }}"
+    },
+    {
+      "type": "header",
+      "content": "t:names.button"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:content.header_button_desktop_only"
+    },
+    {
+      "type": "text",
+      "id": "header_button_label",
+      "label": "t:settings.label"
+    },
+    {
+      "type": "url",
+      "id": "header_button_link",
+      "label": "t:settings.link"
     },
     {
       "type": "header",

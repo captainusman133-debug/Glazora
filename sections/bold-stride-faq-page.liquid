@@ -1,0 +1,625 @@
+{%- comment -%}
+  Bold Stride FAQ page — same title band as the policy/contact pages, then a
+  sticky intro + help card on the left and a numbered accordion on the right.
+  Each question is a block.
+{%- endcomment -%}
+
+{%- liquid
+  assign sid = section.id
+  assign s = section.settings
+  assign title = page.title | default: 'FAQs'
+
+  case s.alignment
+    when 'center'
+      assign align_items = 'center'
+    when 'right'
+      assign align_items = 'flex-end'
+    else
+      assign align_items = 'flex-start'
+  endcase
+-%}
+
+{% render 'button-custom-styles', block_settings: s, block_id: sid %}
+
+{% style %}
+  .bsfq-{{ sid }} {
+    background: {{ s.background_color }};
+    padding-block-end: {{ s.padding_bottom_mobile }}px;
+  }
+
+  /* ---------- Title band ---------- */
+  .bsfq-{{ sid }} .bsfq__hero { position: relative; overflow: hidden; background: {{ s.hero_bg }}; }
+  .bsfq-{{ sid }} .bsfq__hero-media { position: absolute; inset: 0; z-index: 0; }
+  .bsfq-{{ sid }} .bsfq__hero-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .bsfq-{{ sid }} .bsfq__hero-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: {{ s.overlay_color }};
+    opacity: {{ s.overlay_opacity | divided_by: 100.0 }};
+  }
+  .bsfq-{{ sid }} .bsfq__hero-inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: {{ align_items }};
+    text-align: {{ s.alignment }};
+    gap: 12px;
+    padding-block: {{ s.hero_padding_mobile }}px;
+  }
+  .bsfq-{{ sid }} .bsfq__hero-inner > * { margin: 0; }
+  .bsfq-{{ sid }} .bsfq__eyebrow { color: {{ s.c_eyebrow }}; }
+  .bsfq-{{ sid }} .bsfq__title { color: {{ s.c_title }}; }
+  .bsfq-{{ sid }} .bsfq__subtitle { color: {{ s.c_subtitle }}; max-width: 640px; }
+  .bsfq-{{ sid }} .bsfq__subtitle > * { margin: 0; color: inherit; }
+
+  /* ---------- Layout ---------- */
+  .bsfq-{{ sid }} .bsfq__body { padding-block-start: {{ s.content_gap_mobile }}px; }
+  .bsfq-{{ sid }} .bsfq__grid { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
+  .bsfq-{{ sid }} .bsfq__card {
+    background: {{ s.card_bg }};
+    border: 1px solid {{ s.card_border }};
+    border-radius: 4px;
+    padding: 24px 20px;
+  }
+
+  /* ---------- Intro column ---------- */
+  /* Mobile/tablet: intro card, then questions, then help box at the bottom */
+  .bsfq-{{ sid }} .bsfq__aside { display: contents; }
+  .bsfq-{{ sid }} .bsfq__intro { order: 0; }
+  .bsfq-{{ sid }} .bsfq__list { order: 1; }
+  .bsfq-{{ sid }} .bsfq__help { order: 2; }
+  .bsfq-{{ sid }} .bsfq__intro { display: flex; flex-direction: column; gap: 10px; }
+  .bsfq-{{ sid }} .bsfq__intro > * { margin: 0; }
+  .bsfq-{{ sid }} .bsfq__intro-heading { color: {{ s.c_intro_heading }}; }
+  .bsfq-{{ sid }} .bsfq__intro-text { color: {{ s.c_intro_text }}; }
+  .bsfq-{{ sid }} .bsfq__intro-text > * { margin: 0; color: inherit; }
+  .bsfq-{{ sid }} .bsfq__count {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 6px 12px;
+    border: 1px solid {{ s.card_border }};
+    border-radius: 4px;
+    color: {{ s.c_count }};
+  }
+  .bsfq-{{ sid }} .bsfq__help {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 24px 20px;
+    border-radius: 4px;
+    background: {{ s.help_bg }};
+  }
+  .bsfq-{{ sid }} .bsfq__help > * { margin: 0; }
+  .bsfq-{{ sid }} .bsfq__help-title { color: {{ s.c_help_title }}; }
+  .bsfq-{{ sid }} .bsfq__help-text { color: {{ s.c_help_text }}; }
+  .bsfq-{{ sid }} .bsfq__help-text > * { margin: 0; color: inherit; }
+  .bsfq-{{ sid }} .bsfq__help-btn { width: 100%; justify-content: center; text-align: center; text-decoration: none; }
+
+  /* ---------- Accordion ---------- */
+  .bsfq-{{ sid }} .bsfq__list { display: flex; flex-direction: column; gap: {{ s.item_gap }}px; }
+  .bsfq-{{ sid }} .bsfq__item {
+    background: {{ s.card_bg }};
+    border: 1px solid {{ s.card_border }};
+    border-radius: 4px;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .bsfq-{{ sid }} .bsfq__item[open] {
+    border-color: {{ s.c_accent }};
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.06);
+  }
+  .bsfq-{{ sid }} .bsfq__q {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .bsfq-{{ sid }} .bsfq__q::-webkit-details-marker { display: none; }
+  .bsfq-{{ sid }} .bsfq__q:focus-visible { outline: 2px solid {{ s.c_accent }}; outline-offset: 2px; border-radius: 4px; }
+  .bsfq-{{ sid }} .bsfq__num {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    background: {{ s.num_bg }};
+    color: {{ s.num_color }};
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+  .bsfq-{{ sid }} .bsfq__item[open] .bsfq__num { background: {{ s.c_accent }}; color: {{ s.num_color_active }}; }
+  .bsfq-{{ sid }} .bsfq__q-text { flex: 1; min-width: 0; margin: 0; color: {{ s.c_question }}; }
+  .bsfq-{{ sid }} .bsfq__toggle {
+    position: relative;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    border: 1px solid {{ s.card_border }};
+    color: {{ s.c_question }};
+    transition: transform 0.3s ease, background-color 0.25s ease, border-color 0.25s ease;
+  }
+  .bsfq-{{ sid }} .bsfq__toggle::before,
+  .bsfq-{{ sid }} .bsfq__toggle::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 12px;
+    height: 2px;
+    background: currentColor;
+    translate: -50% -50%;
+    transition: transform 0.3s ease;
+  }
+  .bsfq-{{ sid }} .bsfq__toggle::after { transform: rotate(90deg); }
+  .bsfq-{{ sid }} .bsfq__item[open] .bsfq__toggle {
+    background: {{ s.c_accent }};
+    border-color: {{ s.c_accent }};
+    color: {{ s.num_color_active }};
+  }
+  .bsfq-{{ sid }} .bsfq__item[open] .bsfq__toggle::after { transform: rotate(0deg); }
+  .bsfq-{{ sid }} .bsfq__a { overflow: hidden; }
+  .bsfq-{{ sid }} .bsfq__a-inner {
+    padding: 0 16px 18px;
+    color: {{ s.c_answer }};
+  }
+  .bsfq-{{ sid }} .bsfq__a-inner > * { margin: 0; color: inherit; }
+  .bsfq-{{ sid }} .bsfq__a-inner > * + * { margin-block-start: 10px; }
+  .bsfq-{{ sid }} .bsfq__a a { color: {{ s.c_accent }}; }
+  .bsfq-{{ sid }} .bsfq__a strong { color: {{ s.c_question }}; }
+
+  @media screen and (min-width: 750px) {
+    .bsfq-{{ sid }} { padding-block-end: {{ s.padding_bottom }}px; }
+    .bsfq-{{ sid }} .bsfq__hero-inner { gap: 16px; padding-block: {{ s.hero_padding }}px; }
+    .bsfq-{{ sid }} .bsfq__body { padding-block-start: {{ s.content_gap }}px; }
+    .bsfq-{{ sid }} .bsfq__card { padding: 32px; }
+    .bsfq-{{ sid }} .bsfq__help { padding: 32px; }
+    .bsfq-{{ sid }} .bsfq__help-btn { width: auto; align-self: flex-start; }
+    .bsfq-{{ sid }} .bsfq__q { padding: 20px 24px; gap: 18px; }
+    .bsfq-{{ sid }} .bsfq__a-inner { padding: 0 24px 22px {% if s.show_numbers %}calc(24px + 40px + 18px){% else %}24px{% endif %}; }
+  }
+  @media screen and (min-width: 990px) {
+    .bsfq-{{ sid }} .bsfq__grid { grid-template-columns: 4fr 8fr; gap: 32px; }
+    .bsfq-{{ sid }} .bsfq__aside {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: sticky;
+      top: {{ s.sticky_offset }}px;
+    }
+  }
+{% endstyle %}
+
+<div class="bsfq-{{ sid }}">
+  <div class="bsfq__hero">
+    {%- if s.hero_image != blank -%}
+      <div class="bsfq__hero-media">
+        {{
+          s.hero_image
+          | image_url: width: 2400
+          | image_tag:
+            loading: 'eager',
+            fetchpriority: 'high',
+            sizes: '100vw',
+            widths: '600, 900, 1200, 1600, 2000, 2400',
+            alt: ''
+        }}
+      </div>
+    {%- endif -%}
+
+    {% render 'bold-stride-hero-deco', settings: s, id: sid %}
+
+    <div class="section section--page-width">
+      <div class="bsfq__hero-inner">
+        {%- if s.eyebrow != blank -%}
+          <p class="bsfq__eyebrow {{ s.t_eyebrow }}">{{ s.eyebrow }}</p>
+        {%- endif -%}
+        <h1 class="bsfq__title {{ s.t_title }}">{{ title }}</h1>
+        {%- if s.subtitle != blank -%}
+          <div class="bsfq__subtitle {{ s.t_subtitle }}">{{ s.subtitle }}</div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+
+  <div class="section section--page-width bsfq__body">
+    <div class="bsfq__grid">
+      <aside class="bsfq__aside">
+        <div class="bsfq__card bsfq__intro">
+          {%- if s.intro_heading != blank -%}
+            <h2 class="bsfq__intro-heading {{ s.t_intro_heading }}">{{ s.intro_heading }}</h2>
+          {%- endif -%}
+          {%- if s.intro_text != blank -%}
+            <div class="bsfq__intro-text {{ s.t_intro_text }}">{{ s.intro_text }}</div>
+          {%- endif -%}
+          {%- if s.show_count and section.blocks.size > 0 -%}
+            <p class="bsfq__count {{ s.t_count }}">{{ section.blocks.size }} {{ s.count_label }}</p>
+          {%- endif -%}
+        </div>
+
+        {%- if s.show_help -%}
+          <div class="bsfq__help">
+            {%- if s.help_title != blank -%}
+              <h3 class="bsfq__help-title {{ s.t_help_title }}">{{ s.help_title }}</h3>
+            {%- endif -%}
+            {%- if s.help_text != blank -%}
+              <div class="bsfq__help-text {{ s.t_help_text }}">{{ s.help_text }}</div>
+            {%- endif -%}
+            {%- if s.label != blank -%}
+              <a
+                class="bsfq__help-btn {{ s.style_class }} {{ s.style_class }}--{{ sid }}"
+                href="{{ s.link | default: '/pages/contact' }}"
+              >
+                {{- s.label -}}
+              </a>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </aside>
+
+      <div class="bsfq__list">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign b = block.settings
+            assign num = forloop.index
+            if num < 10
+              assign num = '0' | append: num
+            endif
+          -%}
+          <details class="bsfq__item" {% if b.open %}open{% endif %} {{ block.shopify_attributes }}>
+            <summary class="bsfq__q">
+              {%- if s.show_numbers -%}
+                <span class="bsfq__num {{ s.t_num }}" aria-hidden="true">{{ num }}</span>
+              {%- endif -%}
+              <span class="bsfq__q-text {{ s.t_question }}">{{ b.question }}</span>
+              <span class="bsfq__toggle" aria-hidden="true"></span>
+            </summary>
+            {%- if b.answer != blank -%}
+              <div class="bsfq__a">
+                <div class="bsfq__a-inner {{ s.t_answer }}">{{ b.answer }}</div>
+              </div>
+            {%- endif -%}
+          </details>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var root = document.querySelector('.bsfq-{{ sid }}');
+    if (!root || root.dataset.bsfqReady) return;
+    root.dataset.bsfqReady = '1';
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var DURATION = {{ s.anim_speed }};
+    var EASING = 'cubic-bezier(0.4, 0, 0.2, 1)';
+
+    root.querySelectorAll('.bsfq__item').forEach(function (item) {
+      var summary = item.querySelector('summary');
+      var panel = item.querySelector('.bsfq__a');
+      if (!summary || !panel || reduce || !panel.animate) return;
+      var anim = null;
+
+      summary.addEventListener('click', function (e) {
+        e.preventDefault();
+        var from = panel.getBoundingClientRect().height;
+        if (anim) anim.cancel();
+
+        if (item.open && !item.classList.contains('is-closing')) {
+          // Close
+          item.classList.add('is-closing');
+          anim = panel.animate(
+            [{ height: from + 'px', opacity: 1 }, { height: '0px', opacity: 0 }],
+            { duration: DURATION, easing: EASING }
+          );
+          anim.onfinish = function () {
+            item.open = false;
+            item.classList.remove('is-closing');
+            anim = null;
+          };
+        } else {
+          // Open
+          item.classList.remove('is-closing');
+          if (!item.open) from = 0;
+          item.open = true;
+          var to = panel.scrollHeight;
+          anim = panel.animate(
+            [{ height: from + 'px', opacity: from ? 1 : 0 }, { height: to + 'px', opacity: 1 }],
+            { duration: DURATION, easing: EASING }
+          );
+          anim.onfinish = function () { anim = null; };
+        }
+      });
+    });
+  })();
+</script>
+
+{%- if s.faq_schema and section.blocks.size > 0 -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {%- for block in section.blocks -%}
+          {
+            "@type": "Question",
+            "name": {{ block.settings.question | json }},
+            "acceptedAnswer": { "@type": "Answer", "text": {{ block.settings.answer | strip_html | json }} }
+          }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]
+    }
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "FAQ page",
+  "tag": "section",
+  "class": "bold-stride-faq-page",
+  "settings": [
+    { "type": "paragraph", "content": "Title comes from the page. Add each question as a block." },
+
+    { "type": "header", "content": "Title band" },
+    { "type": "color", "id": "hero_bg", "label": "Background color", "default": "#26282E" },
+    { "type": "image_picker", "id": "hero_image", "label": "Background image" },
+    { "type": "color", "id": "overlay_color", "label": "Image overlay color", "default": "#000000" },
+    { "type": "range", "id": "overlay_opacity", "label": "Image overlay opacity", "min": 0, "max": 90, "step": 5, "unit": "%", "default": 50 },
+    { "type": "color", "id": "lines_color", "label": "Lines color", "default": "#FFFFFF" },
+    { "type": "range", "id": "lines_opacity", "label": "Lines strength", "min": 2, "max": 30, "step": 1, "unit": "%", "default": 8 },
+    { "type": "range", "id": "lines_width", "label": "Lines area width", "min": 20, "max": 100, "step": 5, "unit": "%", "default": 45 },
+    { "type": "checkbox", "id": "lines_animate", "label": "Animate lines", "default": true },
+    { "type": "range", "id": "lines_speed", "label": "Animation duration (higher = slower)", "min": 10, "max": 120, "step": 5, "unit": "s", "default": 40, "visible_if": "{{ section.settings.lines_animate }}" },
+    {
+      "type": "select", "id": "alignment", "label": "Text alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    { "type": "range", "id": "hero_padding", "label": "Band padding (desktop)", "min": 24, "max": 160, "step": 4, "unit": "px", "default": 88 },
+    { "type": "range", "id": "hero_padding_mobile", "label": "Band padding (mobile)", "min": 16, "max": 120, "step": 4, "unit": "px", "default": 52 },
+
+    { "type": "header", "content": "Eyebrow" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow text", "default": "Help center", "info": "Leave empty to hide." },
+    {
+      "type": "select", "id": "t_eyebrow", "label": "Eyebrow typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h6", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_eyebrow", "label": "Eyebrow color", "default": "#C9A063" },
+
+    { "type": "header", "content": "Title" },
+    {
+      "type": "select", "id": "t_title", "label": "Title typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h2", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_title", "label": "Title color", "default": "#FFFFFF" },
+
+    { "type": "header", "content": "Subtitle" },
+    { "type": "richtext", "id": "subtitle", "label": "Subtitle", "default": "<p>From checkout to workout — here's what you need to know.</p>" },
+    {
+      "type": "select", "id": "t_subtitle", "label": "Subtitle typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "paragraph", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_subtitle", "label": "Subtitle color", "default": "#FFFFFF" },
+
+    { "type": "header", "content": "Intro card" },
+    { "type": "text", "id": "intro_heading", "label": "Heading", "default": "Frequently Asked Questions" },
+    {
+      "type": "select", "id": "t_intro_heading", "label": "Heading typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h4", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_intro_heading", "label": "Heading color", "default": "#1C1E21" },
+    { "type": "richtext", "id": "intro_text", "label": "Text", "default": "<p>Quick answers about orders, delivery, payments, exchanges and caring for your Bold Stride gear.</p>" },
+    {
+      "type": "select", "id": "t_intro_text", "label": "Text typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "paragraph", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_intro_text", "label": "Text color", "default": "#4A4D52" },
+    { "type": "checkbox", "id": "show_count", "label": "Show question count", "default": true },
+    { "type": "text", "id": "count_label", "label": "Count label", "default": "questions answered" },
+    {
+      "type": "select", "id": "t_count", "label": "Count typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h6", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_count", "label": "Count color", "default": "#A67C3D" },
+    { "type": "range", "id": "sticky_offset", "label": "Sticky top offset (desktop)", "min": 0, "max": 200, "step": 4, "unit": "px", "default": 100 },
+
+    { "type": "header", "content": "Questions" },
+    { "type": "checkbox", "id": "show_numbers", "label": "Show numbers", "default": true },
+    {
+      "type": "select", "id": "t_num", "label": "Number typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h6", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "num_bg", "label": "Number background", "default": "#F2F2F0" },
+    { "type": "color", "id": "num_color", "label": "Number color", "default": "#1C1E21" },
+    { "type": "color", "id": "num_color_active", "label": "Number / icon color (open)", "default": "#FFFFFF" },
+    {
+      "type": "select", "id": "t_question", "label": "Question typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h5", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_question", "label": "Question color", "default": "#1C1E21" },
+    {
+      "type": "select", "id": "t_answer", "label": "Answer typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "paragraph", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_answer", "label": "Answer color", "default": "#4A4D52" },
+    { "type": "color", "id": "c_accent", "label": "Accent color (open question)", "default": "#C9A063" },
+    { "type": "range", "id": "anim_speed", "label": "Open / close speed", "min": 150, "max": 900, "step": 50, "unit": "ms", "default": 400 },
+    { "type": "range", "id": "item_gap", "label": "Space between questions", "min": 0, "max": 32, "step": 2, "unit": "px", "default": 12 },
+    { "type": "checkbox", "id": "faq_schema", "label": "Add FAQ structured data (SEO)", "default": true },
+
+    { "type": "header", "content": "Help box" },
+    { "type": "checkbox", "id": "show_help", "label": "Show help box", "default": true },
+    { "type": "color", "id": "help_bg", "label": "Help box background", "default": "#26282E" },
+    { "type": "text", "id": "help_title", "label": "Help title", "default": "Still have questions?" },
+    {
+      "type": "select", "id": "t_help_title", "label": "Help title typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h4", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_help_title", "label": "Help title color", "default": "#FFFFFF" },
+    { "type": "richtext", "id": "help_text", "label": "Help text", "default": "<p>Can't find your answer? Our support team is happy to help.</p>" },
+    {
+      "type": "select", "id": "t_help_text", "label": "Help text typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "paragraph", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_help_text", "label": "Help text color", "default": "#D9DBDE" },
+
+    { "type": "header", "content": "Button" },
+    { "type": "text", "id": "label", "label": "t:settings.label", "default": "Contact us", "info": "Leave empty to hide." },
+    { "type": "url", "id": "link", "label": "t:settings.link", "info": "Defaults to /pages/contact." },
+    {
+      "type": "select", "id": "style_class", "label": "t:settings.style",
+      "options": [
+        { "value": "button", "label": "t:options.primary" },
+        { "value": "button-secondary", "label": "t:options.secondary" },
+        { "value": "button-unstyled", "label": "t:options.link" },
+        { "value": "button-custom", "label": "t:options.custom" }
+      ],
+      "default": "button-custom",
+      "info": "t:info.edit_button_style_in_theme_settings"
+    },
+    { "type": "color", "id": "custom_button_background", "label": "t:settings.background", "default": "#C9A063", "alpha": true, "visible_if": "{{ section.settings.style_class == 'button-custom' }}" },
+    { "type": "color", "id": "custom_button_text", "label": "t:settings.text", "default": "#FFFFFF", "alpha": true, "visible_if": "{{ section.settings.style_class == 'button-custom' }}" },
+    { "type": "color", "id": "custom_button_border", "label": "t:settings.borders", "default": "#C9A063", "alpha": true, "visible_if": "{{ section.settings.style_class == 'button-custom' }}" },
+    { "type": "color", "id": "custom_button_hover_background", "label": "t:settings.hover_background", "default": "#26282E", "alpha": true, "info": "Leave empty for automatic hover color", "visible_if": "{{ section.settings.style_class == 'button-custom' }}" },
+    { "type": "color", "id": "custom_button_hover_text", "label": "t:settings.hover_text", "default": "#C9A063", "alpha": true, "info": "Leave empty for automatic hover color", "visible_if": "{{ section.settings.style_class == 'button-custom' }}" },
+    { "type": "color", "id": "custom_button_hover_border", "label": "t:settings.hover_borders", "default": "#C9A063", "alpha": true, "info": "Leave empty for automatic hover color", "visible_if": "{{ section.settings.style_class == 'button-custom' }}" },
+    { "type": "color", "id": "link_text_color", "label": "t:settings.link_text_color", "default": "#FFFFFF", "visible_if": "{{ section.settings.style_class == 'button-unstyled' }}" },
+
+    { "type": "header", "content": "Section" },
+    { "type": "color", "id": "background_color", "label": "Section background", "default": "#F7F7F5" },
+    { "type": "color", "id": "card_bg", "label": "Card background", "default": "#FFFFFF" },
+    { "type": "color", "id": "card_border", "label": "Card border color", "default": "#E4E4E4" },
+    { "type": "range", "id": "content_gap", "label": "Space above content (desktop)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 },
+    { "type": "range", "id": "content_gap_mobile", "label": "Space above content (mobile)", "min": 0, "max": 80, "step": 4, "unit": "px", "default": 32 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 64 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 40 }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "How can I place an order?" },
+        { "type": "richtext", "id": "answer", "label": "Answer", "default": "<p>Simply select your product, choose your size, and click <strong>Add to cart</strong>.</p>" },
+        { "type": "checkbox", "id": "open", "label": "Open by default", "default": false }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "FAQ page",
+      "blocks": [
+        { "type": "question", "settings": { "open": true } }
+      ]
+    }
+  ]
+}
+{% endschema %}

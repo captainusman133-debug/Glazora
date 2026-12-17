@@ -1,0 +1,647 @@
+{%- doc -%}
+  Renders a product highlight box: image on the left, title + description on the right.
+  Use for a free gift, a key fabric/quality feature, delivery or exchange promise, etc.
+  Text settings support dynamic sources, so each product can show its own content via metafields.
+{%- enddoc -%}
+
+{% liquid
+  assign bs = block.settings
+%}
+
+{%- if bs.title != blank or bs.text != blank or bs.image != blank -%}
+  <div
+    class="bs-highlight"
+    style="
+      --bsh-bg: {{ bs.background_color }};
+      --bsh-image-bg: {{ bs.image_background }};
+      --bsh-image-border: {{ bs.image_border_color }};
+      --bsh-image-width: {{ bs.image_width }}px;
+      --bsh-image-width-mobile: {{ bs.image_width_mobile }}px;
+      --bsh-title-color: {{ bs.title_color }};
+      --bsh-text-color: {{ bs.text_color }};
+      --bsh-padding: {{ bs.padding }}px;
+      --bsh-gap: {{ bs.gap }}px;
+      --bsh-align: {{ bs.vertical_alignment }};
+    "
+    {{ block.shopify_attributes }}
+  >
+    {%- if bs.image != blank -%}
+      <div class="bs-highlight__media">
+        {{
+          bs.image
+          | image_url: width: 400
+          | image_tag:
+            loading: 'lazy',
+            widths: '150, 200, 300, 400',
+            sizes: '(min-width: 750px) 200px, 100px',
+            alt: bs.image.alt | default: bs.title
+        }}
+      </div>
+    {%- endif -%}
+
+    <div class="bs-highlight__content">
+      {%- if bs.title != blank -%}
+        <p
+          class="bs-highlight__title {% if bs.title_preset == 'custom' %}bs-highlight__type--custom{% else %}{{ bs.title_preset }}{% endif %}"
+          {% if bs.title_preset == 'custom' %}
+            style="{% render 'bs-highlight-type-vars', s: bs, prefix: 'title' %}"
+          {% endif %}
+        >
+          {{ bs.title }}
+        </p>
+      {%- endif -%}
+      {%- if bs.text != blank -%}
+        <div
+          class="bs-highlight__text {% if bs.text_preset == 'custom' %}bs-highlight__type--custom{% else %}{{ bs.text_preset }}{% endif %}{% if bs.text_italic %} bs-highlight__text--italic{% endif %}"
+          {% if bs.text_preset == 'custom' %}
+            style="{% render 'bs-highlight-type-vars', s: bs, prefix: 'text' %}"
+          {% endif %}
+        >
+          {{ bs.text }}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .bs-highlight {
+    display: flex;
+    align-items: var(--bsh-align);
+    gap: var(--bsh-gap);
+    width: 100%;
+    background: var(--bsh-bg);
+    padding: var(--bsh-padding);
+    border-radius: 4px;
+  }
+
+  .bs-highlight__media {
+    flex: 0 0 var(--bsh-image-width-mobile);
+    aspect-ratio: 1;
+    background: var(--bsh-image-bg);
+    border: 2px solid var(--bsh-image-border);
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .bs-highlight__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .bs-highlight__content {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .bs-highlight__title {
+    margin: 0;
+    color: var(--bsh-title-color);
+  }
+
+  .bs-highlight__text,
+  .bs-highlight__text > * {
+    margin: 0;
+    color: var(--bsh-text-color);
+  }
+
+
+  /* Custom typography (preset = Custom) */
+  .bs-highlight__type--custom {
+    font-family: var(--bsh-font);
+    font-size: var(--bsh-size-mobile, var(--bsh-size));
+    font-weight: var(--bsh-weight);
+    line-height: var(--bsh-line-height);
+    letter-spacing: var(--bsh-letter-spacing);
+    text-transform: var(--bsh-case);
+  }
+
+  .bs-highlight__type--custom > * {
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+  }
+
+  @media screen and (min-width: 750px) {
+    .bs-highlight__media {
+      flex-basis: var(--bsh-image-width);
+    }
+
+    .bs-highlight__type--custom {
+      font-size: var(--bsh-size);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Product highlight",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Use for a free gift, fabric/quality feature, delivery or exchange promise. Connect text to product metafields to show different content per product."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "header",
+      "content": "Title"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "HEAVYWEIGHT COTTON"
+    },
+    {
+      "type": "select",
+      "id": "title_preset",
+      "label": "t:settings.preset",
+      "options": [
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "h5",
+          "label": "t:options.h5"
+        },
+        {
+          "value": "h6",
+          "label": "t:options.h6"
+        },
+        {
+          "value": "custom",
+          "label": "t:options.custom"
+        }
+      ],
+      "default": "h5",
+      "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "select",
+      "id": "title_font",
+      "label": "Font",
+      "options": [
+        {
+          "value": "var(--font-body--family)",
+          "label": "t:options.body"
+        },
+        {
+          "value": "var(--font-subheading--family)",
+          "label": "t:options.subheading"
+        },
+        {
+          "value": "var(--font-heading--family)",
+          "label": "t:options.heading"
+        },
+        {
+          "value": "var(--font-accent--family)",
+          "label": "t:options.accent"
+        }
+      ],
+      "default": "var(--font-body--family)",
+      "visible_if": "{{ block.settings.title_preset == 'custom' }}"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Size (desktop)",
+      "min": 10,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "visible_if": "{{ block.settings.title_preset == 'custom' }}"
+    },
+    {
+      "type": "range",
+      "id": "title_size_mobile",
+      "label": "Size (mobile)",
+      "min": 10,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "visible_if": "{{ block.settings.title_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "title_weight",
+      "label": "Weight",
+      "options": [
+        {
+          "value": "300",
+          "label": "Light (300)"
+        },
+        {
+          "value": "400",
+          "label": "Regular (400)"
+        },
+        {
+          "value": "500",
+          "label": "Medium (500)"
+        },
+        {
+          "value": "600",
+          "label": "Semibold (600)"
+        },
+        {
+          "value": "700",
+          "label": "Bold (700)"
+        },
+        {
+          "value": "800",
+          "label": "Extra bold (800)"
+        }
+      ],
+      "default": "600",
+      "visible_if": "{{ block.settings.title_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "title_line_height",
+      "label": "t:settings.line_height",
+      "options": [
+        {
+          "value": "1.15",
+          "label": "t:options.tight"
+        },
+        {
+          "value": "1.4",
+          "label": "t:options.normal"
+        },
+        {
+          "value": "1.7",
+          "label": "t:options.loose"
+        }
+      ],
+      "default": "1.4",
+      "visible_if": "{{ block.settings.title_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "title_letter_spacing",
+      "label": "t:settings.letter_spacing",
+      "options": [
+        {
+          "value": "-0.02em",
+          "label": "t:options.tight"
+        },
+        {
+          "value": "0",
+          "label": "t:options.normal"
+        },
+        {
+          "value": "0.06em",
+          "label": "t:options.loose"
+        }
+      ],
+      "default": "0",
+      "visible_if": "{{ block.settings.title_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "title_case",
+      "label": "t:settings.case",
+      "options": [
+        {
+          "value": "none",
+          "label": "t:options.default"
+        },
+        {
+          "value": "uppercase",
+          "label": "t:options.uppercase"
+        }
+      ],
+      "default": "none",
+      "visible_if": "{{ block.settings.title_preset == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Description"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Description",
+      "default": "<p>Cut for movement and stitched to survive campus, city, and everything after. Clean fits and details that hold up past the first wash.</p>"
+    },
+    {
+      "type": "select",
+      "id": "text_preset",
+      "label": "t:settings.preset",
+      "options": [
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "h5",
+          "label": "t:options.h5"
+        },
+        {
+          "value": "h6",
+          "label": "t:options.h6"
+        },
+        {
+          "value": "custom",
+          "label": "t:options.custom"
+        }
+      ],
+      "default": "paragraph",
+      "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "select",
+      "id": "text_font",
+      "label": "Font",
+      "options": [
+        {
+          "value": "var(--font-body--family)",
+          "label": "t:options.body"
+        },
+        {
+          "value": "var(--font-subheading--family)",
+          "label": "t:options.subheading"
+        },
+        {
+          "value": "var(--font-heading--family)",
+          "label": "t:options.heading"
+        },
+        {
+          "value": "var(--font-accent--family)",
+          "label": "t:options.accent"
+        }
+      ],
+      "default": "var(--font-body--family)",
+      "visible_if": "{{ block.settings.text_preset == 'custom' }}"
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "label": "Size (desktop)",
+      "min": 10,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "visible_if": "{{ block.settings.text_preset == 'custom' }}"
+    },
+    {
+      "type": "range",
+      "id": "text_size_mobile",
+      "label": "Size (mobile)",
+      "min": 10,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "visible_if": "{{ block.settings.text_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "text_weight",
+      "label": "Weight",
+      "options": [
+        {
+          "value": "300",
+          "label": "Light (300)"
+        },
+        {
+          "value": "400",
+          "label": "Regular (400)"
+        },
+        {
+          "value": "500",
+          "label": "Medium (500)"
+        },
+        {
+          "value": "600",
+          "label": "Semibold (600)"
+        },
+        {
+          "value": "700",
+          "label": "Bold (700)"
+        },
+        {
+          "value": "800",
+          "label": "Extra bold (800)"
+        }
+      ],
+      "default": "400",
+      "visible_if": "{{ block.settings.text_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "text_line_height",
+      "label": "t:settings.line_height",
+      "options": [
+        {
+          "value": "1.15",
+          "label": "t:options.tight"
+        },
+        {
+          "value": "1.4",
+          "label": "t:options.normal"
+        },
+        {
+          "value": "1.7",
+          "label": "t:options.loose"
+        }
+      ],
+      "default": "1.4",
+      "visible_if": "{{ block.settings.text_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "text_letter_spacing",
+      "label": "t:settings.letter_spacing",
+      "options": [
+        {
+          "value": "-0.02em",
+          "label": "t:options.tight"
+        },
+        {
+          "value": "0",
+          "label": "t:options.normal"
+        },
+        {
+          "value": "0.06em",
+          "label": "t:options.loose"
+        }
+      ],
+      "default": "0",
+      "visible_if": "{{ block.settings.text_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "text_case",
+      "label": "t:settings.case",
+      "options": [
+        {
+          "value": "none",
+          "label": "t:options.default"
+        },
+        {
+          "value": "uppercase",
+          "label": "t:options.uppercase"
+        }
+      ],
+      "default": "none",
+      "visible_if": "{{ block.settings.text_preset == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Description color",
+      "default": "#000000"
+    },
+    {
+      "type": "checkbox",
+      "id": "text_italic",
+      "label": "Italic description",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#efeeea"
+    },
+    {
+      "type": "color",
+      "id": "image_background",
+      "label": "Image background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "image_border_color",
+      "label": "Image border",
+      "default": "#dddcd4"
+    },
+    {
+      "type": "range",
+      "id": "image_width",
+      "label": "Image width (desktop)",
+      "min": 80,
+      "max": 300,
+      "step": 10,
+      "unit": "px",
+      "default": 190
+    },
+    {
+      "type": "range",
+      "id": "image_width_mobile",
+      "label": "Image width (mobile)",
+      "min": 60,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 100
+    },
+    {
+      "type": "select",
+      "id": "vertical_alignment",
+      "label": "Vertical alignment",
+      "options": [
+        {
+          "value": "flex-start",
+          "label": "Top"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "flex-end",
+          "label": "Bottom"
+        }
+      ],
+      "default": "flex-start"
+    },
+    {
+      "type": "range",
+      "id": "padding",
+      "label": "Padding",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Gap",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product highlight",
+      "category": "t:categories.product"
+    }
+  ]
+}
+{% endschema %}

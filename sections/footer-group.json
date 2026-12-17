@@ -11,208 +11,143 @@
   "type": "footer",
   "name": "t:names.footer",
   "sections": {
-    "footer_m9NzUG": {
-      "type": "footer",
+    "trusted_badges_tLHdUm": {
+      "type": "trusted-badges",
       "blocks": {
-        "group_H6VpwJ": {
-          "type": "group",
+        "badge_B3g9g6": {
+          "type": "badge",
           "settings": {
-            "content_direction": "column",
-            "vertical_on_mobile": true,
-            "horizontal_alignment": "flex-start",
-            "vertical_alignment": "center",
-            "align_baseline": false,
-            "horizontal_alignment_flex_direction_column": "flex-start",
-            "vertical_alignment_flex_direction_column": "center",
-            "gap": 6,
-            "width": "fill",
-            "custom_width": 100,
-            "width_mobile": "fill",
-            "custom_width_mobile": 100,
-            "height": "fit",
-            "custom_height": 100,
-            "background_media": "none",
-            "video_position": "cover",
-            "background_image_position": "cover",
-            "border": "none",
-            "border_width": 1,
-            "border_opacity": 100,
-            "border_radius": 0,
-            "toggle_overlay": false,
-            "overlay_color": "#00000026",
-            "overlay_style": "solid",
-            "gradient_direction": "to top",
-            "open_in_new_tab": false,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {
-            "text_LWt8Pz": {
-              "type": "text",
-              "settings": {
-                "text": "<h2>Good things for the table</h2>",
-                "width": "100%",
-                "max_width": "normal",
-                "alignment": "left",
-                "type_preset": "h4",
-                "font": "var(--font-body--family)",
-                "font_size": "1rem",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "text_f9CFLH": {
-              "type": "text",
-              "settings": {
-                "text": "<p>Get new table finds, kitchen favorites, and thoughtful gift ideas from Glazora.</p>",
-                "width": "100%",
-                "max_width": "normal",
-                "alignment": "left",
-                "type_preset": "rte",
-                "font": "var(--font-body--family)",
-                "font_size": "1rem",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            }
-          },
-          "block_order": [
-            "text_LWt8Pz",
-            "text_f9CFLH"
-          ]
+            "icon": "truck",
+            "title": "Free Shipping",
+            "subtitle": "On orders above Rs. 4,999"
+          }
         },
-        "email_signup_crihX7": {
-          "type": "email-signup",
+        "badge_PT4nbq": {
+          "type": "badge",
           "settings": {
-            "width": "fill",
-            "custom_width": 100,
-            "heading_preset": "h3",
-            "border_style": "all",
-            "input_style": "custom",
-            "border_width": 1,
-            "border_radius": 100,
-            "input_background_color": "{{ settings.color_palette.background }}",
-            "input_text_color": "{{ settings.color_palette.color1 }}",
-            "input_border_color": "{{ settings.color_palette.color2 }}",
-            "input_type_preset": "paragraph",
-            "style_class": "button-unstyled",
-            "display_type": "arrow",
-            "label": "Sign up",
-            "integrated_button": true,
-            "button_type_preset": "paragraph",
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {}
+            "icon": "exchange",
+            "title": "7-Day Exchange",
+            "subtitle": "Easy size swaps"
+          }
         },
-        "menu_glazora": {
-          "type": "menu",
+        "badge_itMxXj": {
+          "type": "badge",
           "settings": {
-            "menu": "glazora-main-menu",
-            "heading": "Explore Glazora",
-            "menu_spacing": 12,
-            "show_as_accordion": true,
-            "accordion_icon": "caret",
-            "accordion_dividers": false,
-            "heading_preset": "h4",
-            "link_preset": "paragraph",
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {}
+            "icon": "shield",
+            "title": "Secure Payment",
+            "subtitle": "Cards & COD available"
+          }
+        },
+        "badge_P8R8dC": {
+          "type": "badge",
+          "settings": {
+            "icon": "badge",
+            "title": "Quality Checked",
+            "subtitle": "Every piece, before it ships"
+          }
         }
       },
       "block_order": [
-        "group_H6VpwJ",
-        "menu_glazora",
-        "email_signup_crihX7"
+        "badge_B3g9g6",
+        "badge_PT4nbq",
+        "badge_itMxXj",
+        "badge_P8R8dC"
       ],
-      "name": "t:names.footer",
+      "disabled": true,
+      "name": "Trust badges",
       "settings": {
         "section_width": "page-width",
-        "gap": 20,
-        "background_color": "{{ settings.color_palette.background }}",
-        "padding-block-start": 30,
-        "padding-block-end": 30
+        "accent": "#26282e",
+        "bg": "#26282e",
+        "card_bg": "{{ settings.color_palette.background }}",
+        "text": "{{ settings.color_palette.foreground }}",
+        "muted": "{{ settings.color_palette.foreground }}",
+        "padding_top": 32,
+        "padding_bottom": 32,
+        "title_type_preset": "h5",
+        "title_font": "body",
+        "title_font_weight": "700",
+        "title_font_size": "0.9375rem",
+        "title_font_size_mobile": "",
+        "title_line_height": "1.3",
+        "title_letter_spacing": "0.01em",
+        "title_case": "none",
+        "subtitle_type_preset": "custom",
+        "subtitle_font": "body",
+        "subtitle_font_weight": "",
+        "subtitle_font_size": "0.8125rem",
+        "subtitle_font_size_mobile": "",
+        "subtitle_line_height": "1.4",
+        "subtitle_letter_spacing": "0",
+        "subtitle_case": "none"
       }
     },
-    "footer_utilities_jLGE8U": {
-      "type": "footer-utilities",
-      "blocks": {
-        "footer_copyright_jweRK8": {
-          "type": "footer-copyright",
-          "settings": {
-            "show_powered_by": true,
-            "font_size": "0.75rem",
-            "case": "none"
-          },
-          "blocks": {}
-        },
-        "footer_policy_list_VCdnpa": {
-          "type": "footer-policy-list",
-          "settings": {
-            "font_size": "0.75rem",
-            "case": "none"
-          },
-          "blocks": {}
-        },
-        "social_links_Ew63Kq": {
-          "type": "social-links",
-          "settings": {
-            "facebook_url": "",
-            "instagram_url": "",
-            "youtube_url": "",
-            "tiktok_url": "",
-            "twitter_url": ""
-          },
-          "blocks": {}
-        }
-      },
-      "block_order": [
-        "footer_copyright_jweRK8",
-        "footer_policy_list_VCdnpa",
-        "social_links_Ew63Kq"
-      ],
-      "name": "t:names.utilities",
+    "bold_stride_footer_WycfNV": {
+      "type": "bold-stride-footer",
+      "disabled": true,
+      "name": "Bold Stride footer",
       "settings": {
+        "show_newsletter": true,
+        "news_eyebrow": "Newsletter",
+        "t_eyebrow": "h6",
+        "c_eyebrow": "{{ settings.color_palette.color3 }}",
+        "news_heading": "Join the Bold Crew",
+        "t_title": "h3",
+        "c_title": "#ffffff",
+        "news_text": "Be first to know about new drops, restocks and exclusive offers.",
+        "t_text": "paragraph",
+        "c_text": "{{ settings.color_palette.background }}",
+        "t_button": "h5",
+        "button_text_color": "#ffffff",
+        "logo_width": 220,
+        "logo_width_mobile": 180,
+        "about": "<p>BoldStride delivers premium streetwear designed for everyday confidence. Clean aesthetics, quality craftsmanship, and affordable style — made for those who dare to stand out.</p>",
+        "t_about": "paragraph",
+        "c_about": "{{ settings.color_palette.foreground }}",
+        "facebook": "https://www.facebook.com/share/1Aee9kFuuD/",
+        "instagram": "https://www.instagram.com/boldstride_official/",
+        "tiktok": "https://www.tiktok.com/@boldstrideofficial",
+        "snapchat": "https://www.snapchat.com/@boldstride.1",
+        "youtube": "",
+        "whatsapp": "",
+        "menu_heading": "Policies",
+        "t_menu_heading": "h6",
+        "c_menu_heading": "{{ settings.color_palette.color3 }}",
+        "menu": "",
+        "t_link": "paragraph",
+        "c_link": "{{ settings.color_palette.foreground }}",
+        "contact_heading": "Contact Us",
+        "t_contact_heading": "h6",
+        "c_contact_heading": "{{ settings.color_palette.color3 }}",
+        "phone": "+923004388045",
+        "email": "info@boldstride.shop",
+        "address_label": "24/7 Online Store",
+        "t_label": "h6",
+        "c_label": "{{ settings.color_palette.foreground }}",
+        "address": "Ghouri, VIP, Service Rd E, Town, Islamabad 44000, Pakistan",
+        "t_contact": "paragraph",
+        "c_contact": "{{ settings.color_palette.foreground }}",
+        "copyright": "BOLD STRIDE",
+        "t_bottom": "paragraph",
+        "c_bottom": "{{ settings.color_palette.foreground }}",
+        "show_payment_icons": true,
+        "show_back_to_top": true,
+        "background_color": "{{ settings.color_palette.color2 }}",
+        "text_color": "{{ settings.color_palette.foreground }}",
+        "accent_color": "{{ settings.color_palette.color3 }}",
+        "band_color": "#26282e",
+        "band_text_color": "#ffffff",
+        "band_lines_animate": true,
+        "band_lines_speed": 40,
         "section_width": "page-width",
-        "gap": 24,
-        "divider_thickness": 1,
-        "divider_color": "{{ settings.color_palette.color2 }}",
-        "background_color": "{{ settings.color_palette.background }}",
-        "padding-block-start": 20,
-        "padding-block-end": 48
+        "padding_top": 64,
+        "padding_top_mobile": 40,
+        "padding_bottom": 24
       }
     }
   },
   "order": [
-    "footer_m9NzUG",
-    "footer_utilities_jLGE8U"
+    "trusted_badges_tLHdUm",
+    "bold_stride_footer_WycfNV"
   ]
 }

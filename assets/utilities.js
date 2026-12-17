@@ -817,12 +817,14 @@ export class ResizeNotifier extends ResizeObserver {
  * Sets the menuStyle dataset attribute on the header component element.
  */
 export function setHeaderMenuStyle() {
+  // Keep this width in sync with the inline script in sections/header.liquid
+  const isNarrow = window.matchMedia('(max-width: 1023px)').matches;
   const headerComponent = /** @type {HTMLElement} | null */ (document.querySelector('#header-component'));
   if (headerComponent) {
     window.requestAnimationFrame(() => {
       const overflowList = headerComponent?.querySelector('overflow-list');
       const hasReachedMinimum = overflowList && overflowList.hasAttribute('minimum-reached');
-      headerComponent.dataset.menuStyle = isTouchDevice() || hasReachedMinimum ? 'drawer' : 'menu';
+      headerComponent.dataset.menuStyle = isNarrow || isTouchDevice() || hasReachedMinimum ? 'drawer' : 'menu';
     });
   }
 }

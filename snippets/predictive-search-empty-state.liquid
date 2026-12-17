@@ -18,6 +18,25 @@
 >
   {% if load_empty_state %}
     <div class="predictive-search-results__inner">
+      {%- if settings.search_popular_terms != blank -%}
+        {%- assign popular_terms = settings.search_popular_terms | split: ',' -%}
+        <div class="bs-search-popular">
+          <p class="predictive-search-results__title">{{ settings.search_popular_title | default: 'Popular searches' }}</p>
+          <ul class="bs-search-popular__list list-unstyled" role="list">
+            {%- for term in popular_terms -%}
+              {%- assign t = term | strip -%}
+              {%- if t != blank -%}
+                <li>
+                  <a class="bs-search-popular__pill" href="{{ routes.search_url }}?q={{ t | url_encode }}&options%5Bprefix%5D=last">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                    {{ t }}
+                  </a>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- endif -%}
       {% liquid
         assign collection = settings.empty_state_collection | default: collections.all
         assign default_title = 'content.search_results_resource_products' | t

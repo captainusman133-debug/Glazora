@@ -1,0 +1,737 @@
+{%- comment -%}
+  Bold Stride contact page — same look as the policy pages.
+  Title band on top, then contact info cards (blocks) + page content on the
+  left and the contact form on the right (stacked on mobile).
+{%- endcomment -%}
+
+{%- liquid
+  assign sid = section.id
+  assign s = section.settings
+  assign title = page.title | default: 'Contact us'
+  assign hp = s.t_heading
+  assign chp = s.t_content_heading
+  assign form_id = 'ContactForm-' | append: sid
+
+  case s.alignment
+    when 'center'
+      assign align_items = 'center'
+    when 'right'
+      assign align_items = 'flex-end'
+    else
+      assign align_items = 'flex-start'
+  endcase
+-%}
+
+{% render 'button-custom-styles', block_settings: s, block_id: sid %}
+
+{% style %}
+  .bscp-{{ sid }} {
+    background: {{ s.background_color }};
+    padding-block-end: {{ s.padding_bottom_mobile }}px;
+  }
+
+  /* ---------- Title band ---------- */
+  .bscp-{{ sid }} .bscp__hero {
+    position: relative;
+    overflow: hidden;
+    background: {{ s.hero_bg }};
+  }
+  .bscp-{{ sid }} .bscp__hero-media { position: absolute; inset: 0; z-index: 0; }
+  .bscp-{{ sid }} .bscp__hero-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .bscp-{{ sid }} .bscp__hero-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: {{ s.overlay_color }};
+    opacity: {{ s.overlay_opacity | divided_by: 100.0 }};
+  }
+
+  .bscp-{{ sid }} .bscp__hero-inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: {{ align_items }};
+    text-align: {{ s.alignment }};
+    gap: 12px;
+    padding-block: {{ s.hero_padding_mobile }}px;
+  }
+  .bscp-{{ sid }} .bscp__hero-inner > * { margin: 0; }
+  .bscp-{{ sid }} .bscp__eyebrow { color: {{ s.c_eyebrow }}; }
+  .bscp-{{ sid }} .bscp__title { color: {{ s.c_title }}; }
+  .bscp-{{ sid }} .bscp__subtitle { color: {{ s.c_subtitle }}; max-width: 640px; }
+  .bscp-{{ sid }} .bscp__subtitle > * { margin: 0; color: inherit; }
+
+  /* ---------- Layout ---------- */
+  .bscp-{{ sid }} .bscp__body { padding-block-start: {{ s.content_gap_mobile }}px; }
+  .bscp-{{ sid }} .bscp__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    align-items: stretch;
+  }
+  .bscp-{{ sid }} .bscp__card {
+    background: {{ s.card_bg }};
+    border: 1px solid {{ s.card_border }};
+    border-radius: 4px;
+    padding: 24px 20px;
+  }
+
+  /* ---------- Info column ---------- */
+  .bscp-{{ sid }} .bscp__info { display: flex; flex-direction: column; gap: 20px; }
+  .bscp-{{ sid }} .bscp__info-heading { margin: 0; color: {{ s.c_heading }}; }
+  .bscp-{{ sid }} .bscp__content { color: {{ s.c_text }}; }
+  .bscp-{{ sid }} .bscp__content :is(p, li) { color: {{ s.c_text }}; }
+  .bscp-{{ sid }} .bscp__content p { margin-block: 0 12px; }
+  .bscp-{{ sid }} .bscp__content > :last-child { margin-block-end: 0; }
+  .bscp-{{ sid }} .bscp__content a { color: {{ s.c_link }}; }
+  .bscp-{{ sid }} .bscp__info-heading,
+  .bscp-{{ sid }} .bscp__form-heading {
+    {%- if hp == 'custom' %}
+      font-family: {{ s.heading_font }};
+      font-style: normal;
+      font-weight: {{ s.heading_weight }};
+      font-size: {{ s.heading_size_mobile }}px;
+      line-height: {{ s.heading_line_height }};
+      letter-spacing: {{ s.heading_letter_spacing }};
+      text-transform: {{ s.heading_case }};
+    {%- else %}
+      font-family: var(--font-{{ hp }}--family);
+      font-style: var(--font-{{ hp }}--style);
+      font-weight: var(--font-{{ hp }}--weight);
+      font-size: var(--font-{{ hp }}--size);
+      line-height: var(--font-{{ hp }}--line-height);
+      letter-spacing: var(--font-{{ hp }}--letter-spacing, normal);
+      text-transform: var(--font-{{ hp }}--case);
+    {%- endif %}
+    color: {{ s.c_heading }};
+  }
+  .bscp-{{ sid }} .bscp__content h3 {
+    font-family: var(--font-{{ chp }}--family);
+    font-style: var(--font-{{ chp }}--style);
+    font-weight: var(--font-{{ chp }}--weight);
+    font-size: var(--font-{{ chp }}--size);
+    line-height: var(--font-{{ chp }}--line-height);
+    letter-spacing: var(--font-{{ chp }}--letter-spacing, normal);
+    text-transform: var(--font-{{ chp }}--case);
+    color: {{ s.c_content_heading }};
+    margin-block: 24px 8px;
+  }
+  .bscp-{{ sid }} .bscp__content > h3:first-child { margin-block-start: 0; }
+
+  .bscp-{{ sid }} .bscp__items {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .bscp-{{ sid }} .bscp__item {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 16px;
+    border: 1px solid {{ s.card_border }};
+    border-radius: 4px;
+    background: {{ s.item_bg }};
+    text-decoration: none;
+    transition: border-color 0.2s ease;
+  }
+  .bscp-{{ sid }} a.bscp__item:hover { border-color: {{ s.icon_bg }}; }
+  .bscp-{{ sid }} .bscp__icon {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    background: {{ s.icon_bg }};
+    color: {{ s.icon_color }};
+  }
+  .bscp-{{ sid }} .bscp__icon svg { width: 20px; height: 20px; }
+  .bscp-{{ sid }} .bscp__item-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .bscp-{{ sid }} .bscp__item-copy > * { margin: 0; }
+  .bscp-{{ sid }} .bscp__item-title { color: {{ s.c_item_title }}; }
+  .bscp-{{ sid }} .bscp__item-text { color: {{ s.c_item_text }}; overflow-wrap: anywhere; }
+  .bscp-{{ sid }} .bscp__item-text > * { margin: 0; color: inherit; }
+
+  /* ---------- Form ---------- */
+  .bscp-{{ sid }} .bscp__form-head { display: flex; flex-direction: column; gap: 6px; margin-block-end: 20px; }
+  .bscp-{{ sid }} .bscp__form-head > * { margin: 0; }
+  .bscp-{{ sid }} .bscp__form-text { color: {{ s.c_text }}; }
+  .bscp-{{ sid }} .bscp__form-text > * { margin: 0; color: inherit; }
+  .bscp-{{ sid }} .bscp__form { display: flex; flex-direction: column; gap: 16px; }
+  .bscp-{{ sid }} .bscp__row { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .bscp-{{ sid }} .bscp__field { display: flex; flex-direction: column; gap: 6px; }
+  .bscp-{{ sid }} .bscp__label { color: {{ s.c_label }}; }
+  .bscp-{{ sid }} .bscp__label span { color: {{ s.c_link }}; }
+  .bscp-{{ sid }} .bscp__input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid {{ s.input_border }};
+    border-radius: 4px;
+    background: {{ s.input_bg }};
+    color: {{ s.input_text }};
+    font: inherit;
+    transition: border-color 0.2s ease;
+  }
+  .bscp-{{ sid }} .bscp__input::placeholder { color: {{ s.input_text }}; opacity: 0.5; }
+  .bscp-{{ sid }} .bscp__input:focus { outline: none; border-color: {{ s.input_focus }}; }
+  .bscp-{{ sid }} .bscp__input--textarea { min-height: 150px; resize: vertical; }
+  .bscp-{{ sid }} .bscp__submit { width: 100%; justify-content: center; text-align: center; }
+  .bscp-{{ sid }} .bscp__notice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px;
+    border-radius: 4px;
+  }
+  .bscp-{{ sid }} .bscp__notice svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .bscp-{{ sid }} .bscp__notice--error { background: #fdecec; color: #b42318; }
+  .bscp-{{ sid }} .bscp__notice--success { background: #eaf6ee; color: #1e7b3f; }
+
+  @media screen and (min-width: 750px) {
+    .bscp-{{ sid }} { padding-block-end: {{ s.padding_bottom }}px; }
+    .bscp-{{ sid }} .bscp__hero-inner { gap: 16px; padding-block: {{ s.hero_padding }}px; }
+    .bscp-{{ sid }} .bscp__body { padding-block-start: {{ s.content_gap }}px; }
+    .bscp-{{ sid }} .bscp__card { padding: 40px; }
+    .bscp-{{ sid }} .bscp__row { grid-template-columns: 1fr 1fr; }
+    .bscp-{{ sid }} .bscp__items { grid-template-columns: 1fr 1fr; }
+    .bscp-{{ sid }} .bscp__submit { width: auto; align-self: flex-start; }
+    {%- if hp == 'custom' %}
+    .bscp-{{ sid }} .bscp__info-heading,
+    .bscp-{{ sid }} .bscp__form-heading { font-size: {{ s.heading_size }}px; }
+    {%- endif %}
+  }
+  @media screen and (min-width: 990px) {
+    .bscp-{{ sid }} .bscp__grid { grid-template-columns: 5fr 7fr; gap: 32px; }
+    .bscp-{{ sid }} .bscp__items { grid-template-columns: 1fr; }
+    .bscp-{{ sid }} .bscp__card { padding: 48px; }
+  }
+{% endstyle %}
+
+<div class="bscp-{{ sid }}">
+  <div class="bscp__hero">
+    {%- if s.hero_image != blank -%}
+      <div class="bscp__hero-media">
+        {{
+          s.hero_image
+          | image_url: width: 2400
+          | image_tag:
+            loading: 'eager',
+            fetchpriority: 'high',
+            sizes: '100vw',
+            widths: '600, 900, 1200, 1600, 2000, 2400',
+            alt: ''
+        }}
+      </div>
+    {%- endif -%}
+
+    {% render 'bold-stride-hero-deco', settings: s, id: sid %}
+
+    <div class="section section--page-width">
+      <div class="bscp__hero-inner">
+        {%- if s.eyebrow != blank -%}
+          <p class="bscp__eyebrow {{ s.t_eyebrow }}">{{ s.eyebrow }}</p>
+        {%- endif -%}
+        <h1 class="bscp__title {{ s.t_title }}">{{ title }}</h1>
+        {%- if s.subtitle != blank -%}
+          <div class="bscp__subtitle {{ s.t_subtitle }}">{{ s.subtitle }}</div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+
+  <div class="section section--page-width bscp__body">
+    <div class="bscp__grid">
+      {%- comment -%} Info column {%- endcomment -%}
+      <div class="bscp__card bscp__info">
+        {%- if s.info_heading != blank -%}
+          <h3 class="bscp__info-heading">{{ s.info_heading }}</h3>
+        {%- endif -%}
+
+        {%- if s.show_page_content and page.content != blank -%}
+          <div class="bscp__content rte {{ s.t_text }}">
+            {{-
+              page.content
+              | replace: '<h1', '<h3'
+              | replace: '</h1>', '</h3>'
+              | replace: '<h2', '<h3'
+              | replace: '</h2>', '</h3>'
+              | replace: '<h4', '<h3'
+              | replace: '</h4>', '</h3>'
+              | replace: '<h5', '<h3'
+              | replace: '</h5>', '</h3>'
+              | replace: '<h6', '<h3'
+              | replace: '</h6>', '</h3>'
+            -}}
+          </div>
+        {%- endif -%}
+
+        {%- if section.blocks.size > 0 -%}
+          <div class="bscp__items">
+            {%- for block in section.blocks -%}
+              {%- liquid
+                assign b = block.settings
+                assign tag = 'div'
+                if b.link != blank
+                  assign tag = 'a'
+                endif
+              -%}
+              <{{ tag }}
+                class="bscp__item"
+                {% if b.link != blank %}href="{{ b.link }}"{% endif %}
+                {{ block.shopify_attributes }}
+              >
+                <span class="bscp__icon" aria-hidden="true">
+                  {%- case b.icon -%}
+                    {%- when 'email' -%}
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                    {%- when 'phone' -%}
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+                    {%- when 'whatsapp' -%}
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/><path d="M9 9.5c.3 1.6 1.9 3.6 3.6 4.4l1.1-1 1.8.8c-.2 1-1 1.6-2 1.6-2.8-.3-5.4-2.9-5.7-5.7 0-1 .6-1.8 1.6-2l.8 1.8z"/></svg>
+                    {%- when 'location' -%}
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    {%- when 'clock' -%}
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    {%- else -%}
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  {%- endcase -%}
+                </span>
+                <div class="bscp__item-copy">
+                  {%- if b.title != blank -%}
+                    <p class="bscp__item-title {{ s.t_item_title }}">{{ b.title }}</p>
+                  {%- endif -%}
+                  {%- if b.text != blank -%}
+                    <div class="bscp__item-text {{ s.t_item_text }}">{{ b.text }}</div>
+                  {%- endif -%}
+                </div>
+              </{{ tag }}>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      {%- comment -%} Form column {%- endcomment -%}
+      <div class="bscp__card">
+        {%- if s.form_heading != blank or s.form_text != blank -%}
+          <div class="bscp__form-head">
+            {%- if s.form_heading != blank -%}
+              <h3 class="bscp__form-heading">{{ s.form_heading }}</h3>
+            {%- endif -%}
+            {%- if s.form_text != blank -%}
+              <div class="bscp__form-text {{ s.t_text }}">{{ s.form_text }}</div>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        {%- form 'contact', id: form_id, class: 'bscp__form' -%}
+          <input type="hidden" name="contact[id]" value="{{ form_id }}">
+          {%- liquid
+            assign form_matches = false
+            if form.id == form_id or form.id == blank
+              assign form_matches = true
+            endif
+          -%}
+
+          {%- if form.errors and form_matches -%}
+            <div class="bscp__notice bscp__notice--error" tabindex="-1" autofocus>
+              {{- 'icon-error.svg' | inline_asset_content -}}
+              <span>{{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}</span>
+            </div>
+          {%- endif -%}
+          {%- if form.posted_successfully? and form_matches -%}
+            <div class="bscp__notice bscp__notice--success" tabindex="-1" autofocus>
+              {{- 'icon-checkmark.svg' | inline_asset_content -}}
+              <span>{{ s.success_message | default: 'Thanks for contacting us. We will get back to you as soon as possible.' }}</span>
+            </div>
+          {%- endif -%}
+
+          <div class="bscp__row">
+            <div class="bscp__field">
+              <label class="bscp__label {{ s.t_label }}" for="{{ form_id }}-name">{{ s.label_name }}</label>
+              <input
+                type="text"
+                id="{{ form_id }}-name"
+                class="bscp__input"
+                name="contact[name]"
+                autocomplete="name"
+                value="{% if form.name %}{{ form.name }}{% elsif customer %}{{ customer.name }}{% endif %}"
+                placeholder="{{ s.placeholder_name }}"
+              >
+            </div>
+            <div class="bscp__field">
+              <label class="bscp__label {{ s.t_label }}" for="{{ form_id }}-email">
+                {{- s.label_email }} <span aria-hidden="true">*</span>
+              </label>
+              <input
+                type="email"
+                id="{{ form_id }}-email"
+                class="bscp__input"
+                name="contact[email]"
+                autocomplete="email"
+                spellcheck="false"
+                autocapitalize="off"
+                required
+                aria-required="true"
+                {% if form.errors contains 'email' and form_matches %}aria-invalid="true"{% endif %}
+                value="{% if form.email %}{{ form.email }}{% elsif customer %}{{ customer.email }}{% endif %}"
+                placeholder="{{ s.placeholder_email }}"
+              >
+            </div>
+          </div>
+
+          {%- if s.show_phone -%}
+            <div class="bscp__field">
+              <label class="bscp__label {{ s.t_label }}" for="{{ form_id }}-phone">{{ s.label_phone }}</label>
+              <input
+                type="tel"
+                id="{{ form_id }}-phone"
+                class="bscp__input"
+                name="contact[phone]"
+                autocomplete="tel"
+                pattern="[0-9\-+ ]*"
+                value="{% if form.phone %}{{ form.phone }}{% elsif customer %}{{ customer.phone }}{% endif %}"
+                placeholder="{{ s.placeholder_phone }}"
+              >
+            </div>
+          {%- endif -%}
+
+          <div class="bscp__field">
+            <label class="bscp__label {{ s.t_label }}" for="{{ form_id }}-body">{{ s.label_message }}</label>
+            <textarea
+              id="{{ form_id }}-body"
+              class="bscp__input bscp__input--textarea"
+              name="contact[body]"
+              rows="6"
+              placeholder="{{ s.placeholder_message }}"
+            >{{ form.body }}</textarea>
+          </div>
+
+          <button type="submit" class="bscp__submit {{ s.style_class }} {{ s.style_class }}--{{ sid }}">
+            {{- s.label | default: 'Send message' -}}
+          </button>
+        {%- endform -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Contact page",
+  "tag": "section",
+  "class": "bold-stride-contact-page",
+  "settings": [
+    { "type": "paragraph", "content": "Title comes from the page. Add contact details (email, phone, address…) as blocks." },
+
+    { "type": "header", "content": "Title band" },
+    { "type": "color", "id": "hero_bg", "label": "Background color", "default": "#26282E" },
+    { "type": "image_picker", "id": "hero_image", "label": "Background image" },
+    { "type": "color", "id": "overlay_color", "label": "Image overlay color", "default": "#000000" },
+    { "type": "range", "id": "overlay_opacity", "label": "Image overlay opacity", "min": 0, "max": 90, "step": 5, "unit": "%", "default": 50 },
+    { "type": "color", "id": "lines_color", "label": "Lines color", "default": "#FFFFFF" },
+    { "type": "range", "id": "lines_opacity", "label": "Lines strength", "min": 2, "max": 30, "step": 1, "unit": "%", "default": 8 },
+    { "type": "range", "id": "lines_width", "label": "Lines area width", "min": 20, "max": 100, "step": 5, "unit": "%", "default": 45 },
+    { "type": "checkbox", "id": "lines_animate", "label": "Animate lines", "default": true },
+    { "type": "range", "id": "lines_speed", "label": "Animation duration (higher = slower)", "min": 10, "max": 120, "step": 5, "unit": "s", "default": 40, "visible_if": "{{ section.settings.lines_animate }}" },
+    {
+      "type": "select", "id": "alignment", "label": "Text alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    { "type": "range", "id": "hero_padding", "label": "Band padding (desktop)", "min": 24, "max": 160, "step": 4, "unit": "px", "default": 88 },
+    { "type": "range", "id": "hero_padding_mobile", "label": "Band padding (mobile)", "min": 16, "max": 120, "step": 4, "unit": "px", "default": 52 },
+
+    { "type": "header", "content": "Eyebrow" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow text", "default": "Get in touch", "info": "Leave empty to hide." },
+    {
+      "type": "select", "id": "t_eyebrow", "label": "Eyebrow typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h6", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_eyebrow", "label": "Eyebrow color", "default": "#C9A063" },
+
+    { "type": "header", "content": "Title" },
+    {
+      "type": "select", "id": "t_title", "label": "Title typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h2", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_title", "label": "Title color", "default": "#FFFFFF" },
+
+    { "type": "header", "content": "Subtitle" },
+    { "type": "richtext", "id": "subtitle", "label": "Subtitle", "default": "<p>Questions about an order, sizing or our products? Send us a message and our team will reply within 24 hours.</p>" },
+    {
+      "type": "select", "id": "t_subtitle", "label": "Subtitle typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "paragraph", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_subtitle", "label": "Subtitle color", "default": "#FFFFFF" },
+
+    { "type": "header", "content": "Headings" },
+    { "type": "paragraph", "content": "Used for the info heading and form heading." },
+    {
+      "type": "select", "id": "t_heading", "label": "Heading typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" },
+        { "value": "custom", "label": "t:options.custom" }
+      ],
+      "default": "h4", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "select", "id": "heading_font", "label": "Font",
+      "options": [
+        { "value": "var(--font-body--family)", "label": "t:options.body" },
+        { "value": "var(--font-subheading--family)", "label": "t:options.subheading" },
+        { "value": "var(--font-heading--family)", "label": "t:options.heading" },
+        { "value": "var(--font-accent--family)", "label": "t:options.accent" }
+      ],
+      "default": "var(--font-heading--family)",
+      "visible_if": "{{ section.settings.t_heading == 'custom' }}"
+    },
+    { "type": "range", "id": "heading_size", "label": "Size (desktop)", "min": 12, "max": 56, "step": 1, "unit": "px", "default": 24, "visible_if": "{{ section.settings.t_heading == 'custom' }}" },
+    { "type": "range", "id": "heading_size_mobile", "label": "Size (mobile)", "min": 12, "max": 48, "step": 1, "unit": "px", "default": 20, "visible_if": "{{ section.settings.t_heading == 'custom' }}" },
+    {
+      "type": "select", "id": "heading_weight", "label": "Weight",
+      "options": [
+        { "value": "300", "label": "Light (300)" },
+        { "value": "400", "label": "Regular (400)" },
+        { "value": "500", "label": "Medium (500)" },
+        { "value": "600", "label": "Semibold (600)" },
+        { "value": "700", "label": "Bold (700)" },
+        { "value": "800", "label": "Extra bold (800)" }
+      ],
+      "default": "600",
+      "visible_if": "{{ section.settings.t_heading == 'custom' }}"
+    },
+    {
+      "type": "select", "id": "heading_line_height", "label": "t:settings.line_height",
+      "options": [
+        { "value": "1.15", "label": "t:options.tight" },
+        { "value": "1.4", "label": "t:options.normal" },
+        { "value": "1.7", "label": "t:options.loose" }
+      ],
+      "default": "1.15",
+      "visible_if": "{{ section.settings.t_heading == 'custom' }}"
+    },
+    {
+      "type": "select", "id": "heading_letter_spacing", "label": "t:settings.letter_spacing",
+      "options": [
+        { "value": "-0.02em", "label": "t:options.tight" },
+        { "value": "0", "label": "t:options.normal" },
+        { "value": "0.06em", "label": "t:options.loose" }
+      ],
+      "default": "0",
+      "visible_if": "{{ section.settings.t_heading == 'custom' }}"
+    },
+    {
+      "type": "select", "id": "heading_case", "label": "t:settings.case",
+      "options": [
+        { "value": "none", "label": "t:options.default" },
+        { "value": "uppercase", "label": "t:options.uppercase" }
+      ],
+      "default": "none",
+      "visible_if": "{{ section.settings.t_heading == 'custom' }}"
+    },
+    { "type": "color", "id": "c_heading", "label": "Heading color", "default": "#1C1E21" },
+
+    { "type": "header", "content": "Info column" },
+    { "type": "text", "id": "info_heading", "label": "Info heading", "default": "Contact information" },
+    {
+      "type": "select", "id": "t_content_heading", "label": "Page content heading preset",
+      "info": "Headings written in the page editor (e.g. \"We'd love to hear from you!\").",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h5"
+    },
+    { "type": "color", "id": "c_content_heading", "label": "Page content heading color", "default": "#1C1E21" },
+    { "type": "checkbox", "id": "show_page_content", "label": "Show page content", "default": true, "info": "Text written in the page editor." },
+    {
+      "type": "select", "id": "t_text", "label": "Text typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "paragraph", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_text", "label": "Text color", "default": "#4A4D52" },
+    { "type": "color", "id": "c_link", "label": "Link / accent color", "default": "#A67C3D" },
+
+    { "type": "header", "content": "Contact cards" },
+    {
+      "type": "select", "id": "t_item_title", "label": "Card title typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h6", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_item_title", "label": "Card title color", "default": "#1C1E21" },
+    {
+      "type": "select", "id": "t_item_text", "label": "Card text typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "paragraph", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_item_text", "label": "Card text color", "default": "#4A4D52" },
+    { "type": "color", "id": "item_bg", "label": "Card background", "default": "#FAFAF8" },
+    { "type": "color", "id": "icon_bg", "label": "Icon background", "default": "#C9A063" },
+    { "type": "color", "id": "icon_color", "label": "Icon color", "default": "#FFFFFF" },
+
+    { "type": "header", "content": "Form" },
+    { "type": "text", "id": "form_heading", "label": "Form heading", "default": "Send us a message" },
+    { "type": "richtext", "id": "form_text", "label": "Form text", "default": "<p>Fill in the form and we will get back to you as soon as possible.</p>" },
+    { "type": "text", "id": "success_message", "label": "Success message", "default": "Thanks for contacting us. We will get back to you as soon as possible." },
+    {
+      "type": "select", "id": "t_label", "label": "Field label typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h6", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_label", "label": "Field label color", "default": "#1C1E21" },
+    { "type": "text", "id": "label_name", "label": "Name label", "default": "Name" },
+    { "type": "text", "id": "placeholder_name", "label": "Name placeholder", "default": "Your name" },
+    { "type": "text", "id": "label_email", "label": "Email label", "default": "Email" },
+    { "type": "text", "id": "placeholder_email", "label": "Email placeholder", "default": "you@example.com" },
+    { "type": "checkbox", "id": "show_phone", "label": "Show phone field", "default": true },
+    { "type": "text", "id": "label_phone", "label": "Phone label", "default": "Phone" },
+    { "type": "text", "id": "placeholder_phone", "label": "Phone placeholder", "default": "Your phone number" },
+    { "type": "text", "id": "label_message", "label": "Message label", "default": "Message" },
+    { "type": "text", "id": "placeholder_message", "label": "Message placeholder", "default": "How can we help you?" },
+    { "type": "color", "id": "input_bg", "label": "Field background", "default": "#FFFFFF" },
+    { "type": "color", "id": "input_text", "label": "Field text color", "default": "#1C1E21" },
+    { "type": "color", "id": "input_border", "label": "Field border", "default": "#E4E4E4" },
+    { "type": "color", "id": "input_focus", "label": "Field border (focus)", "default": "#C9A063" },
+
+    { "type": "header", "content": "Submit button" },
+    { "type": "text", "id": "label", "label": "t:settings.label", "default": "Send message" },
+    {
+      "type": "select", "id": "style_class", "label": "t:settings.style",
+      "options": [
+        { "value": "button", "label": "t:options.primary" },
+        { "value": "button-secondary", "label": "t:options.secondary" },
+        { "value": "button-unstyled", "label": "t:options.link" },
+        { "value": "button-custom", "label": "t:options.custom" }
+      ],
+      "default": "button-custom",
+      "info": "t:info.edit_button_style_in_theme_settings"
+    },
+    { "type": "color", "id": "custom_button_background", "label": "t:settings.background", "default": "#C9A063", "alpha": true, "visible_if": "{{ section.settings.style_class == 'button-custom' }}" },
+    { "type": "color", "id": "custom_button_text", "label": "t:settings.text", "default": "#FFFFFF", "alpha": true, "visible_if": "{{ section.settings.style_class == 'button-custom' }}" },
+    { "type": "color", "id": "custom_button_border", "label": "t:settings.borders", "default": "#C9A063", "alpha": true, "visible_if": "{{ section.settings.style_class == 'button-custom' }}" },
+    { "type": "color", "id": "custom_button_hover_background", "label": "t:settings.hover_background", "default": "#26282E", "alpha": true, "info": "Leave empty for automatic hover color", "visible_if": "{{ section.settings.style_class == 'button-custom' }}" },
+    { "type": "color", "id": "custom_button_hover_text", "label": "t:settings.hover_text", "default": "#FFFFFF", "alpha": true, "info": "Leave empty for automatic hover color", "visible_if": "{{ section.settings.style_class == 'button-custom' }}" },
+    { "type": "color", "id": "custom_button_hover_border", "label": "t:settings.hover_borders", "default": "#26282E", "alpha": true, "info": "Leave empty for automatic hover color", "visible_if": "{{ section.settings.style_class == 'button-custom' }}" },
+    { "type": "color", "id": "link_text_color", "label": "t:settings.link_text_color", "default": "#1C1E21", "visible_if": "{{ section.settings.style_class == 'button-unstyled' }}" },
+
+    { "type": "header", "content": "Section" },
+    { "type": "color", "id": "background_color", "label": "Section background", "default": "#F7F7F5" },
+    { "type": "color", "id": "card_bg", "label": "Card background", "default": "#FFFFFF" },
+    { "type": "color", "id": "card_border", "label": "Card border color", "default": "#E4E4E4" },
+    { "type": "range", "id": "content_gap", "label": "Space above content (desktop)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 },
+    { "type": "range", "id": "content_gap_mobile", "label": "Space above content (mobile)", "min": 0, "max": 80, "step": 4, "unit": "px", "default": 32 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 48 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 32 }
+  ],
+  "blocks": [
+    {
+      "type": "contact_item",
+      "name": "Contact card",
+      "settings": [
+        {
+          "type": "select", "id": "icon", "label": "Icon",
+          "options": [
+            { "value": "email", "label": "Email" },
+            { "value": "phone", "label": "Phone" },
+            { "value": "whatsapp", "label": "WhatsApp" },
+            { "value": "location", "label": "Location" },
+            { "value": "clock", "label": "Clock" },
+            { "value": "chat", "label": "Chat" }
+          ],
+          "default": "email"
+        },
+        { "type": "text", "id": "title", "label": "Title", "default": "Email us" },
+        { "type": "richtext", "id": "text", "label": "Text", "default": "<p>support@example.com</p>" },
+        { "type": "url", "id": "link", "label": "Link", "info": "Optional. e.g. mailto:you@example.com or tel:+92..." }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Contact page",
+      "blocks": [
+        { "type": "contact_item", "settings": { "icon": "email", "title": "Email us", "text": "<p>support@example.com</p>" } },
+        { "type": "contact_item", "settings": { "icon": "phone", "title": "Call us", "text": "<p>+92 300 0000000</p>" } },
+        { "type": "contact_item", "settings": { "icon": "clock", "title": "Working hours", "text": "<p>Mon – Sat, 10am – 7pm</p>" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

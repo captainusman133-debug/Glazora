@@ -1,0 +1,16 @@
+{%- doc -%}
+  Outputs inline CSS variables for the product highlight block's custom typography.
+
+  @param {object} s - block.settings
+  @param {string} prefix - 'title' or 'text'
+{%- enddoc -%}
+{%- liquid
+  assign k_font = prefix | append: '_font'
+  assign k_size = prefix | append: '_size'
+  assign k_size_mobile = prefix | append: '_size_mobile'
+  assign k_weight = prefix | append: '_weight'
+  assign k_lh = prefix | append: '_line_height'
+  assign k_ls = prefix | append: '_letter_spacing'
+  assign k_case = prefix | append: '_case'
+-%}
+--bsh-font: {{ s[k_font] }}; --bsh-size: {{ s[k_size] }}px; --bsh-size-mobile: {{ s[k_size_mobile] }}px; --bsh-weight: {{ s[k_weight] }}; --bsh-line-height: {{ s[k_lh] }}; --bsh-letter-spacing: {{ s[k_ls] }}; --bsh-case: {{ s[k_case] }};

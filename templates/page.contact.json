@@ -6,140 +6,180 @@
  * or related systems. Please exercise caution as any changes
  * made to this file may be overwritten.
  * ------------------------------------------------------------
- */{
+ */
+{
   "sections": {
     "main": {
-      "type": "main-page",
+      "type": "bold-stride-contact-page",
       "blocks": {
-        "title": {
-          "type": "text",
-          "name": "t:names.title",
+        "email": {
+          "type": "contact_item",
           "settings": {
-            "text": "<h1>{{ closest.page.title }}</h1>",
-            "width": "100%",
-            "max_width": "normal",
-            "alignment": "center",
-            "type_preset": "h2",
-            "font": "var(--font-body--family)",
-            "line_height": "normal",
-            "letter_spacing": "normal",
-            "case": "none",
-            "wrap": "pretty",
-            "background": false,
-            "background_color": "#00000026",
-            "corner_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {}
+            "icon": "email",
+            "title": "Email us",
+            "text": "<p>info@boldstride.shop</p>",
+            "link": "mailto:info@boldstride.shop"
+          }
         },
-        "content": {
-          "type": "text",
-          "name": "t:names.content",
+        "phone": {
+          "type": "contact_item",
           "settings": {
-            "text": "{{ closest.page.content }}",
-            "width": "100%",
-            "max_width": "narrow",
-            "alignment": "center",
-            "type_preset": "rte",
-            "font": "var(--font-body--family)",
-            "line_height": "normal",
-            "letter_spacing": "normal",
-            "case": "none",
-            "wrap": "pretty",
-            "background": false,
-            "background_color": "#00000026",
-            "corner_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {}
+            "icon": "phone",
+            "title": "Call us",
+            "text": "<p>+923004388045</p>",
+            "link": "tel:+923004388045"
+          }
+        },
+        "address": {
+          "type": "contact_item",
+          "settings": {
+            "icon": "location",
+            "title": "Address",
+            "text": "<p>Ghouri, VIP, Service Rd E, Town, Islamabad 44000, Pakistan</p>",
+            "link": "https://www.google.com/maps/search/?api=1&query=Ghouri%2C+VIP%2C+Service+Rd+E%2C+Town%2C+Islamabad+44000%2C+Pakistan"
+          }
+        },
+        "hours": {
+          "type": "contact_item",
+          "settings": {
+            "icon": "clock",
+            "title": "Always open",
+            "text": "<p>24/7 Online Convenience Store</p>",
+            "link": ""
+          }
         }
       },
       "block_order": [
-        "title",
-        "content"
+        "email",
+        "phone",
+        "address",
+        "hours"
       ],
       "settings": {
-        "content_direction": "column",
-        "gap": 32,
+        "hero_bg": "#26282e",
+        "overlay_color": "#000000",
+        "overlay_opacity": 50,
+        "lines_color": "#ffffff",
+        "lines_opacity": 8,
+        "lines_width": 50,
+        "lines_animate": true,
+        "lines_speed": 40,
+        "alignment": "left",
+        "hero_padding": 88,
+        "hero_padding_mobile": 52,
+        "eyebrow": "Get in touch",
+        "t_eyebrow": "h6",
+        "c_eyebrow": "{{ settings.color_palette.color3 }}",
+        "t_title": "h2",
+        "c_title": "{{ settings.color_palette.background }}",
+        "subtitle": "<p>Questions about an order, sizing or our products? Send us a message and our team will reply within 24 hours.</p>",
+        "t_subtitle": "paragraph",
+        "c_subtitle": "{{ settings.color_palette.background }}",
+        "t_heading": "h4",
+        "heading_font": "var(--font-heading--family)",
+        "heading_size": 24,
+        "heading_size_mobile": 20,
+        "heading_weight": "600",
+        "heading_line_height": "1.15",
+        "heading_letter_spacing": "0",
+        "heading_case": "none",
+        "c_heading": "{{ settings.color_palette.foreground }}",
+        "info_heading": "Contact information",
+        "t_content_heading": "h5",
+        "c_content_heading": "{{ settings.color_palette.foreground }}",
+        "show_page_content": true,
+        "t_text": "paragraph",
+        "c_text": "{{ settings.color_palette.foreground }}",
+        "c_link": "{{ settings.color_palette.color3 }}",
+        "t_item_title": "h6",
+        "c_item_title": "{{ settings.color_palette.foreground }}",
+        "t_item_text": "paragraph",
+        "c_item_text": "{{ settings.color_palette.foreground }}",
+        "item_bg": "#F9F9F9",
+        "icon_bg": "{{ settings.color_palette.color3 }}",
+        "icon_color": "{{ settings.color_palette.background }}",
+        "form_heading": "Send us a message",
+        "form_text": "<p>Fill in the form and we will get back to you as soon as possible.</p>",
+        "success_message": "Thanks for contacting us. We will get back to you as soon as possible.",
+        "t_label": "h6",
+        "c_label": "{{ settings.color_palette.foreground }}",
+        "label_name": "Name",
+        "placeholder_name": "Your name",
+        "label_email": "Email",
+        "placeholder_email": "you@example.com",
+        "show_phone": true,
+        "label_phone": "Phone",
+        "placeholder_phone": "Your phone number",
+        "label_message": "Message",
+        "placeholder_message": "How can we help you?",
+        "input_bg": "{{ settings.color_palette.background }}",
+        "input_text": "{{ settings.color_palette.foreground }}",
+        "input_border": "#e4e4e4",
+        "input_focus": "{{ settings.color_palette.color3 }}",
+        "label": "Send message",
+        "style_class": "button-custom",
+        "custom_button_background": "{{ settings.color_palette.color3 }}",
+        "custom_button_text": "{{ settings.color_palette.background }}",
+        "custom_button_border": "{{ settings.color_palette.color3 }}",
+        "custom_button_hover_background": "{{ settings.color_palette.foreground }}",
+        "custom_button_hover_text": "{{ settings.color_palette.background }}",
+        "custom_button_hover_border": "{{ settings.color_palette.foreground }}",
+        "link_text_color": "#1c1e21",
         "background_color": "{{ settings.color_palette.background }}",
-        "padding-block-start": 40,
-        "padding-block-end": 0
+        "card_bg": "#ffffff",
+        "card_border": "#e4e4e4",
+        "content_gap": 48,
+        "content_gap_mobile": 32,
+        "padding_bottom": 48,
+        "padding_bottom_mobile": 32
       }
     },
-    "form": {
-      "type": "section",
-      "blocks": {
-        "contact_form_UwiCkQ": {
-          "type": "contact-form",
-          "settings": {
-            "width": "custom",
-            "custom_width": 50,
-            "width_mobile": "custom",
-            "custom_width_mobile": 100,
-            "input_style": "default",
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {
-            "submit-button": {
-              "type": "contact-form-submit-button",
-              "static": true,
-              "settings": {
-                "label": "Submit",
-                "style_class": "button",
-                "width": "fit-content",
-                "custom_width": 100,
-                "width_mobile": "fit-content",
-                "custom_width_mobile": 100
-              },
-              "blocks": {}
-            }
-          },
-          "block_order": []
-        }
-      },
-      "block_order": [
-        "contact_form_UwiCkQ"
-      ],
-      "name": "t:names.contact_form",
+    "location": {
+      "type": "bold-stride-location",
       "settings": {
-        "content_direction": "column",
-        "vertical_on_mobile": true,
-        "horizontal_alignment": "flex-start",
-        "vertical_alignment": "center",
-        "align_baseline": false,
-        "horizontal_alignment_flex_direction_column": "center",
-        "vertical_alignment_flex_direction_column": "center",
-        "gap": 32,
-        "section_width": "page-width",
-        "section_height_custom": 50,
-        "background_media": "none",
+        "address": "Ghouri, VIP, Service Rd E, Town, Islamabad 44000, Pakistan",
+        "map_query": "",
+        "map_zoom": 15,
+        "map_grayscale": false,
+        "map_height": 520,
+        "map_height_mobile": 300,
+        "card_position": "left",
+        "card_width": 420,
+        "eyebrow": "Our location",
+        "t_eyebrow": "h6",
+        "c_eyebrow": "{{ settings.color_palette.color3 }}",
+        "heading": "Visit Bold Stride",
+        "t_heading": "h3",
+        "c_heading": "{{ settings.color_palette.foreground }}",
+        "text": "<p>Based in Islamabad and delivering across Pakistan. Need to pick up an order or meet our team? Use the map to find us.</p>",
+        "t_text": "paragraph",
+        "c_text": "{{ settings.color_palette.foreground }}",
+        "pin_text": "Ghauri Town, Islamabad",
+        "t_pin": "h6",
+        "c_pin": "{{ settings.color_palette.foreground }}",
+        "icon_bg": "{{ settings.color_palette.color3 }}",
+        "icon_color": "{{ settings.color_palette.background }}",
+        "label": "Get directions",
+        "style_class": "button-custom",
+        "custom_button_background": "{{ settings.color_palette.color3 }}",
+        "custom_button_text": "{{ settings.color_palette.background }}",
+        "custom_button_border": "{{ settings.color_palette.color3 }}",
+        "custom_button_hover_background": "{{ settings.color_palette.foreground }}",
+        "custom_button_hover_text": "{{ settings.color_palette.background }}",
+        "custom_button_hover_border": "{{ settings.color_palette.foreground }}",
+        "link_text_color": "#1c1e21",
         "background_color": "{{ settings.color_palette.background }}",
-        "video_position": "cover",
-        "background_image_position": "cover",
-        "border": "none",
-        "border_width": 1,
-        "border_opacity": 100,
-        "border_radius": 0,
-        "toggle_overlay": false,
-        "overlay_color": "#00000026",
-        "overlay_style": "solid",
-        "gradient_direction": "to top",
-        "padding-block-start": 32,
-        "padding-block-end": 84
+        "panel_bg": "{{ settings.color_palette.background }}",
+        "card_border": "#e4e4e4",
+        "padding_top": 0,
+        "padding_bottom": 64,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 40
       }
     }
   },
   "order": [
     "main",
-    "form"
+    "location"
   ]
 }

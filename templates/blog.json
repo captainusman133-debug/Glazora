@@ -6,100 +6,87 @@
  * or related systems. Please exercise caution as any changes
  * made to this file may be overwritten.
  * ------------------------------------------------------------
- */{
+ */
+{
   "sections": {
     "main": {
-      "type": "main-blog",
-      "blocks": {
-        "title": {
-          "type": "text",
-          "name": "t:names.title",
-          "settings": {
-            "text": "<h1>{{ closest.blog.title }}</h1>",
-            "width": "fit-content",
-            "max_width": "narrow",
-            "alignment": "left",
-            "type_preset": "h2",
-            "font": "var(--font-body--family)",
-            "line_height": "normal",
-            "letter_spacing": "normal",
-            "case": "none",
-            "wrap": "pretty",
-            "background": false,
-            "background_color": "#00000026",
-            "corner_radius": 0,
-            "padding-block-start": 48,
-            "padding-block-end": 48,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {}
-        },
-        "static-blog-post-card": {
-          "type": "_blog-post-card",
-          "static": true,
-          "settings": {
-            "alignment": "left"
-          },
-          "blocks": {
-            "heading": {
-              "type": "_heading",
-              "name": "t:names.title",
-              "static": true,
-              "settings": {
-                "type_preset": "h4",
-                "font": "var(--font-body--family)",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "read_only": true,
-                "alignment": "left",
-                "show_alignment": false,
-                "padding-block-start": 0,
-                "padding-block-end": 10,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "blog-post-details": {
-              "type": "_blog-post-info-text",
-              "name": "t:names.details",
-              "static": true,
-              "settings": {
-                "show_date": true,
-                "show_author": false,
-                "alignment": "left",
-                "show_alignment": false,
-                "padding-block-start": 0,
-                "padding-block-end": 0
-              },
-              "blocks": {}
-            },
-            "image": {
-              "type": "_blog-post-image",
-              "static": true,
-              "settings": {
-                "height": "large",
-                "border": "none",
-                "border_width": 1,
-                "border_opacity": 100,
-                "border_radius": 4
-              },
-              "blocks": {}
-            }
-          },
-          "block_order": []
-        }
-      },
-      "block_order": [
-        "title"
-      ],
+      "type": "bold-stride-blog",
       "settings": {
+        "hero_bg": "{{ settings.color_palette.color1 }}",
+        "overlay_color": "#000000",
+        "overlay_opacity": 50,
+        "lines_color": "{{ settings.color_palette.background }}",
+        "lines_opacity": 8,
+        "lines_width": 50,
+        "lines_animate": true,
+        "lines_speed": 40,
+        "alignment": "left",
+        "hero_padding": 88,
+        "hero_padding_mobile": 52,
+        "eyebrow": "The Bold Journal",
+        "t_eyebrow": "h6",
+        "c_eyebrow": "{{ settings.color_palette.color3 }}",
+        "t_title": "h2",
+        "c_title": "{{ settings.color_palette.background }}",
+        "subtitle": "<p>Style tips, training guides, new drops and stories from the Bold Stride crew.</p>",
+        "t_subtitle": "paragraph",
+        "c_subtitle": "{{ settings.color_palette.background }}",
+        "show_tags": true,
+        "all_label": "All posts",
+        "t_tag": "h6",
+        "c_tag": "{{ settings.color_palette.foreground }}",
+        "tag_bg": "{{ settings.color_palette.background }}",
+        "tag_border": "{{ settings.color_palette.foreground }}",
+        "c_tag_hover": "{{ settings.color_palette.background }}",
+        "tag_hover_bg": "{{ settings.color_palette.foreground }}",
+        "tag_hover_border": "{{ settings.color_palette.foreground }}",
+        "c_tag_active": "{{ settings.color_palette.background }}",
+        "tag_active_bg": "{{ settings.color_palette.foreground }}",
+        "tag_active_border": "{{ settings.color_palette.foreground }}",
+        "posts_per_page": 10,
+        "show_featured": true,
+        "columns": 3,
+        "grid_gap": 16,
+        "image_ratio": "4 / 3",
+        "show_badge": true,
+        "t_badge": "h6",
+        "c_badge": "#ffffff",
+        "badge_bg": "#c9a063",
+        "show_date": true,
+        "show_author": false,
+        "show_read_time": true,
+        "read_time_label": "min read",
+        "t_meta": "h6",
+        "c_meta": "{{ settings.color_palette.foreground }}",
+        "t_featured_title": "h3",
+        "t_post_title": "h5",
+        "c_post_title": "{{ settings.color_palette.foreground }}",
+        "show_excerpt": true,
+        "excerpt_lines": 3,
+        "t_excerpt": "paragraph",
+        "c_excerpt": "{{ settings.color_palette.foreground }}",
+        "empty_text": "No posts yet. Check back soon!",
+        "more_label": "Read more",
+        "t_more": "h6",
+        "c_more": "{{ settings.color_palette.color3 }}",
+        "t_page": "h6",
+        "c_page": "{{ settings.color_palette.foreground }}",
+        "page_bg": "#ffffff",
+        "page_border": "#e4e4e4",
+        "c_page_hover": "{{ settings.color_palette.background }}",
+        "page_hover_bg": "{{ settings.color_palette.foreground }}",
+        "page_hover_border": "{{ settings.color_palette.foreground }}",
+        "c_page_active": "#ffffff",
+        "page_active_bg": "{{ settings.color_palette.foreground }}",
+        "page_active_border": "{{ settings.color_palette.foreground }}",
+        "c_accent": "{{ settings.color_palette.color3 }}",
         "background_color": "{{ settings.color_palette.background }}",
-        "padding-block-start": 0,
-        "padding-block-end": 48
+        "card_bg": "#ffffff",
+        "card_border": "#e4e4e4",
+        "content_gap": 48,
+        "content_gap_mobile": 32,
+        "padding_bottom": 64,
+        "padding_bottom_mobile": 40
       }
     }
   },

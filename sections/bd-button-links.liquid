@@ -1,0 +1,299 @@
+{%- comment -%}
+  BD Button Links — a scrollable row of link buttons (e.g. collection shortcuts).
+  The button that matches the current page gets the "active" style.
+  Desktop: mouse wheel scrolls the row sideways. Mobile: swipe, and the active
+  button is scrolled into view on load.
+{%- endcomment -%}
+
+{%- liquid
+  assign sid = section.id
+  assign s = section.settings
+
+  case s.alignment_desktop
+    when 'center'
+      assign justify = 'center'
+    when 'right'
+      assign justify = 'flex-end'
+    else
+      assign justify = 'flex-start'
+  endcase
+-%}
+
+{% style %}
+  #bd__button_links-{{ sid }} {
+    background: {{ s.bg_color }};
+    padding-top: {{ s.padding_top_mobile }}px;
+    padding-bottom: {{ s.padding_bottom_mobile }}px;
+    margin-top: {{ s.margin_top_mobile }}px;
+    margin-bottom: {{ s.margin_bottom_mobile }}px;
+    {%- case s.section_mobile_border -%}
+      {%- when 'top' %}
+        border-top: 1px solid {{ s.border_mobile_color }};
+      {%- when 'bottom' %}
+        border-bottom: 1px solid {{ s.border_mobile_color }};
+      {%- when 'top_bottom' %}
+        border-top: 1px solid {{ s.border_mobile_color }};
+        border-bottom: 1px solid {{ s.border_mobile_color }};
+    {%- endcase %}
+  }
+
+  #bd__button_links-{{ sid }} .bar_buttons_wrapper {
+    display: flex;
+    align-items: center;
+    gap: {{ s.button_gap }}px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 15px;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  #bd__button_links-{{ sid }} .bar_buttons_wrapper::-webkit-scrollbar {
+    display: none;
+  }
+
+  #bd__button_links-{{ sid }} .primary_btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: {{ s.button_padding_y }}px {{ s.button_padding_x }}px;
+    border-radius: {{ s.button_radius }}px;
+    background: {{ s.primary_btn_bg_color }};
+    color: {{ s.primary_btn_text_color }};
+    border: 1px solid {{ s.primary_btn_border_color }};
+    min-width: 120px;
+    text-decoration: none;
+    white-space: nowrap;
+    scroll-snap-align: start;
+    text-transform: {{ s.btn_case }};
+    transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+  }
+
+  #bd__button_links-{{ sid }} .primary_btn:hover {
+    background: {{ s.primary_btn_hover_bg_color }};
+    color: {{ s.primary_btn_hover_text_color }};
+    border-color: {{ s.primary_btn_hover_border_color }};
+  }
+
+  #bd__button_links-{{ sid }} .primary_btn.active {
+    background: {{ s.primary_btn_active_bg_color }};
+    color: {{ s.primary_btn_active_text_color }};
+    border-color: {{ s.primary_btn_active_border_color }};
+  }
+
+  #bd__button_links-{{ sid }} .primary_btn:focus-visible {
+    outline: 2px solid {{ s.primary_btn_active_bg_color }};
+    outline-offset: 2px;
+  }
+
+  @media screen and (max-width: 749px) {
+    #bd__button_links-{{ sid }} .bar_buttons_wrapper {
+      padding-inline: 16px;
+    }
+  }
+
+  @media screen and (min-width: 750px) {
+    #bd__button_links-{{ sid }} {
+      padding-top: {{ s.padding_top_desktop }}px;
+      padding-bottom: {{ s.padding_bottom_desktop }}px;
+      margin-top: {{ s.margin_top_desktop }}px;
+      margin-bottom: {{ s.margin_bottom_desktop }}px;
+      border: none;
+      {%- case s.section_border -%}
+        {%- when 'top' %}
+          border-top: 1px solid {{ s.border_color }};
+        {%- when 'bottom' %}
+          border-bottom: 1px solid {{ s.border_color }};
+        {%- when 'top_bottom' %}
+          border-top: 1px solid {{ s.border_color }};
+          border-bottom: 1px solid {{ s.border_color }};
+      {%- endcase %}
+    }
+
+    /* "safe" keeps the first button reachable when the row overflows */
+    #bd__button_links-{{ sid }} .bar_buttons_wrapper {
+      justify-content: {{ justify }};
+      justify-content: safe {{ justify }};
+    }
+  }
+{% endstyle %}
+
+<section class="bd__button_links" id="bd__button_links-{{ sid }}">
+  <div class="section section--{{ s.section_width }}{% if s.full_width_mobile %} section--mobile-full-width{% endif %}">
+    <div class="page-width-wrap">
+      <nav class="bar_buttons_wrapper" aria-label="{{ s.nav_label | default: 'Quick links' | escape }}">
+        {%- assign current_path = request.path | strip | downcase -%}
+        {%- for block in section.blocks -%}
+          {%- if block.settings.btn_text != blank -%}
+            {%- assign target_path = block.settings.btn_link | strip | downcase -%}
+            {%- assign is_active = false -%}
+            {%- if target_path != blank and current_path == target_path -%}
+              {%- assign is_active = true -%}
+            {%- endif -%}
+            <a
+              class="primary_btn {{ s.btn_type_preset }}{% if is_active %} active{% endif %}"
+              href="{{ block.settings.btn_link | default: '#' }}"
+              {% if is_active %}aria-current="page"{% endif %}
+              {{ block.shopify_attributes }}
+            >
+              {{- block.settings.btn_text | escape -}}
+            </a>
+          {%- endif -%}
+        {%- endfor -%}
+      </nav>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var section = document.getElementById('bd__button_links-{{ sid }}');
+    if (!section) return;
+    var wrapper = section.querySelector('.bar_buttons_wrapper');
+    if (!wrapper) return;
+
+    // Mouse wheel scrolls the row sideways when it overflows
+    wrapper.addEventListener('wheel', function (e) {
+      if (wrapper.scrollWidth <= wrapper.clientWidth) return;
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        wrapper.scrollLeft += e.deltaY;
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    // Bring the active button into view
+    var active = wrapper.querySelector('.primary_btn.active');
+    if (active && wrapper.scrollWidth > wrapper.clientWidth) {
+      var left = active.offsetLeft - wrapper.offsetLeft - 15;
+      wrapper.scrollTo({ left: Math.max(left, 0) });
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "BD Button Links",
+  "tag": "div",
+  "class": "bd-button-links-section",
+  "settings": [
+    { "type": "text", "id": "nav_label", "label": "Accessible label", "default": "Quick links", "info": "Read by screen readers only." },
+    {
+      "type": "select",
+      "id": "alignment_desktop",
+      "label": "Desktop alignment",
+      "default": "left",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ]
+    },
+
+    { "type": "header", "content": "Button text" },
+    {
+      "type": "select", "id": "btn_type_preset", "label": "Typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "paragraph", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "select", "id": "btn_case", "label": "Text case",
+      "options": [
+        { "value": "none", "label": "Default" },
+        { "value": "uppercase", "label": "Uppercase" },
+        { "value": "capitalize", "label": "Capitalize" }
+      ],
+      "default": "none"
+    },
+    { "type": "color", "id": "primary_btn_text_color", "label": "Text color", "default": "#050505" },
+    { "type": "color", "id": "primary_btn_hover_text_color", "label": "Hover text color", "default": "#FFFFFF" },
+    { "type": "color", "id": "primary_btn_active_text_color", "label": "Active text color", "default": "#FFFFFF" },
+
+    { "type": "header", "content": "Button style" },
+    { "type": "color", "id": "primary_btn_bg_color", "label": "Background", "default": "#F1EFEB" },
+    { "type": "color", "id": "primary_btn_border_color", "label": "Border", "default": "#F1EFEB" },
+    { "type": "color", "id": "primary_btn_hover_bg_color", "label": "Hover background", "default": "#651E15" },
+    { "type": "color", "id": "primary_btn_hover_border_color", "label": "Hover border", "default": "#651E15" },
+    { "type": "color", "id": "primary_btn_active_bg_color", "label": "Active background", "default": "#651E15" },
+    { "type": "color", "id": "primary_btn_active_border_color", "label": "Active border", "default": "#651E15" },
+    { "type": "range", "id": "button_radius", "label": "Corner radius", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 4 },
+    { "type": "range", "id": "button_padding_y", "label": "Vertical padding", "min": 4, "max": 24, "step": 1, "unit": "px", "default": 12 },
+    { "type": "range", "id": "button_padding_x", "label": "Horizontal padding", "min": 6, "max": 40, "step": 1, "unit": "px", "default": 16 },
+    { "type": "range", "id": "button_gap", "label": "Gap between buttons", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 8 },
+
+    { "type": "header", "content": "Section" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#FFFFFF" },
+    {
+      "type": "select", "id": "section_width", "label": "Width",
+      "options": [
+        { "value": "page-width", "label": "Page" },
+        { "value": "full-width", "label": "Full" }
+      ],
+      "default": "page-width"
+    },
+    { "type": "checkbox", "id": "full_width_mobile", "label": "Edge to edge on mobile", "default": true },
+    {
+      "type": "select", "id": "section_border", "label": "Border (desktop)",
+      "options": [
+        { "value": "top", "label": "Top" },
+        { "value": "bottom", "label": "Bottom" },
+        { "value": "top_bottom", "label": "Top & bottom" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "none"
+    },
+    { "type": "color", "id": "border_color", "label": "Border color (desktop)", "default": "#F2F2F2" },
+    {
+      "type": "select", "id": "section_mobile_border", "label": "Border (mobile)",
+      "options": [
+        { "value": "top", "label": "Top" },
+        { "value": "bottom", "label": "Bottom" },
+        { "value": "top_bottom", "label": "Top & bottom" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "none"
+    },
+    { "type": "color", "id": "border_mobile_color", "label": "Border color (mobile)", "default": "#F2F2F2" },
+
+    { "type": "header", "content": "Spacing" },
+    { "type": "range", "id": "padding_top_desktop", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Padding top (desktop)", "default": 0 },
+    { "type": "range", "id": "padding_bottom_desktop", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Padding bottom (desktop)", "default": 0 },
+    { "type": "range", "id": "margin_top_desktop", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Margin top (desktop)", "default": 0 },
+    { "type": "range", "id": "margin_bottom_desktop", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Margin bottom (desktop)", "default": 0 },
+    { "type": "range", "id": "padding_top_mobile", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Padding top (mobile)", "default": 0 },
+    { "type": "range", "id": "padding_bottom_mobile", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Padding bottom (mobile)", "default": 0 },
+    { "type": "range", "id": "margin_top_mobile", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Margin top (mobile)", "default": 0 },
+    { "type": "range", "id": "margin_bottom_mobile", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Margin bottom (mobile)", "default": 0 }
+  ],
+  "blocks": [
+    {
+      "type": "add_button",
+      "name": "Button",
+      "settings": [
+        { "type": "text", "id": "btn_text", "label": "Button text", "default": "Shop All" },
+        { "type": "url", "id": "btn_link", "label": "Button link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "BD Button Links",
+      "blocks": [
+        { "type": "add_button" },
+        { "type": "add_button" },
+        { "type": "add_button" },
+        { "type": "add_button" }
+      ]
+    }
+  ]
+}
+{% endschema %}

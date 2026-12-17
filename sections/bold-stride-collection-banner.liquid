@@ -1,0 +1,330 @@
+{%- comment -%}
+  Bold Stride collection banner — one section that works for every collection.
+  Pulls the title, description, image and product count from the current
+  collection automatically, so nothing has to be set up per collection.
+  Style "Image banner" shows the collection image (or the fallback image)
+  behind the text; "Text only" shows a clean heading block.
+{%- endcomment -%}
+
+{%- liquid
+  assign sid = section.id
+  assign s = section.settings
+  assign c = collection
+
+  assign banner_image = blank
+  if s.use_collection_image and c.image
+    assign banner_image = c.image
+  endif
+  if banner_image == blank
+    assign banner_image = s.fallback_image
+  endif
+
+  assign has_image = false
+  if s.style == 'image' and banner_image != blank
+    assign has_image = true
+  endif
+
+  assign title = c.title | default: s.placeholder_title
+  assign description = c.description
+  if description == blank
+    assign description = s.fallback_description
+  endif
+
+  case s.alignment
+    when 'center'
+      assign align_items = 'center'
+    when 'right'
+      assign align_items = 'flex-end'
+    else
+      assign align_items = 'flex-start'
+  endcase
+-%}
+
+{% style %}
+  .bscb-{{ sid }} {
+    background: {{ s.background_color }};
+    padding-block: {{ s.padding_top_mobile }}px {{ s.padding_bottom_mobile }}px;
+  }
+  .bscb-{{ sid }} .bscb__box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: {{ s.vertical_position }};
+    align-items: {{ align_items }};
+    text-align: {{ s.alignment }};
+    overflow: hidden;
+    border-radius: 4px;
+    {%- if has_image %}
+      min-height: {{ s.height_mobile }}px;
+      padding: 28px 20px;
+      background: {{ s.overlay_color }};
+    {%- else %}
+      padding: 0;
+    {%- endif %}
+  }
+  .bscb-{{ sid }}.bscb--full .bscb__box { border-radius: 0; }
+  .bscb-{{ sid }} .bscb__media {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+  .bscb-{{ sid }} .bscb__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: {{ s.image_position }};
+    display: block;
+  }
+  .bscb-{{ sid }} .bscb__media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: {{ s.overlay_color }};
+    opacity: {{ s.overlay_opacity | divided_by: 100.0 }};
+  }
+  .bscb-{{ sid }} .bscb__content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: {{ align_items }};
+    gap: 10px;
+    max-width: {{ s.content_width }}px;
+    width: 100%;
+  }
+  .bscb-{{ sid }} .bscb__content > * { margin: 0; }
+  .bscb-{{ sid }} .bscb__eyebrow { color: {{ s.c_eyebrow }}; }
+  .bscb-{{ sid }} .bscb__title { color: {% if has_image %}{{ s.c_title }}{% else %}{{ s.c_title_plain }}{% endif %}; }
+  .bscb-{{ sid }} .bscb__desc { color: {% if has_image %}{{ s.c_desc }}{% else %}{{ s.c_desc_plain }}{% endif %}; }
+  .bscb-{{ sid }} .bscb__desc > * { margin: 0; color: inherit; }
+  .bscb-{{ sid }} .bscb__desc > * + * { margin-top: 8px; }
+  .bscb-{{ sid }} .bscb__desc a { color: inherit; text-decoration: underline; }
+  .bscb-{{ sid }} .bscb__count {
+    color: {% if has_image %}{{ s.c_count }}{% else %}{{ s.c_count_plain }}{% endif %};
+    {%- if s.count_badge %}
+      display: inline-block;
+      padding: 4px 10px;
+      border: 1px solid currentColor;
+      border-radius: 4px;
+    {%- endif %}
+  }
+  {%- if s.desc_clamp > 0 %}
+  .bscb-{{ sid }} .bscb__desc {
+    display: -webkit-box;
+    -webkit-line-clamp: {{ s.desc_clamp }};
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  {%- endif %}
+  {%- if s.show_divider and has_image == false %}
+  .bscb-{{ sid }} .bscb__box {
+    padding-bottom: 20px;
+    border-bottom: 1px solid {{ s.divider_color }};
+    border-radius: 0;
+  }
+  {%- endif %}
+
+  @media (min-width: 750px) {
+    .bscb-{{ sid }} {
+      padding-block: {{ s.padding_top }}px {{ s.padding_bottom }}px;
+    }
+    {%- if has_image %}
+    .bscb-{{ sid }} .bscb__box {
+      min-height: {{ s.height }}px;
+      padding: 48px;
+    }
+    {%- endif %}
+    .bscb-{{ sid }} .bscb__content { gap: 12px; }
+  }
+{% endstyle %}
+
+<div class="bscb-{{ sid }}{% if s.section_width == 'full-width' %} bscb--full{% endif %}">
+  <div class="section section--{{ s.section_width }}">
+    <div class="bscb__box">
+      {%- if has_image -%}
+        <div class="bscb__media">
+          {{
+            banner_image
+            | image_url: width: 2400
+            | image_tag:
+              loading: 'eager',
+              fetchpriority: 'high',
+              sizes: '100vw',
+              widths: '600, 900, 1200, 1600, 2000, 2400',
+              alt: title
+          }}
+        </div>
+      {%- endif -%}
+
+      <div class="bscb__content">
+        {%- if s.eyebrow != blank -%}
+          <p class="bscb__eyebrow {{ s.t_eyebrow }}">{{ s.eyebrow }}</p>
+        {%- endif -%}
+
+        <h1 class="bscb__title {{ s.t_title }}">{{ title }}</h1>
+
+        {%- if s.show_description and description != blank -%}
+          <div class="bscb__desc {{ s.t_desc }}">{{ description }}</div>
+        {%- endif -%}
+
+        {%- if s.show_count and c -%}
+          <p class="bscb__count {{ s.t_count }}">
+            {{ c.products_count }}
+            {% if c.products_count == 1 %}{{ s.count_label_one }}{% else %}{{ s.count_label_many }}{% endif %}
+          </p>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Collection banner",
+  "tag": "section",
+  "class": "bold-stride-collection-banner",
+  "settings": [
+    { "type": "paragraph", "content": "Title, description, image and product count come from each collection automatically." },
+    {
+      "type": "select", "id": "style", "label": "Style",
+      "options": [
+        { "value": "image", "label": "Image banner" },
+        { "value": "text", "label": "Text only" }
+      ],
+      "default": "image"
+    },
+
+    { "type": "header", "content": "Image" },
+    { "type": "checkbox", "id": "use_collection_image", "label": "Use collection image", "default": true },
+    { "type": "image_picker", "id": "fallback_image", "label": "Fallback image", "info": "Used when a collection has no image." },
+    {
+      "type": "select", "id": "image_position", "label": "Image focus",
+      "options": [
+        { "value": "center top", "label": "Top" },
+        { "value": "center center", "label": "Center" },
+        { "value": "center bottom", "label": "Bottom" }
+      ],
+      "default": "center center"
+    },
+    { "type": "color", "id": "overlay_color", "label": "Overlay color", "default": "#000000" },
+    { "type": "range", "id": "overlay_opacity", "label": "Overlay opacity", "min": 0, "max": 90, "step": 5, "unit": "%", "default": 35 },
+    { "type": "range", "id": "height", "label": "Banner height (desktop)", "min": 200, "max": 700, "step": 10, "unit": "px", "default": 360 },
+    { "type": "range", "id": "height_mobile", "label": "Banner height (mobile)", "min": 160, "max": 500, "step": 10, "unit": "px", "default": 240 },
+
+    { "type": "header", "content": "Eyebrow (small text above title)" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow text", "info": "Leave empty to hide. Same text shows on all collections." },
+    {
+      "type": "select", "id": "t_eyebrow", "label": "Eyebrow typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h6", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_eyebrow", "label": "Eyebrow color", "default": "#A67C3D" },
+
+    { "type": "header", "content": "Title" },
+    { "type": "text", "id": "placeholder_title", "label": "Title (when no collection)", "default": "Collection", "info": "Collection pages always show their own title." },
+    {
+      "type": "select", "id": "t_title", "label": "Title typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h2", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_title", "label": "Title color (on image)", "default": "#FFFFFF" },
+    { "type": "color", "id": "c_title_plain", "label": "Title color (text only / no image)", "default": "#1C1E21" },
+
+    { "type": "header", "content": "Description" },
+    { "type": "checkbox", "id": "show_description", "label": "Show collection description", "default": true },
+    { "type": "richtext", "id": "fallback_description", "label": "Fallback description", "info": "Used when a collection has no description." },
+    {
+      "type": "select", "id": "t_desc", "label": "Description typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "paragraph", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_desc", "label": "Description color (on image)", "default": "#F2F2F2" },
+    { "type": "color", "id": "c_desc_plain", "label": "Description color (text only / no image)", "default": "#4A4D52" },
+    { "type": "range", "id": "desc_clamp", "label": "Max description lines", "min": 0, "max": 6, "step": 1, "default": 3, "info": "0 = show all." },
+
+    { "type": "header", "content": "Product count" },
+    { "type": "checkbox", "id": "show_count", "label": "Show product count", "default": true },
+    { "type": "text", "id": "count_label_one", "label": "Label (1 product)", "default": "product" },
+    { "type": "text", "id": "count_label_many", "label": "Label (many products)", "default": "products" },
+    { "type": "checkbox", "id": "count_badge", "label": "Show as outlined badge", "default": true },
+    {
+      "type": "select", "id": "t_count", "label": "Count typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "paragraph", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_count", "label": "Count color (on image)", "default": "#FFFFFF" },
+    { "type": "color", "id": "c_count_plain", "label": "Count color (text only / no image)", "default": "#7A7D82" },
+
+    { "type": "header", "content": "Layout" },
+    {
+      "type": "select", "id": "alignment", "label": "Text alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select", "id": "vertical_position", "label": "Vertical position (image banner)",
+      "options": [
+        { "value": "flex-start", "label": "Top" },
+        { "value": "center", "label": "Middle" },
+        { "value": "flex-end", "label": "Bottom" }
+      ],
+      "default": "center"
+    },
+    { "type": "range", "id": "content_width", "label": "Max text width", "min": 400, "max": 1200, "step": 20, "unit": "px", "default": 720 },
+    { "type": "checkbox", "id": "show_divider", "label": "Bottom divider (text only style)", "default": false },
+    { "type": "color", "id": "divider_color", "label": "Divider color", "default": "#E4E4E4" },
+    { "type": "color", "id": "background_color", "label": "Section background", "default": "#FFFFFF" },
+    {
+      "type": "select", "id": "section_width", "label": "Width",
+      "options": [
+        { "value": "page-width", "label": "Page" },
+        { "value": "full-width", "label": "Full" }
+      ],
+      "default": "page-width"
+    },
+    { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 12 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 24 },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 80, "step": 4, "unit": "px", "default": 8 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 80, "step": 4, "unit": "px", "default": 16 }
+  ],
+  "presets": [
+    { "name": "Collection banner" }
+  ]
+}
+{% endschema %}

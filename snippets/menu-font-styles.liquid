@@ -21,3 +21,4 @@
   var(--menu-font-sm--line-height);
 {% endif %}
 --menu-top-level-font-color: var(--color-foreground); --menu-top-level-font-color-rgb: var(--color-foreground-rgb);
+{%- if settings.link_hover_color != blank %} --menu-top-level-hover-color: {{ settings.link_hover_color }};{% endif -%}

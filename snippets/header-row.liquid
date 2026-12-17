@@ -12,6 +12,7 @@
   @param {string} [localization] - Captured HTML for language/country selector
   @param {string} [search] - Captured HTML for search input
   @param {string} [drawer_search] - Captured HTML for drawer-based search
+  @param {string} [button] - Captured HTML for the desktop header button, placed first in the right column of the top row
 {% enddoc %}
 
 {%- liquid
@@ -46,6 +47,10 @@
       endcase
     endif
   endfor
+
+  if row == 'top' and button != blank
+    assign right = 'button ' | append: right
+  endif
 
   assign columns = 'left,center,right' | split: ','
 -%}
@@ -86,6 +91,8 @@
               {{ drawer_search }}
             {% when 'actions' %}
               {{ actions }}
+            {% when 'button' %}
+              {{ button }}
           {% endcase %}
         {% endunless %}
       {% endfor %}

@@ -1,0 +1,38 @@
+{%- comment -%}
+  Featured collection for one top-level mega menu link, e.g. a best sellers collection for "Men".
+  Outputs "handle::url||" instead of markup. `section.blocks` does not expose the settings of theme blocks,
+  so header.liquid captures this output and the `mega-menu-source` snippet looks up the top-level link in it.
+  Child links always use their own collection.
+{%- endcomment -%}
+
+{%- liquid
+  assign menu_handle = block.settings.menu_handle | handleize
+  if menu_handle != blank and block.settings.collection.products_count > 0
+    echo menu_handle | append: '::' | append: block.settings.collection.url | append: '||'
+  endif
+-%}
+
+{% schema %}
+{
+  "name": "t:names.mega_menu_products",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "menu_handle",
+      "label": "t:settings.menu_handle",
+      "info": "t:info.mega_menu_products_menu_handle"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "t:settings.collection"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.mega_menu_products"
+    }
+  ]
+}
+{% endschema %}

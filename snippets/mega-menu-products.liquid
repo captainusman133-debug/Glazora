@@ -1,0 +1,209 @@
+{%- doc -%}
+  Product area of the mega menu. The theme's product cards are loaded on demand from the
+  `mega-menu-products` section; until then a placeholder of the same proportions holds the space.
+
+  @param {string} [variant] - 'mega_menu' (desktop grid) or 'drawer' (horizontal scroller). Defaults to 'mega_menu'.
+  @param {string} source_url - Collection URL to load first.
+  @param {string} [fallback_url] - Collection URL used when the source has no products.
+  @param {string} label - Accessible name of the area, usually the menu link title.
+
+  @example
+  {% render 'mega-menu-products', source_url: '/collections/men', label: 'Men' %}
+{%- enddoc -%}
+
+{%- assign variant = variant | default: 'mega_menu' -%}
+
+<mega-menu-products
+  class="mega-menu-products mega-menu-products--{{ variant }}"
+  role="region"
+  aria-label="{{ label | escape }}"
+  data-source-url="{{ source_url | escape }}"
+  data-fallback-url="{{ fallback_url | escape }}"
+  {% if variant == 'drawer' %}
+    data-load-when-visible
+  {% endif %}
+  data-skip-node-update
+>
+  <div
+    class="mega-menu-products__list mega-menu-products__list--placeholder"
+    ref="placeholder"
+    aria-hidden="true"
+  >
+    {%- for i in (1..4) -%}
+      <div class="mega-menu-products__item">
+        <div class="mega-menu-products__placeholder-media"></div>
+        <div class="mega-menu-products__placeholder-line"></div>
+        <div class="mega-menu-products__placeholder-line mega-menu-products__placeholder-line--short"></div>
+      </div>
+    {%- endfor -%}
+  </div>
+  <p
+    class="mega-menu-products__empty"
+    ref="empty"
+    hidden
+  >
+    {{- 'content.no_products_found' | t -}}
+  </p>
+</mega-menu-products>
+
+{%- comment -%}
+  The cards arrive after the page has rendered, so their style owners have to be on the page already.
+{%- endcomment -%}
+{%- liquid
+  render 'product-card-styles'
+  render 'product-card-gallery-zoom-details-styles'
+  render 'product-badges-styles'
+  render 'product-media-container-styles'
+  render 'slideshow-styles'
+  render 'quick-add-styles'
+  render 'fly-to-cart-styles'
+  render 'add-to-cart-button-styles'
+  render 'text-block-styles'
+  render 'price-styles'
+  render 'swatch-styles'
+  render 'variant-picker-styles'
+-%}
+
+{% stylesheet %}
+  .mega-menu-products {
+    display: grid;
+    align-items: start;
+    min-width: 0;
+    container: mega-menu-products / inline-size;
+  }
+
+  .mega-menu-products__list,
+  .mega-menu-products__empty {
+    grid-area: 1 / 1;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .mega-menu-products__list {
+    --mega-menu-product-columns: 4;
+
+    display: grid;
+    grid-template-columns: repeat(var(--mega-menu-product-columns), minmax(0, 1fr));
+    gap: var(--mega-menu-products-gap, 16px);
+    padding: 0;
+    list-style: none;
+    white-space: normal;
+  }
+
+  .mega-menu-products__list[hidden],
+  .mega-menu-products__empty[hidden] {
+    display: none;
+  }
+
+  .mega-menu-products__item {
+    min-width: 0;
+  }
+
+  /* Headings and paragraphs inside cards get the same reset as on the product grid */
+  .mega-menu-products__item :is(h3, p) {
+    margin: 0;
+  }
+
+  .mega-menu-products__list {
+    transition: opacity var(--animation-speed-slow) var(--ease-out-cubic);
+  }
+
+  .mega-menu-products[aria-busy='true'] .mega-menu-products__list:not(.mega-menu-products__list--placeholder) {
+    opacity: 0.55;
+  }
+
+  .mega-menu-products__empty {
+    padding-block: var(--padding-3xl);
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-70));
+    text-align: center;
+  }
+
+  /* Placeholder */
+  .mega-menu-products__placeholder-media,
+  .mega-menu-products__placeholder-line {
+    background-color: rgb(var(--color-foreground-rgb) / var(--opacity-5));
+    border-radius: 4px;
+  }
+
+  .mega-menu-products__placeholder-media {
+    aspect-ratio: 4 / 5;
+  }
+
+  .mega-menu-products__placeholder-line {
+    width: 80%;
+    height: 14px;
+    margin-block-start: 10px;
+  }
+
+  .mega-menu-products__placeholder-line--short {
+    width: 40%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mega-menu-products[aria-busy='true'] .mega-menu-products__list--placeholder {
+      animation: mega-menu-products-pulse 1.4s ease-in-out infinite alternate;
+    }
+  }
+
+  @keyframes mega-menu-products-pulse {
+    to {
+      opacity: 0.5;
+    }
+  }
+
+  @media screen and (max-width: 1280px) {
+    .mega-menu-products--mega_menu .mega-menu-products__list {
+      --mega-menu-product-columns: 3;
+    }
+
+    .mega-menu-products--mega_menu .mega-menu-products__item:nth-child(n + 4) {
+      display: none;
+    }
+  }
+
+  /* Desktop: fewer columns when the area itself is narrow (tablet widths, "More" panel, open cart drawer) */
+  @container mega-menu-products (max-width: 719px) {
+    .mega-menu-products--mega_menu .mega-menu-products__list {
+      --mega-menu-product-columns: 3;
+    }
+
+    .mega-menu-products--mega_menu .mega-menu-products__item:nth-child(n + 4) {
+      display: none;
+    }
+  }
+
+  @container mega-menu-products (max-width: 439px) {
+    .mega-menu-products--mega_menu .mega-menu-products__list {
+      --mega-menu-product-columns: 2;
+    }
+
+    .mega-menu-products--mega_menu .mega-menu-products__item:nth-child(n + 3) {
+      display: none;
+    }
+  }
+
+  /* Drawer: horizontal scroller that bleeds to the drawer edge */
+  .mega-menu-products--drawer {
+    padding-block: var(--padding-xs) var(--padding-lg);
+  }
+
+  .mega-menu-products--drawer .mega-menu-products__list {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(44cqi, 190px);
+    gap: 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    padding-inline-end: var(--padding-lg);
+  }
+
+  .mega-menu-products--drawer .mega-menu-products__list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mega-menu-products--drawer .mega-menu-products__item {
+    scroll-snap-align: start;
+  }
+{% endstylesheet %}

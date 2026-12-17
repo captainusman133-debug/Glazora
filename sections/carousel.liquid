@@ -29,11 +29,17 @@
   {% content_for 'block', type: '_carousel-content', id: 'static-carousel-content', closest.product: null %}
 </div>
 
+{%- assign carousel_icon_scope = '#shopify-section-' | append: section.id -%}
+{% render 'carousel-icon-colors', settings: section.settings, scope: carousel_icon_scope %}
+
 {% schema %}
 {
   "name": "t:names.carousel",
   "disabled_on": {
-    "groups": ["header", "footer"]
+    "groups": [
+      "header",
+      "footer"
+    ]
   },
   "settings": [
     {
@@ -146,6 +152,8 @@
       "default": "none",
       "visible_if": "{{ section.settings.icons_style != 'none' }}"
     },
+    {"type": "color", "id": "icons_color", "label": "Icon color", "visible_if": "{{ section.settings.icons_style != 'none' }}"},
+    {"type": "color", "id": "icons_background_color", "label": "Icon background color", "visible_if": "{{ section.settings.icons_style != 'none' }}"},
     {
       "type": "header",
       "content": "t:content.padding"
@@ -207,7 +215,7 @@
             "border": "none",
             "border_width": 1,
             "border_opacity": 100,
-            "border_radius": 0,
+            "border_radius": 4,
             "padding-block-start": 0,
             "padding-block-end": 16,
             "padding-inline-start": 0,
@@ -228,7 +236,9 @@
               }
             }
           },
-          "block_order": ["heading"]
+          "block_order": [
+            "heading"
+          ]
         },
         "static-carousel-content": {
           "type": "_carousel-content",
@@ -239,7 +249,7 @@
             "border": "none",
             "border_width": 1,
             "border_opacity": 100,
-            "border_radius": 0,
+            "border_radius": 4,
             "padding-block-start": 0,
             "padding-block-end": 0,
             "padding-inline-start": 0,
@@ -271,7 +281,11 @@
                   }
                 }
               },
-              "block_order": ["image_1", "heading_1", "text_1"]
+              "block_order": [
+                "image_1",
+                "heading_1",
+                "text_1"
+              ]
             },
             "card_2": {
               "type": "_card",
@@ -297,7 +311,11 @@
                   }
                 }
               },
-              "block_order": ["image_2", "heading_2", "text_2"]
+              "block_order": [
+                "image_2",
+                "heading_2",
+                "text_2"
+              ]
             },
             "card_3": {
               "type": "_card",
@@ -323,7 +341,11 @@
                   }
                 }
               },
-              "block_order": ["image_3", "heading_3", "text_3"]
+              "block_order": [
+                "image_3",
+                "heading_3",
+                "text_3"
+              ]
             },
             "card_4": {
               "type": "_card",
@@ -349,10 +371,19 @@
                   }
                 }
               },
-              "block_order": ["image_4", "heading_4", "text_4"]
+              "block_order": [
+                "image_4",
+                "heading_4",
+                "text_4"
+              ]
             }
           },
-          "block_order": ["card_1", "card_2", "card_3", "card_4"]
+          "block_order": [
+            "card_1",
+            "card_2",
+            "card_3",
+            "card_4"
+          ]
         }
       }
     }

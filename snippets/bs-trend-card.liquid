@@ -1,0 +1,409 @@
+{%- doc -%}
+  Product row card with colour swatches, "View details" link and a square add-to-cart button.
+  Used by the empty cart drawer ("Trending styles") and the complementary products block.
+  Must be rendered inside <cart-drawer-trending> (assets/cart-drawer-trending.js) for swatches and add to cart to work.
+
+  @param {object} product - The product to render
+  @param {boolean} [use_currency] - Show prices with currency code
+{%- enddoc -%}
+
+{%- liquid
+  assign current = product.selected_or_first_available_variant
+  assign color_index = -1
+  for option in product.options_with_values
+    assign option_name = option.name | downcase
+    if option_name == 'color' or option_name == 'colour' or option.values.first.swatch != blank
+      assign color_index = forloop.index0
+      break
+    endif
+  endfor
+-%}
+
+<li class="bs-trend" data-trend>
+  <a class="bs-trend__media" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
+    {%- assign img = current.featured_image | default: product.featured_image -%}
+    {%- if img != blank -%}
+      {{ img | image_url: width: 240 | image_tag: loading: 'lazy', alt: product.title, data-trend-image: '' }}
+    {%- else -%}
+      {{ 'product-apparel-1' | placeholder_svg_tag: 'bs-trend__placeholder' }}
+    {%- endif -%}
+  </a>
+
+  <div class="bs-trend__info">
+    <a class="bs-trend__title" href="{{ product.url }}">{{ product.title }}</a>
+
+    {%- if color_index >= 0 -%}
+      {%- assign color_option = product.options_with_values[color_index] -%}
+      <p class="bs-trend__variant" data-trend-label>{{ current.options[color_index] }}</p>
+      <div class="bs-trend__swatches" role="radiogroup" aria-label="{{ color_option.name | escape }}">
+        {%- for value in color_option.values limit: 6 -%}
+          {%- liquid
+            assign swatch_bg = value | handle
+            if value.swatch.color != blank
+              assign swatch_bg = value.swatch.color
+            endif
+          -%}
+          <button
+            type="button"
+            class="bs-trend__swatch"
+            data-option-index="{{ color_index }}"
+            role="radio"
+            aria-checked="{% if value == current.options[color_index] %}true{% else %}false{% endif %}"
+            aria-label="{{ value | escape }}"
+            title="{{ value | escape }}"
+            data-value="{{ value | escape }}"
+            style="background: {% if value.swatch.image %}url({{ value.swatch.image | image_url: width: 60 }}) center / cover{% else %}{{ swatch_bg }}{% endif %};"
+          ></button>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    {%- unless product.has_only_default_variant -%}
+      {%- for option in product.options_with_values -%}
+        {%- if forloop.index0 == color_index -%}{%- continue -%}{%- endif -%}
+        {%- assign option_index = forloop.index0 -%}
+        <div class="bs-trend__chips" role="radiogroup" aria-label="{{ option.name | escape }}">
+          {%- for value in option.values -%}
+            <button
+              type="button"
+              class="bs-trend__chip"
+              data-option-index="{{ option_index }}"
+              role="radio"
+              aria-checked="{% if value == current.options[option_index] %}true{% else %}false{% endif %}"
+              aria-label="{{ option.name | escape }}: {{ value | escape }}"
+              data-value="{{ value | escape }}"
+            >
+              {{- value -}}
+            </button>
+          {%- endfor -%}
+        </div>
+      {%- endfor -%}
+    {%- endunless -%}
+
+    <a class="bs-trend__details" href="{{ product.url }}">
+      View details
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+
+  <div class="bs-trend__action">
+    <span class="bs-trend__price">
+      {%- liquid
+        if use_currency
+          assign p = current.price | money_with_currency
+          assign c = current.compare_at_price | money_with_currency
+        else
+          assign p = current.price | money
+          assign c = current.compare_at_price | money
+        endif
+      -%}
+      <span class="price{% if current.compare_at_price > current.price %} price--sale{% endif %}" data-trend-price>{{ p }}</span>
+      <s class="compare-at-price" data-trend-compare{% unless current.compare_at_price > current.price %} hidden{% endunless %}>{{ c }}</s>
+    </span>
+
+    <button
+      type="button"
+      class="bs-trend__add"
+      data-trend-add
+      data-variant-id="{{ current.id }}"
+      title="{%- if current.available -%}Add to cart{%- else -%}{{ 'content.product_badge_sold_out' | t }}{%- endif -%}"
+      {% unless current.available %}disabled{% endunless %}
+    >
+      <span class="visually-hidden" data-trend-add-text>
+        {%- if current.available -%}Add +{%- else -%}{{ 'content.product_badge_sold_out' | t }}{%- endif -%}
+      </span>
+      <svg class="bs-trend__icon bs-trend__icon--add" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/><path d="M12 11.5v5M9.5 14h5"/></svg>
+      <svg class="bs-trend__icon bs-trend__icon--loading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/></svg>
+    </button>
+  </div>
+
+  <script type="application/json" data-trend-variants>
+    [
+      {%- for v in product.variants -%}
+        {%- liquid
+          if use_currency
+            assign vp = v.price | money_with_currency
+            assign vc = v.compare_at_price | money_with_currency
+          else
+            assign vp = v.price | money
+            assign vc = v.compare_at_price | money
+          endif
+          assign vimg = v.featured_image | default: product.featured_image
+        -%}
+        {
+          "id": {{ v.id }},
+          "available": {{ v.available | json }},
+          "color": {% if color_index >= 0 %}{{ v.options[color_index] | json }}{% else %}null{% endif %},
+          "options": {{ v.options | json }},
+          "price": {{ vp | json }},
+          "compare": {{ vc | json }},
+          "sale": {% if v.compare_at_price > v.price %}true{% else %}false{% endif %},
+          "image": {% if vimg %}{{ vimg | image_url: width: 240 | json }}{% else %}null{% endif %}
+        }{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    ]
+  </script>
+</li>
+
+{% stylesheet %}
+  .bs-trend {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 12px 8px 8px;
+    border-radius: 4px;
+    background: rgb(var(--color-foreground-rgb) / 0.035);
+    transition: background-color 0.25s ease;
+    border: 1px solid #ddd;
+  }
+
+  .bs-trend:hover {
+    background: rgb(var(--color-foreground-rgb) / 0.065);
+  }
+
+  .bs-trend__media {
+    display: block;
+    aspect-ratio: 4 / 5;
+    align-self: self-start;
+    border-radius: 4px;
+    overflow: hidden;
+    background: rgb(var(--color-foreground-rgb) / 0.06);
+  }
+
+  .bs-trend__media img,
+  .bs-trend__media svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .bs-trend:hover .bs-trend__media img {
+    transform: scale(1.06);
+  }
+
+  .bs-trend__info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .bs-trend__title {
+    color: var(--color-foreground);
+    font-weight: 600;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    text-decoration: none;
+    text-transform: var(--product-title-case, none);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .bs-trend__price {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-align: end;
+  }
+
+  .bs-trend__price .price {
+    font-weight: 600;
+  }
+
+  .bs-trend__price .compare-at-price {
+    font-size: 0.6875rem;
+  }
+
+  .bs-trend__price [hidden] {
+    display: none;
+  }
+
+  .bs-trend__variant {
+    margin: 2px 0 0;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(var(--color-foreground-rgb) / 0.6);
+  }
+
+  .bs-trend__swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-block-start: 2px;
+  }
+
+  .bs-trend__swatch {
+    width: 14px;
+    height: 14px;
+    padding: 0;
+    border-radius: 3px;
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.2);
+    cursor: pointer;
+    transition: box-shadow 0.2s ease;
+  }
+
+  .bs-trend__swatch[aria-checked='true'] {
+    box-shadow: 0 0 0 2px var(--color-background), 0 0 0 3px var(--color-foreground);
+  }
+
+  /* Non-colour options (e.g. size) as small chips */
+  .bs-trend__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-block-start: 4px;
+  }
+
+  .bs-trend__chip {
+    min-width: 28px;
+    height: 24px;
+    padding: 0 6px;
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.2);
+    border-radius: 4px;
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .bs-trend__chip:hover {
+    border-color: var(--color-foreground);
+  }
+
+  .bs-trend__chip[aria-checked='true'] {
+    border-color: var(--color-foreground);
+    background: var(--color-foreground);
+    color: var(--color-background);
+  }
+
+  .bs-trend__chip.is-unavailable,
+  .bs-trend__swatch.is-unavailable {
+    opacity: 0.4;
+  }
+
+  .bs-trend__chip.is-unavailable:not([aria-checked='true']) {
+    text-decoration: line-through;
+  }
+
+  .bs-trend__details {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-block-start: 4px;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(var(--color-foreground-rgb) / 0.65);
+    text-decoration: none;
+    transition: color 0.2s ease, gap 0.2s ease;
+  }
+
+  .bs-trend__details svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .bs-trend__details:hover {
+    gap: 7px;
+    color: var(--color-foreground);
+  }
+
+  /* Right column: price above the add-to-cart button */
+  .bs-trend__action {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  /* Square add-to-cart button */
+  .bs-trend__add {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: 1px solid var(--color-foreground);
+    border-radius: 4px;
+    background: var(--color-foreground);
+    color: var(--color-background);
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  }
+
+  .bs-trend__add:hover {
+    background: transparent;
+    color: var(--color-foreground);
+  }
+
+  .bs-trend__add:active {
+    transform: scale(0.94);
+  }
+
+  .bs-trend__add:focus-visible {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 2px;
+  }
+
+  .bs-trend__add[disabled] {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .bs-trend__icon {
+    grid-area: 1 / 1;
+    width: 20px;
+    height: 20px;
+  }
+
+  .bs-trend__icon--loading {
+    display: none;
+    animation: bs-trend-spin 0.8s linear infinite;
+  }
+
+  .bs-trend__add.is-loading {
+    opacity: 1;
+  }
+
+  .bs-trend__add.is-loading .bs-trend__icon--add {
+    display: none;
+  }
+
+  .bs-trend__add.is-loading .bs-trend__icon--loading {
+    display: block;
+  }
+
+  @keyframes bs-trend-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bs-trend__icon--loading {
+      animation: none;
+    }
+
+    .bs-trend:hover .bs-trend__media img {
+      transform: none;
+    }
+  }
+{% endstylesheet %}

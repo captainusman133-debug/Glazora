@@ -1,0 +1,387 @@
+{% doc %}
+  Renders the storefront notification popup (theme settings → Store notification).
+
+  Each candidate is server-rendered into an inert `<template>`, so product images are only
+  requested when `store-notification.js` picks one to show.
+
+  Sources, first match wins:
+  - Shop metafield `custom.recent_orders` (JSON), kept up to date from real orders by Shopify Flow:
+    `[{"name":"Ali","city":"Lahore","country":"Pakistan","handle":"product-handle","created_at":"2026-10-20T10:00:00Z"}]`.
+    Orders older than 30 days are skipped.
+  - `notification_purchases` lines (`Name | City | product-handle`).
+  - Otherwise products from `notification_collection` are highlighted, without any purchase claim.
+
+  @example
+  {% render 'store-notification' %}
+{% enddoc %}
+
+{% liquid
+  assign max_items = 12
+  assign item_count = 0
+  assign current_product_id = product.id | default: 0
+  assign recent_orders = shop.metafields.custom.recent_orders.value
+  assign oldest_order = 'now' | date: '%s' | minus: 2592000
+  assign purchase_lines = settings.notification_purchases | strip | newline_to_br | split: '<br />'
+%}
+
+{% capture order_items %}
+  {%- for order in recent_orders limit: max_items -%}
+    {%- liquid
+      assign customer = order.name | strip | split: ' ' | first
+      assign ordered_at = order.created_at | date: '%s' | plus: 0
+      if customer == blank or order.handle == blank or ordered_at < oldest_order
+        continue
+      endif
+      assign item = all_products[order.handle]
+      if item == blank or item.featured_image == blank
+        continue
+      endif
+      assign city = order.city
+      if city != blank and order.country != blank
+        assign city = city | append: ', ' | append: order.country
+      elsif city == blank
+        assign city = order.country
+      endif
+    -%}
+    <template data-notification-id="{{ item.id }}-{{ ordered_at }}">
+      {%- render 'store-notification-item', item: item, customer: customer, city: city, created_at: order.created_at -%}
+    </template>
+  {%- endfor -%}
+{% endcapture %}
+
+{% capture purchase_items %}
+  {%- for line in purchase_lines limit: max_items -%}
+    {%- liquid
+      assign parts = line | strip | split: '|'
+      assign customer = parts[0] | strip
+      assign city = parts[1] | strip
+      assign handle = parts[2] | strip
+      if customer == blank or handle == blank
+        continue
+      endif
+      assign item = all_products[handle]
+      if item == blank or item.featured_image == blank
+        continue
+      endif
+    -%}
+    <template data-notification-id="{{ item.id }}-{{ forloop.index }}">
+      {%- render 'store-notification-item', item: item, customer: customer, city: city -%}
+    </template>
+  {%- endfor -%}
+{% endcapture %}
+
+{% capture items %}
+  {%- if order_items contains '<template' -%}
+    {{ order_items }}
+  {%- elsif purchase_items contains '<template' -%}
+    {{ purchase_items }}
+  {%- else -%}
+    {%- liquid
+      assign source = settings.notification_collection
+      if source == blank
+        assign source = collections.all
+      endif
+    -%}
+    {%- for item in source.products limit: 24 -%}
+      {%- liquid
+        if item.id == current_product_id or item.available == false or item.featured_image == blank
+          continue
+        endif
+        if item_count >= max_items
+          break
+        endif
+        assign item_count = item_count | plus: 1
+      -%}
+      <template data-notification-id="{{ item.id }}">
+        {%- render 'store-notification-item', item: item -%}
+      </template>
+    {%- endfor -%}
+  {%- endif -%}
+{% endcapture %}
+
+{% if items contains '<template' %}
+  <store-notification-component
+    class="store-notification color-custom-popover{% unless settings.notification_show_on_mobile %} store-notification--desktop-only{% endunless %}"
+    role="region"
+    aria-label="{{ 'accessibility.store_notification' | t }}"
+    data-position="{{ settings.notification_position }}"
+    data-min-minutes="{{ settings.notification_min_minutes }}"
+    data-max-minutes="{{ settings.notification_max_minutes }}"
+    {% if request.design_mode %}
+      data-preview
+    {% endif %}
+    hidden
+  >
+    <span
+      class="store-notification__progress"
+      aria-hidden="true"
+    ></span>
+    <div
+      class="store-notification__content"
+      ref="content"
+    ></div>
+    <button
+      type="button"
+      class="button-unstyled store-notification__close"
+      aria-label="{{ 'actions.close' | t }}"
+      on:click="/dismiss"
+    >
+      {{- 'icon-close.svg' | inline_asset_content -}}
+    </button>
+    {{ items }}
+  </store-notification-component>
+
+  <script
+    src="{{ 'store-notification.js' | asset_url }}"
+    type="module"
+    fetchpriority="low"
+  ></script>
+{% endif %}
+
+{% stylesheet %}
+  .store-notification {
+    --store-notification-offset: 20px;
+    --store-notification-lift: 0px;
+    --store-notification-shift: -24px;
+
+    position: fixed;
+    inset-block-end: calc(
+      max(var(--store-notification-offset), var(--safe-area-inset-bottom)) + var(--store-notification-lift)
+    );
+    inset-inline-start: var(--store-notification-offset);
+
+    /* Above page content, below the sticky header, drawers and dialogs */
+    z-index: calc(var(--layer-sticky) - 1);
+    display: block;
+    box-sizing: border-box;
+    width: min(340px, calc(100vw - 2 * var(--store-notification-offset)));
+    border: var(--style-border-popover);
+    border-radius: var(--style-border-radius-popover);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    box-shadow: var(--shadow-popover);
+    opacity: 0;
+    transition: opacity 0.35s var(--animation-easing);
+  }
+
+  .store-notification[hidden] {
+    display: none;
+  }
+
+  .store-notification[data-position='bottom_right'] {
+    --store-notification-shift: 24px;
+
+    inset-inline: auto var(--store-notification-offset);
+  }
+
+  [dir='rtl'] .store-notification {
+    --store-notification-shift: 24px;
+  }
+
+  [dir='rtl'] .store-notification[data-position='bottom_right'] {
+    --store-notification-shift: -24px;
+  }
+
+  .store-notification[data-visible] {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .store-notification[data-visible] {
+      animation: store-notification-slide-in 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+
+  @keyframes store-notification-slide-in {
+    from {
+      transform: translateX(var(--store-notification-shift));
+    }
+  }
+
+  /* Clear the sticky add-to-cart bar, which shares the bottom edge */
+  body:has(.sticky-add-to-cart__bar[data-stuck='true']) .store-notification {
+    --store-notification-lift: 88px;
+  }
+
+  /* Countdown: runs for as long as the card stays open */
+  .store-notification__progress {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    height: 3px;
+    border-start-start-radius: var(--style-border-radius-popover);
+    border-start-end-radius: var(--style-border-radius-popover);
+    background-color: var(--color-foreground);
+    transform-origin: left;
+  }
+
+  [dir='rtl'] .store-notification__progress {
+    transform-origin: right;
+  }
+
+  .store-notification[data-visible] .store-notification__progress {
+    animation: store-notification-progress var(--store-notification-duration, 6s) linear forwards;
+  }
+
+  .store-notification[data-paused] .store-notification__progress {
+    animation-play-state: paused;
+  }
+
+  @keyframes store-notification-progress {
+    to {
+      transform: scaleX(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .store-notification__progress {
+      display: none;
+    }
+  }
+
+  .store-notification__item {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-sm);
+    padding: var(--padding-sm);
+    padding-inline-end: var(--minimum-touch-target);
+  }
+
+  .store-notification__media {
+    position: relative;
+    flex: 0 0 68px;
+    width: 68px;
+    height: 68px;
+  }
+
+  .store-notification__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 4px;
+    background-color: rgb(var(--color-foreground-rgb) / var(--opacity-5));
+    object-fit: cover;
+  }
+
+  .store-notification__badge {
+    position: absolute;
+    inset-block-end: -5px;
+    inset-inline-end: -5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--color-background);
+    border-radius: 4px;
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+  }
+
+  .store-notification__badge svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .store-notification__text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .store-notification__eyebrow,
+  .store-notification__title,
+  .store-notification__meta {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .store-notification__eyebrow:not([class*=' ']),
+  .store-notification__meta {
+    font-size: var(--font-size--xs);
+    line-height: 1.35;
+  }
+
+  .store-notification__title:not([class*=' ']) {
+    font-size: var(--font-size--sm);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .store-notification .store-notification__eyebrow {
+    color: var(--store-notification-eyebrow-color, var(--color-foreground));
+  }
+
+  .store-notification .store-notification__title {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--store-notification-title-color, var(--color-foreground));
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+  }
+
+  .store-notification__meta {
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-70));
+  }
+
+  /* The product link covers the card; the close button sits above it */
+  .store-notification__link {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .store-notification__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--style-border-radius-popover);
+  }
+
+  .store-notification__link:focus-visible {
+    outline: none;
+  }
+
+  .store-notification__link:focus-visible::after {
+    outline: var(--focus-outline-width) solid currentColor;
+    outline-offset: var(--focus-outline-offset);
+  }
+
+  .store-notification__close {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    z-index: var(--layer-flat);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--minimum-touch-target);
+    height: var(--minimum-touch-target);
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-70));
+    cursor: pointer;
+  }
+
+  .store-notification__close:hover {
+    color: var(--color-foreground);
+  }
+
+  @media screen and (max-width: 749px) {
+    .store-notification {
+      --store-notification-offset: var(--margin-sm);
+    }
+
+    .store-notification--desktop-only {
+      display: none;
+    }
+
+    /* Leave room for the Shopify Inbox launcher when the app is active */
+    body:has(shopify-chat:defined) .store-notification {
+      --store-notification-lift: 72px;
+    }
+
+    body:has(.sticky-add-to-cart__bar[data-stuck='true']) .store-notification {
+      --store-notification-lift: 88px;
+    }
+  }
+{% endstylesheet %}

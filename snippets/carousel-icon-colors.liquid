@@ -1,0 +1,23 @@
+{%- doc -%}
+  Outputs scoped CSS for carousel navigation arrow colors.
+  Blank colors fall back to the theme defaults.
+
+  @param {object} settings - section.settings or block.settings (icons_color, icons_background_color)
+  @param {string} scope - CSS selector the colors apply to
+{%- enddoc -%}
+
+{%- if settings.icons_color != blank or settings.icons_background_color != blank -%}
+  <style>
+    {{ scope }} {
+      {%- if settings.icons_color != blank %}
+      --carousel-icon-color: {{ settings.icons_color }};
+      {%- endif %}
+      {%- if settings.icons_background_color != blank %}
+      --carousel-icon-bg: {{ settings.icons_background_color }};
+      {%- endif %}
+    }
+    {%- if settings.icons_color != blank %}
+    {{ scope }} slideshow-arrows { mix-blend-mode: normal; }
+    {%- endif %}
+  </style>
+{%- endif -%}

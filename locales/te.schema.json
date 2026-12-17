@@ -30,6 +30,10 @@
     "text": "టెక్స్ట్"
   },
   "content": {
+    "card_1": "Card 1",
+    "card_2": "Card 2",
+    "card_3": "Card 3",
+    "header_button_desktop_only": "Shown on desktop only. Uses the primary button style.",
     "visible_if_collection_has_more_products": "చూపిన వాటి కంటే కలెక్షన్‌లో మరిన్ని ఉత్పత్తులు ఉంటే కనిపిస్తుంది",
     "advanced": "అధునాతనం",
     "appearance": "స్వరూపం",
@@ -215,6 +219,11 @@
     "work_quickly_to_ship": "<p>వీలైనంత త్వరగా మీ ఆర్డర్‌ను షిప్ చేయడానికి మేము వేగంగా పని చేస్తాము. మీ ఆర్డర్ షిప్ చేయబడిన తర్వాత, మీరు తదుపరి సమాచారంతో కూడిన ఇమెయిల్‌ను అందుకుంటారు. మీ లొకేషన్‌ను బట్టి డెలివరీ సమయాలు మారుతూ ఉంటాయి.</p>"
   },
   "info": {
+    "menu_hover_color_default": "Leave empty to use the default hover style",
+    "mega_menu_card_menu_handle": "Top-level menu link these cards belong to, e.g. shop for the Shop link.",
+    "mega_menu_products_menu_handle": "Top-level menu link that should show this collection first, e.g. men for the Men link. Child links keep showing their own collection.",
+    "mega_menu_fallback_collection": "Shown when a menu link doesn't lead to a collection with products.",
+    "button_hover_color_auto": "Leave empty to generate automatically",
     "actions_display_style": "మొబైల్‌లో ఎల్లప్పుడూ ఐకాన్‌లు ఉపయోగించబడతాయి",
     "applies_on_image_only": "చిత్రాలకు మాత్రమే వర్తిస్తుంది",
     "aspect_ratio_adjusted": "కొన్ని లేఅవుట్‌లలో అడ్జస్ట్ చేయబడింది",
@@ -246,6 +255,8 @@
     "show_physical_stores_help": "పికప్‌ను అందించనప్పటికీ, ఉత్పత్తి స్టాక్‌లో ఉన్న భౌతిక స్టోర్‌ఫ్రంట్‌గా మార్క్ చేయబడిన లొకేషన్‌లను కూడా జాబితా చేయండి."
   },
   "names": {
+    "mega_menu_card": "Mega menu card",
+    "mega_menu_products": "Mega menu products",
     "column": "నిలువు వరుస",
     "product_title": "ఉత్పత్తి శీర్షిక",
     "custom_liquid": "కస్టమ్ Liquid",
@@ -408,6 +419,7 @@
     "comparison_slider": "పోలిక స్లైడర్"
   },
   "options": {
+    "same_as_desktop": "Same as desktop",
     "above_carousel": "కరోసెల్ పైన",
     "accent": "యాక్సెంట్",
     "all": "అన్నీ",
@@ -489,6 +501,7 @@
     "facebook": "Facebook",
     "featured_collections": "ఫీచర్ చేయబడిన సేకరణలు",
     "featured_products": "ఫీచర్ చేయబడిన ఉత్పత్తులు",
+    "collection_products": "Collection products on hover",
     "fill": "ఫిల్",
     "fire": "ఫైర్",
     "fit": "ఫిట్",
@@ -690,6 +703,14 @@
     "below_media": "మీడియా దిగువన"
   },
   "settings": {
+    "parent_link_color": "Heading link color",
+    "submenu_link_color": "Submenu link color",
+    "submenu_link_hover_color": "Submenu link hover color",
+    "menu_link_hover_color": "Menu link hover color",
+    "parent_link_hover_color": "Heading link hover color",
+    "menu_handle": "Menu handle",
+    "fallback_collection": "Fallback collection",
+    "description": "Description",
     "accordion": "అకార్డియన్",
     "account": "ఖాతా",
     "actions_display_style": "మెనూ స్టైల్",

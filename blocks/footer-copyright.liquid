@@ -82,6 +82,39 @@
     },
     {
       "type": "select",
+      "id": "font_size_mobile",
+      "label": "t:settings.size_mobile",
+      "options": [
+        {
+          "value": "",
+          "label": "t:options.same_as_desktop"
+        },
+        {
+          "value": "0.625rem",
+          "label": "10px"
+        },
+        {
+          "value": "0.75rem",
+          "label": "12px"
+        },
+        {
+          "value": "0.875rem",
+          "label": "14px"
+        },
+        {
+          "value": "1rem",
+          "label": "16px"
+        },
+        {
+          "value": "1.125rem",
+          "label": "18px"
+        }
+      ],
+      "default": "",
+      "visible_if": "{{ block.settings.font_size != '' }}"
+    },
+    {
+      "type": "select",
       "id": "case",
       "label": "t:settings.case",
       "options": [

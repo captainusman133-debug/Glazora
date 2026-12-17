@@ -1,0 +1,66 @@
+{% doc %}
+  Renders the content of one store notification. Styles are owned by `store-notification`.
+
+  @param {product} item - The product to show
+  @param {string} [customer] - First name from a real order; switches the card to purchase wording
+  @param {string} [city] - Customer city, optionally with the country
+  @param {string} [created_at] - Real order time (ISO 8601), shown as relative time by the component
+
+  @example
+  {% render 'store-notification-item', item: product %}
+{% enddoc %}
+
+{%- liquid
+  assign eyebrow = settings.notification_heading
+  if customer != blank and city != blank
+    assign eyebrow = 'content.store_notification.purchased_from_city' | t: customer: customer, city: city
+  elsif customer != blank
+    assign eyebrow = 'content.store_notification.purchased' | t: customer: customer
+  else
+    assign eyebrow = eyebrow | escape
+  endif
+-%}
+<div
+  class="store-notification__item"
+  style="{% if settings.notification_heading_color != blank %}--store-notification-eyebrow-color: {{ settings.notification_heading_color }};{% endif %}{% if settings.notification_title_color != blank %}--store-notification-title-color: {{ settings.notification_title_color }};{% endif %}"
+>
+  <div class="store-notification__media">
+    {{
+      item.featured_image
+      | image_url: width: 204
+      | image_tag: width: 68, height: 68, widths: '68, 136, 204', sizes: '68px', alt: '', class: 'store-notification__image'
+    }}
+    {%- if customer != blank -%}
+      <span
+        class="store-notification__badge"
+        aria-hidden="true"
+      >
+        {{- 'icon-checkmark.svg' | inline_asset_content -}}
+      </span>
+    {%- endif -%}
+  </div>
+  <div class="store-notification__text">
+    {%- if eyebrow != blank -%}
+      <p class="{{ 'store-notification__eyebrow' | append: ' ' | append: settings.notification_heading_preset | strip }}">
+        {{- eyebrow -}}
+        {%- if created_at != blank %}
+          <time
+            datetime="{{ created_at | escape }}"
+            data-relative-time
+          ></time>
+        {%- endif -%}
+      </p>
+    {%- endif -%}
+    <p class="{{ 'store-notification__title' | append: ' ' | append: settings.notification_title_preset | strip }}">
+      <a
+        href="{{ item.url }}"
+        class="store-notification__link"
+      >
+        {{- item.title | escape -}}
+      </a>
+    </p>
+    {%- if customer == blank -%}
+      <p class="store-notification__meta">{{ 'content.store_notification.view_product' | t }}</p>
+    {%- endif -%}
+  </div>
+</div>

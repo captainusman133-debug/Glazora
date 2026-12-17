@@ -1,0 +1,110 @@
+{%- comment -%}
+  Mega menu promotional cards (up to 3 per block).
+  This block only stores settings. The cards are rendered by the `mega-menu-cards` snippet
+  inside the mega menu (desktop) and menu drawer (mobile) of the top-level menu link whose
+  handle or title matches the block's Menu handle, e.g. "shop" for the "Shop" link.
+{%- endcomment -%}
+
+{% schema %}
+{
+  "name": "t:names.mega_menu_card",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "menu_handle",
+      "label": "t:settings.menu_handle",
+      "info": "t:info.mega_menu_card_menu_handle"
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "t:settings.background_color",
+      "default": "#DEDBD1"
+    },
+    {
+      "type": "color",
+      "id": "card_text_color",
+      "label": "t:settings.text_color",
+      "default": "#1A1A1A"
+    },
+    {
+      "type": "header",
+      "content": "t:content.card_1"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_1",
+      "label": "t:settings.image"
+    },
+    {
+      "type": "text",
+      "id": "title_1",
+      "label": "t:settings.title"
+    },
+    {
+      "type": "textarea",
+      "id": "description_1",
+      "label": "t:settings.description"
+    },
+    {
+      "type": "url",
+      "id": "url_1",
+      "label": "t:settings.link"
+    },
+    {
+      "type": "header",
+      "content": "t:content.card_2"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_2",
+      "label": "t:settings.image"
+    },
+    {
+      "type": "text",
+      "id": "title_2",
+      "label": "t:settings.title"
+    },
+    {
+      "type": "textarea",
+      "id": "description_2",
+      "label": "t:settings.description"
+    },
+    {
+      "type": "url",
+      "id": "url_2",
+      "label": "t:settings.link"
+    },
+    {
+      "type": "header",
+      "content": "t:content.card_3"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_3",
+      "label": "t:settings.image"
+    },
+    {
+      "type": "text",
+      "id": "title_3",
+      "label": "t:settings.title"
+    },
+    {
+      "type": "textarea",
+      "id": "description_3",
+      "label": "t:settings.description"
+    },
+    {
+      "type": "url",
+      "id": "url_3",
+      "label": "t:settings.link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.mega_menu_card"
+    }
+  ]
+}
+{% endschema %}

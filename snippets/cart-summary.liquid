@@ -228,6 +228,26 @@
       role="status"
     >
       <span class="cart-totals__total-label cart-primary-typography">{{ 'content.cart_estimated_total' | t }}</span>
+      {%- if section_id == 'cart-drawer-section' -%}
+        {%- liquid
+          assign compare_total = 0
+          for item in cart.items
+            if item.variant.compare_at_price > item.original_price
+              assign compare_total = item.variant.compare_at_price | times: item.quantity | plus: compare_total
+            else
+              assign compare_total = compare_total | plus: item.original_line_price
+            endif
+          endfor
+        -%}
+        {%- if compare_total > cart.total_price -%}
+          {%- if settings.currency_code_enabled_cart_total -%}
+            {%- assign compare_total_money = compare_total | money_with_currency -%}
+          {%- else -%}
+            {%- assign compare_total_money = compare_total | money -%}
+          {%- endif -%}
+          <s class="cart-totals__compare"><bdi>{{ compare_total_money }}</bdi></s>
+        {%- endif -%}
+      {%- endif -%}
       <text-component
         ref="cartTotal"
         value="{{ total_price | strip_html }}"
@@ -266,6 +286,9 @@
     <span class="button-text">
       {{ 'content.checkout' | t }}
     </span>
+    {%- if section_id == 'cart-drawer-section' -%}
+      <svg class="cart__checkout-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    {%- endif -%}
   </button>
 
   {% if additional_checkout_buttons and settings.show_accelerated_checkout_buttons %}

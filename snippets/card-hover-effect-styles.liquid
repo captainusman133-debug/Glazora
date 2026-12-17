@@ -44,7 +44,8 @@
         .card-hover-effect-subtle-zoom .collection-card__image,
         .card-hover-effect-subtle-zoom .product-card__image {
           overflow: hidden;
-          transition: transform var(--hover-transition-duration) var(--hover-transition-timing);
+          /* A longer ease-out reads as a calm, premium zoom; the effect itself is unchanged. */
+          transition: transform 0.6s var(--animation-timing-fade-in);
         }
 
         .card-hover-effect-subtle-zoom .product-card:hover .card-gallery,

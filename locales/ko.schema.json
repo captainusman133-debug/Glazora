@@ -9,6 +9,8 @@
  */
 {
   "names": {
+    "mega_menu_card": "Mega menu card",
+    "mega_menu_products": "Mega menu products",
     "404": "404",
     "custom_section": "사용자 지정 섹션",
     "icon": "아이콘",
@@ -171,6 +173,14 @@
     "disclosures": "고지 사항"
   },
   "settings": {
+    "parent_link_color": "Heading link color",
+    "submenu_link_color": "Submenu link color",
+    "submenu_link_hover_color": "Submenu link hover color",
+    "menu_link_hover_color": "Menu link hover color",
+    "parent_link_hover_color": "Heading link hover color",
+    "menu_handle": "Menu handle",
+    "fallback_collection": "Fallback collection",
+    "description": "Description",
     "autoplay": "자동 재생",
     "background": "배경",
     "border_radius": "모서리 반경",
@@ -588,6 +598,7 @@
     "show_physical_stores": "실제 스토어 표시"
   },
   "options": {
+    "same_as_desktop": "Same as desktop",
     "apple": "Apple",
     "arrow": "화살표",
     "banana": "바나나",
@@ -748,6 +759,7 @@
     "extra_small": "매우 작게",
     "featured_collections": "추천 컬렉션",
     "featured_products": "추천 제품",
+    "collection_products": "Collection products on hover",
     "font_primary": "기본",
     "font_secondary": "보조",
     "font_tertiary": "3차",
@@ -870,6 +882,10 @@
     "direction_top_start": "왼쪽 상단"
   },
   "content": {
+    "card_1": "Card 1",
+    "card_2": "Card 2",
+    "card_3": "Card 3",
+    "header_button_desktop_only": "Shown on desktop only. Uses the primary button style.",
     "background_video": "배경 비디오",
     "describe_the_video_for": "스크린리더를 사용하는 고객에게 슬라이드 쇼를 설명합니다. [자세히 알아보기](https://help.shopify.com/manual/online-store/themes/theme-structure/theme-features#video-block)",
     "width_is_automatically_optimized": "너비는 모바일에 맞게 자동으로 최적화됩니다.",
@@ -1093,6 +1109,11 @@
     "disclosures": "고지 사항"
   },
   "info": {
+    "menu_hover_color_default": "Leave empty to use the default hover style",
+    "mega_menu_card_menu_handle": "Top-level menu link these cards belong to, e.g. shop for the Shop link.",
+    "mega_menu_products_menu_handle": "Top-level menu link that should show this collection first, e.g. men for the Men link. Child links keep showing their own collection.",
+    "mega_menu_fallback_collection": "Shown when a menu link doesn't lead to a collection with products.",
+    "button_hover_color_auto": "Leave empty to generate automatically",
     "carousel_layout_on_mobile": "모바일에서는 항상 캐러셀이 사용됩니다.",
     "video_alt_text": "보조 기술 사용자를 위해 비디오를 설명하세요",
     "video_autoplay": "비디오는 기본적으로 음소거됩니다",

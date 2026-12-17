@@ -1,0 +1,496 @@
+{%- comment -%}
+  Bold Stride testimonials — smooth review slider.
+  Mobile: 1 card per slide. Tablet: 2. Desktop (990px+): "Cards per view" setting.
+  Swipe / arrows / dots, optional autoplay. All corners use a 4px radius.
+{%- endcomment -%}
+
+{%- liquid
+  assign sid = section.id
+  assign s = section.settings
+-%}
+
+{% style %}
+  .bst-{{ sid }} {
+    --bst-bg: {{ s.background_color }};
+    --bst-card: {{ s.card_color }};
+    --bst-border: {{ s.border_color }};
+    --bst-accent: {{ s.accent_color }};
+    --bst-r: 4px;
+    --bst-gap: 14px;
+    --bst-per: 1;
+    background: var(--bst-bg);
+    padding-block: {{ s.padding_top_mobile }}px {{ s.padding_bottom_mobile }}px;
+  }
+
+  /* ---------- Track ---------- */
+  .bst-{{ sid }} .bst__track {
+    display: flex;
+    gap: var(--bst-gap);
+    margin: 0;
+    padding: 6px 0 10px;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .bst-{{ sid }} .bst__track::-webkit-scrollbar { display: none; }
+  .bst-{{ sid }} .bst__slide {
+    display: flex;
+    flex: 0 0 calc((100% - var(--bst-gap) * (var(--bst-per) - 1)) / var(--bst-per));
+    min-width: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  /* ---------- Card ---------- */
+  .bst-{{ sid }} .bst__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    margin: 0;
+    padding: 28px 24px 24px;
+    border-radius: var(--bst-r);
+    background: var(--bst-card);
+    border: 1px solid var(--bst-border);
+    overflow: hidden;
+    transition: border-color .35s ease, box-shadow .35s ease;
+  }
+  .bst-{{ sid }} .bst__card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 3px;
+    background: var(--bst-accent);
+    transition: width .45s ease;
+  }
+  .bst-{{ sid }} .bst__mark {
+    position: absolute;
+    top: 14px;
+    right: 18px;
+    width: 46px;
+    height: 46px;
+    color: var(--bst-accent);
+    opacity: .14;
+    pointer-events: none;
+  }
+
+  .bst-{{ sid }} .bst__stars {
+    display: flex;
+    gap: 3px;
+    margin-bottom: 18px;
+    color: {{ s.star_color }};
+  }
+  .bst-{{ sid }} .bst__stars svg { width: 17px; height: 17px; fill: currentColor; }
+  .bst-{{ sid }} .bst__stars .is-empty { opacity: .22; }
+
+  .bst-{{ sid }} .bst__quote {
+    flex: 1;
+    margin: 0;
+    color: {{ s.c_quote }};
+  }
+  .bst-{{ sid }} .bst__quote p { margin: 0; }
+
+  .bst-{{ sid }} .bst__author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid var(--bst-border);
+  }
+  .bst-{{ sid }} .bst__avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: var(--bst-r);
+    overflow: hidden;
+    background: {{ s.avatar_bg }};
+    color: {{ s.avatar_text }};
+    font-weight: 700;
+    font-size: 0.875rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .bst-{{ sid }} .bst__avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .bst-{{ sid }} .bst__name { margin: 0; color: {{ s.c_name }}; }
+  .bst-{{ sid }} .bst__role {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin: 2px 0 0;
+    color: {{ s.c_role }};
+  }
+  .bst-{{ sid }} .bst__role svg { flex: none; width: 14px; height: 14px; color: {{ s.badge_color }}; }
+
+  /* ---------- Navigation ---------- */
+  .bst-{{ sid }} .bst__nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 18px;
+  }
+  .bst-{{ sid }} .bst__nav[hidden] { display: none; }
+  .bst-{{ sid }} .bst__dots {
+    display: flex;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .bst-{{ sid }} .bst__dot {
+    display: block;
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: color-mix(in srgb, {{ s.nav_color }} 22%, transparent);
+    cursor: pointer;
+    transition: width .35s ease, background .35s ease;
+  }
+  .bst-{{ sid }} .bst__dot[aria-current="true"] {
+    width: 24px;
+    background: {{ s.nav_color }};
+  }
+  .bst-{{ sid }} .bst__arrows { display: none; gap: 8px; }
+  .bst-{{ sid }} .bst__arrow {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid var(--bst-border);
+    border-radius: var(--bst-r);
+    background: var(--bst-card);
+    color: {{ s.nav_color }};
+    cursor: pointer;
+    transition: background .25s ease, color .25s ease, border-color .25s ease;
+  }
+  .bst-{{ sid }} .bst__arrow svg { width: 16px; height: 16px; }
+  .bst-{{ sid }} button:focus-visible {
+    outline: 2px solid var(--bst-accent);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    .bst-{{ sid }} .bst__card:hover {
+      border-color: color-mix(in srgb, var(--bst-accent) 45%, var(--bst-border));
+      box-shadow: 0 16px 30px -40px rgb(0 0 0 / .35);
+    }
+    .bst-{{ sid }} .bst__card:hover::before { width: 100%; }
+    .bst-{{ sid }} .bst__arrow:hover {
+      background: {{ s.nav_color }};
+      border-color: {{ s.nav_color }};
+      color: var(--bst-card);
+    }
+  }
+
+  @media (min-width: 750px) {
+    .bst-{{ sid }} { --bst-per: 2; --bst-gap: 18px; }
+  }
+
+  @media (min-width: 990px) {
+    .bst-{{ sid }} {
+      --bst-per: {{ s.columns }};
+      --bst-gap: 24px;
+      padding-block: {{ s.padding_top }}px {{ s.padding_bottom }}px;
+    }
+    .bst-{{ sid }} .bst__card { padding: 36px 32px 28px; }
+    .bst-{{ sid }} .bst__nav { justify-content: space-between; margin-top: 24px; }
+    .bst-{{ sid }} .bst__arrows { display: flex; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bst-{{ sid }} .bst__track { scroll-behavior: auto; }
+    .bst-{{ sid }} *, .bst-{{ sid }} *::before { transition: none !important; }
+  }
+{% endstyle %}
+
+<div
+  id="bst-{{ sid }}"
+  class="bst-{{ sid }}"
+  data-autoplay="{{ s.autoplay }}"
+  data-speed="{{ s.autoplay_speed | times: 1000 }}"
+>
+  <div class="section section--{{ s.section_width }}">
+    <ul class="bst__track" role="list" aria-label="Customer reviews" tabindex="0">
+      {%- for block in section.blocks -%}
+        {%- assign b = block.settings -%}
+        <li class="bst__slide" aria-label="{{ forloop.index }} / {{ forloop.length }}" {{ block.shopify_attributes }}>
+          <figure class="bst__card">
+            <svg class="bst__mark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.6 18.5c-1-1.1-1.6-2.3-1.6-4.3 0-3.5 2.5-6.6 6-8.2l.9 1.3C6.6 9.1 6 11.1 5.8 12.4c.4-.2 1-.3 1.5-.2 1.6.1 2.8 1.4 2.8 3 0 1.7-1.4 3-3 3-.9 0-1.8-.3-2.5-.9zm10 0c-1-1.1-1.6-2.3-1.6-4.3 0-3.5 2.5-6.6 6-8.2l.9 1.3c-3.3 1.8-3.9 3.8-4.1 5.1.4-.2 1-.3 1.5-.2 1.6.1 2.8 1.4 2.8 3 0 1.7-1.4 3-3 3-.9 0-1.8-.3-2.5-.9z"/></svg>
+
+            {%- if b.rating > 0 -%}
+              <div class="bst__stars" role="img" aria-label="{{ b.rating }} out of 5 stars">
+                {%- for i in (1..5) -%}
+                  <svg viewBox="0 0 24 24" aria-hidden="true"{% if i > b.rating %} class="is-empty"{% endif %}><path d="M12 2.8l2.8 5.7 6.3.9-4.5 4.4 1.1 6.2L12 17.1 6.3 20l1.1-6.2L2.9 9.4l6.3-.9z"/></svg>
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
+
+            {%- if b.quote != blank -%}
+              <blockquote class="bst__quote {{ s.t_quote }}">{{ b.quote }}</blockquote>
+            {%- endif -%}
+
+            {%- if b.name != blank or b.role != blank -%}
+              <figcaption class="bst__author">
+                {%- if s.show_avatar -%}
+                  <span class="bst__avatar" aria-hidden="true">
+                    {%- if b.avatar != blank -%}
+                      {{ b.avatar | image_url: width: 120 | image_tag: loading: 'lazy', alt: '' }}
+                    {%- else -%}
+                      {%- liquid
+                        assign parts = b.name | strip | split: ' '
+                        assign initials = parts.first | slice: 0
+                        if parts.size > 1
+                          assign last_initial = parts.last | slice: 0
+                          assign initials = initials | append: last_initial
+                        endif
+                      -%}
+                      {{ initials }}
+                    {%- endif -%}
+                  </span>
+                {%- endif -%}
+                <div>
+                  {%- if b.name != blank -%}
+                    <p class="bst__name {{ s.t_name }}">{{ b.name }}</p>
+                  {%- endif -%}
+                  {%- if b.role != blank -%}
+                    <p class="bst__role {{ s.t_role }}">
+                      {%- if s.show_badge -%}
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5l2.4 1.8 3-.2 1 2.8 2.4 1.8-.9 2.9.9 2.9-2.4 1.8-1 2.8-3-.2L12 22.5l-2.4-1.8-3 .2-1-2.8-2.4-1.8.9-2.9-.9-2.9 2.4-1.8 1-2.8 3 .2zm-1.4 14.1l6-6-1.4-1.4-4.6 4.6-2.2-2.2-1.4 1.4z"/></svg>
+                      {%- endif -%}
+                      {{ b.role }}
+                    </p>
+                  {%- endif -%}
+                </div>
+              </figcaption>
+            {%- endif -%}
+          </figure>
+        </li>
+      {%- endfor -%}
+    </ul>
+
+    <div class="bst__nav" hidden>
+      <ul class="bst__dots" role="list"></ul>
+      <div class="bst__arrows">
+        <button type="button" class="bst__arrow" data-dir="-1" aria-label="Previous review">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        </button>
+        <button type="button" class="bst__arrow" data-dir="1" aria-label="Next review">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var root = document.getElementById('bst-{{ sid }}');
+    if (!root) return;
+    var track = root.querySelector('.bst__track');
+    var slides = Array.prototype.slice.call(track.children);
+    var nav = root.querySelector('.bst__nav');
+    var dotsWrap = root.querySelector('.bst__dots');
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var autoplay = root.dataset.autoplay === 'true' && !reduce && !(window.Shopify && Shopify.designMode);
+    var speed = parseInt(root.dataset.speed, 10) || 5000;
+    var pages = 1, current = 0, timer = null, paused = false, raf = null;
+
+    function step() {
+      if (slides.length < 2) return track.clientWidth;
+      return slides[1].offsetLeft - slides[0].offsetLeft;
+    }
+    function perView() {
+      return Math.max(1, Math.round(track.clientWidth / step()));
+    }
+    function goTo(i) {
+      current = (i + pages) % pages;
+      track.scrollTo({ left: current * step(), behavior: reduce ? 'auto' : 'smooth' });
+      paint();
+    }
+    function paint() {
+      var dots = dotsWrap.children;
+      for (var d = 0; d < dots.length; d++) {
+        dots[d].firstChild.setAttribute('aria-current', d === current ? 'true' : 'false');
+      }
+    }
+    function build() {
+      pages = Math.max(1, slides.length - perView() + 1);
+      nav.hidden = pages < 2;
+      dotsWrap.innerHTML = '';
+      for (var i = 0; i < pages; i++) {
+        var li = document.createElement('li');
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bst__dot';
+        btn.setAttribute('aria-label', 'Go to review ' + (i + 1));
+        btn.addEventListener('click', (function (n) { return function () { goTo(n); restart(); }; })(i));
+        li.appendChild(btn);
+        dotsWrap.appendChild(li);
+      }
+      current = Math.min(current, pages - 1);
+      paint();
+    }
+    function sync() {
+      if (raf) return;
+      raf = requestAnimationFrame(function () {
+        raf = null;
+        var i = Math.round(track.scrollLeft / step());
+        if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 2) i = pages - 1;
+        if (i !== current) { current = Math.min(i, pages - 1); paint(); }
+      });
+    }
+    function tick() {
+      if (!document.body.contains(root)) return clearInterval(timer);
+      if (!paused && pages > 1) goTo(current + 1);
+    }
+    function restart() {
+      if (!autoplay) return;
+      clearInterval(timer);
+      timer = setInterval(tick, speed);
+    }
+
+    root.querySelectorAll('.bst__arrow').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        goTo(current + parseInt(btn.dataset.dir, 10));
+        restart();
+      });
+    });
+    track.addEventListener('scroll', sync, { passive: true });
+    ['pointerenter', 'focusin', 'touchstart'].forEach(function (e) {
+      root.addEventListener(e, function () { paused = true; }, { passive: true });
+    });
+    ['pointerleave', 'focusout', 'touchend'].forEach(function (e) {
+      root.addEventListener(e, function () { paused = false; restart(); }, { passive: true });
+    });
+
+    var resizeTimer;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(build, 150);
+    });
+
+    build();
+    restart();
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Bold Stride testimonials",
+  "tag": "section",
+  "class": "section-bold-stride-testimonials",
+  "max_blocks": 12,
+  "settings": [
+    { "type": "header", "content": "Slider" },
+    { "type": "range", "id": "columns", "label": "Cards per view (desktop)", "min": 2, "max": 4, "step": 1, "default": 3, "info": "Mobile shows 1, tablet shows 2." },
+    { "type": "checkbox", "id": "autoplay", "label": "Auto slide", "default": true },
+    { "type": "range", "id": "autoplay_speed", "label": "Change every", "min": 3, "max": 10, "step": 1, "unit": "s", "default": 5 },
+    { "type": "color", "id": "nav_color", "label": "Dots & arrows color", "default": "#1C1E21" },
+
+    { "type": "header", "content": "Card text" },
+    {
+      "type": "select", "id": "t_quote", "label": "Review typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "paragraph", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_quote", "label": "Review color", "default": "#2B2E33" },
+    {
+      "type": "select", "id": "t_name", "label": "Name typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h6", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_name", "label": "Name color", "default": "#1C1E21" },
+    {
+      "type": "select", "id": "t_role", "label": "Label typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "paragraph", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_role", "label": "Label color", "default": "#7A7D82" },
+
+    { "type": "header", "content": "Card style" },
+    { "type": "color", "id": "star_color", "label": "Stars", "default": "#B08429" },
+    { "type": "color", "id": "accent_color", "label": "Accent (hover bar & quote mark)", "default": "#A67C3D" },
+    { "type": "color", "id": "card_color", "label": "Card background", "default": "#FFFFFF" },
+    { "type": "color", "id": "border_color", "label": "Card border", "default": "#E4E4E4" },
+    { "type": "checkbox", "id": "show_avatar", "label": "Show avatar / initials", "default": true },
+    { "type": "color", "id": "avatar_bg", "label": "Avatar background", "default": "#1C1E21" },
+    { "type": "color", "id": "avatar_text", "label": "Avatar initials", "default": "#FFFFFF" },
+    { "type": "checkbox", "id": "show_badge", "label": "Show verified badge icon", "default": true },
+    { "type": "color", "id": "badge_color", "label": "Verified badge", "default": "#2E9E5B" },
+
+    { "type": "header", "content": "Layout" },
+    { "type": "color", "id": "background_color", "label": "Section background", "default": "#FFFFFF" },
+    {
+      "type": "select", "id": "section_width", "label": "Width",
+      "options": [
+        { "value": "page-width", "label": "Page" },
+        { "value": "full-width", "label": "Full" }
+      ],
+      "default": "page-width"
+    },
+    { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 64 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 64 },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 40 }
+  ],
+  "blocks": [
+    {
+      "type": "testimonial",
+      "name": "Testimonial",
+      "settings": [
+        { "type": "range", "id": "rating", "label": "Rating", "min": 0, "max": 5, "step": 1, "default": 5 },
+        { "type": "richtext", "id": "quote", "label": "Review", "default": "<p>The pants quality was top notch. I highly recommend Bold Stride.</p>" },
+        { "type": "text", "id": "name", "label": "Name", "default": "Customer name" },
+        { "type": "text", "id": "role", "label": "Label", "default": "Verified Buyer" },
+        { "type": "image_picker", "id": "avatar", "label": "Photo", "info": "Optional. Initials are shown when empty." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Bold Stride testimonials",
+      "blocks": [
+        { "type": "testimonial", "settings": { "rating": 5, "quote": "<p>The pants quality was top notch. I highly recommend Bold Stride.</p>", "name": "Muhammad Adnan", "role": "Verified Buyer" } },
+        { "type": "testimonial", "settings": { "rating": 5, "quote": "<p>Best tops in terms of quality. Prices are so reasonable.</p>", "name": "Laiba Khan", "role": "Verified Buyer" } },
+        { "type": "testimonial", "settings": { "rating": 5, "quote": "<p>Highly recommended.</p>", "name": "Ayesha Noor", "role": "Verified Buyer" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

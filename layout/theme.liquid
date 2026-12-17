@@ -20,6 +20,9 @@
     {%- render 'meta-tags' -%}
     {%- render 'stylesheets' -%}
     {%- render 'card-hover-effect-styles' -%}
+    {%- if settings.scroll_reveal_enabled -%}
+      {%- render 'scroll-reveal-styles' -%}
+    {%- endif -%}
     {%- render 'scripts' -%}
     {%- render 'theme-styles-variables' -%}
     {%- render 'color-palette' -%}
@@ -157,6 +160,10 @@
 
     {% if settings.quick_add or settings.mobile_quick_add %}
       {% render 'quick-add-modal' %}
+    {% endif %}
+
+    {% if settings.notification_enabled %}
+      {% render 'store-notification' %}
     {% endif %}
   </body>
 </html>

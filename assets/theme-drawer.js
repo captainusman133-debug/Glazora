@@ -3,8 +3,10 @@ import { trapFocus, removeTrapFocus } from '@theme/focus';
 import { isClickedOutside, lockScroll, onAnimationEnd, unlockScroll } from '@theme/utilities';
 import { getScrollTop, scrollTo } from '@theme/scroll-container';
 
-/** Viewport width below which the drawer opens as a modal overlay (no squeeze). */
-const MODAL_BREAKPOINT = 990;
+/** Viewport width below which the drawer opens as a modal overlay (no squeeze).
+ *  Bold Stride: set very high so drawers ALWAYS slide over the page with a backdrop
+ *  instead of squeezing the page content on desktop. (Theme default was 990.) */
+const MODAL_BREAKPOINT = 100000;
 
 /**
  * A drawer that opens from the right side.

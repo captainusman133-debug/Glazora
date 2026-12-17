@@ -140,6 +140,17 @@
       "visible_if": "{{ section.settings.layout_type == 'grid' }}"
     },
     {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Columns on desktop",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 4,
+      "info": "Desktop (990px+). Tablet shows up to 3, mobile shows 2 or 1 (Mobile card size).",
+      "visible_if": "{{ section.settings.layout_type == 'grid' }}"
+    },
+    {
       "type": "select",
       "id": "mobile_product_card_size",
       "label": "t:settings.mobile_card_size",

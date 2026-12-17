@@ -1,0 +1,753 @@
+{%- comment -%}
+  Section contract.
+  Bold Stride About page product showcase: header, a grid of image tiles with
+  the product title (and price) over the photo, and an optional button.
+  Products come from the product list, or from the collection when the list is empty.
+  @example
+  <!-- templates/page.about-us.json, "About Us" -->
+{%- endcomment -%}
+
+{%- liquid
+  assign s = section.settings
+  assign products = s.product_list
+  if products == blank and s.collection != blank
+    assign products = s.collection.products
+  endif
+  if products == blank
+    assign products = collections.all.products
+  endif
+  assign limit = s.products_to_show
+  case s.image_ratio
+    when 'square'
+      assign ratio = '1 / 1'
+    when 'tall'
+      assign ratio = '2 / 3'
+    else
+      assign ratio = '4 / 5'
+  endcase
+  assign use_currency = settings.currency_code_enabled_product_cards
+-%}
+
+{% render 'bold-stride-about-styles' %}
+{% render 'button-custom-styles', block_settings: s, block_id: section.id %}
+
+<div
+  class="bsa bsap"
+  style="
+    --bsa-bg: {{ s.background_color }};
+    --bsa-eyebrow: {{ s.c_eyebrow }};
+    --bsa-heading: {{ s.c_heading }};
+    --bsa-accent: {{ s.c_accent }};
+    --bsa-text: {{ s.c_text }};
+    --bsa-pt: {{ s.padding_top }}px;
+    --bsa-pb: {{ s.padding_bottom }}px;
+    --bsa-pt-mobile: {{ s.padding_top_mobile }}px;
+    --bsa-pb-mobile: {{ s.padding_bottom_mobile }}px;
+    --bsap-columns: {{ s.columns }};
+    --bsap-columns-mobile: {{ s.columns_mobile }};
+    --bsap-ratio: {{ ratio }};
+    --bsap-title: {{ s.c_card_title }};
+  "
+>
+  <div class="section section--page-width">
+    <div class="bsap__inner">
+      {% render 'bold-stride-about-heading', s: s, align: 'center' %}
+
+      <ul class="bsap__grid list-unstyled" role="list">
+        {%- if products != blank -%}
+          {%- for product in products limit: limit -%}
+            <li class="bsap__item bsa-reveal">
+              <a class="bsap__tile" href="{{ product.url }}">
+                <span class="bsap__media">
+                  {%- if product.featured_media != blank -%}
+                    {{
+                      product.featured_media
+                      | image_url: width: 900
+                      | image_tag:
+                        class: 'bsap__img',
+                        loading: 'lazy',
+                        sizes: '(min-width: 990px) 25vw, 50vw',
+                        widths: '300, 450, 600, 750, 900',
+                        alt: product.featured_media.alt
+                    }}
+                    {%- if s.show_second_image and product.media[1] != blank -%}
+                      {{
+                        product.media[1]
+                        | image_url: width: 900
+                        | image_tag:
+                          class: 'bsap__img bsap__img--hover',
+                          loading: 'lazy',
+                          sizes: '(min-width: 990px) 25vw, 50vw',
+                          widths: '300, 450, 600, 750, 900',
+                          alt: ''
+                      }}
+                    {%- endif -%}
+                  {%- else -%}
+                    {{ 'product-apparel-1' | placeholder_svg_tag: 'bsa-placeholder' }}
+                  {%- endif -%}
+                </span>
+                <span class="bsap__info">
+                  <span class="bsap__title {{ s.t_card_title }}">{{ product.title | escape }}</span>
+                  {%- if s.show_price -%}
+                    <span class="bsap__price">
+                      {%- if use_currency -%}
+                        {{ product.price | money_with_currency }}
+                      {%- else -%}
+                        {{ product.price | money }}
+                      {%- endif -%}
+                    </span>
+                  {%- endif -%}
+                </span>
+                <span class="bsap__arrow" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
+                </span>
+              </a>
+            </li>
+          {%- endfor -%}
+        {%- elsif request.design_mode -%}
+          {%- for i in (1..4) -%}
+            <li class="bsap__item">
+              <span class="bsap__tile">
+                <span class="bsap__media">{{ 'product-apparel-1' | placeholder_svg_tag: 'bsa-placeholder' }}</span>
+              </span>
+            </li>
+          {%- endfor -%}
+        {%- endif -%}
+      </ul>
+
+      {%- if s.label != blank -%}
+        <div class="bsap__actions bsa-reveal">
+          <a
+            class="{{ s.style_class }} {{ s.style_class }}--{{ section.id }}"
+            {% if s.link != blank %}
+              href="{{ s.link }}"
+            {% else %}
+              role="link"
+              aria-disabled="true"
+            {% endif %}
+          >
+            {{- s.label | escape -}}
+          </a>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .bsap__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+  }
+
+  .bsap__grid {
+    display: grid;
+    grid-template-columns: repeat(var(--bsap-columns-mobile), minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .bsap__item {
+    min-width: 0;
+  }
+
+  .bsap__tile {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: 4px;
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .bsap__media {
+    position: relative;
+    display: block;
+    aspect-ratio: var(--bsap-ratio);
+    background: rgb(var(--color-foreground-rgb) / var(--opacity-5, 0.05));
+  }
+
+  .bsap__img,
+  .bsap__media svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s ease;
+  }
+
+  .bsap__img--hover {
+    opacity: 0;
+  }
+
+  .bsap__tile:hover .bsap__img {
+    transform: scale(1.05);
+  }
+
+  .bsap__tile:hover .bsap__img--hover {
+    opacity: 1;
+  }
+
+  .bsap__media::after {
+    content: '';
+    position: absolute;
+    inset: 45% 0 0;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.7), transparent);
+    pointer-events: none;
+  }
+
+  .bsap__info {
+    position: absolute;
+    z-index: 1;
+    inset: auto 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px;
+    padding-inline-end: 52px;
+  }
+
+  .bsap__title {
+    --color: var(--bsap-title);
+    margin: 0;
+    color: var(--bsap-title);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .bsap__price {
+    color: var(--bsap-title);
+    font-size: 0.8125rem;
+    opacity: 0.85;
+  }
+
+  .bsap__arrow {
+    position: absolute;
+    z-index: 1;
+    inset-block-end: 14px;
+    inset-inline-end: 14px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    background: var(--bsa-accent);
+    color: #fff;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  [dir='rtl'] .bsap__arrow svg {
+    transform: scaleX(-1);
+  }
+
+  .bsap__arrow svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .bsap__tile:hover .bsap__arrow,
+  .bsap__tile:focus-visible .bsap__arrow {
+    opacity: 1;
+    transform: none;
+  }
+
+  .bsap__actions {
+    display: flex;
+    justify-content: center;
+  }
+
+  @media screen and (min-width: 750px) {
+    .bsap__inner {
+      gap: 44px;
+    }
+
+    .bsap__grid {
+      grid-template-columns: repeat(min(var(--bsap-columns), 3), minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .bsap__info {
+      padding: 20px;
+      padding-inline-end: 60px;
+    }
+  }
+
+  @media screen and (min-width: 990px) {
+    .bsap__grid {
+      grid-template-columns: repeat(var(--bsap-columns), minmax(0, 1fr));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bsap__img,
+    .bsap__arrow {
+      transition: none;
+    }
+
+    .bsap__tile:hover .bsap__img {
+      transform: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "About products",
+  "tag": "section",
+  "class": "bold-stride-about-products",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Eyebrow"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text",
+      "default": "The collection",
+      "info": "Leave empty to hide."
+    },
+    {
+      "type": "select",
+      "id": "t_eyebrow",
+      "label": "Eyebrow typography preset",
+      "options": [
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "h5",
+          "label": "t:options.h5"
+        },
+        {
+          "value": "h6",
+          "label": "t:options.h6"
+        }
+      ],
+      "default": "h6",
+      "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "color",
+      "id": "c_eyebrow",
+      "label": "Eyebrow color",
+      "default": "{{ settings.color_palette.color3 }}"
+    },
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "<em>About</em> Us",
+      "info": "Make words italic to show them in the accent color."
+    },
+    {
+      "type": "select",
+      "id": "t_heading",
+      "label": "Heading typography preset",
+      "options": [
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "h5",
+          "label": "t:options.h5"
+        },
+        {
+          "value": "h6",
+          "label": "t:options.h6"
+        }
+      ],
+      "default": "h2",
+      "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "color",
+      "id": "c_heading",
+      "label": "Heading color",
+      "default": "{{ settings.color_palette.foreground }}"
+    },
+    {
+      "type": "color",
+      "id": "c_accent",
+      "label": "Accent color",
+      "default": "{{ settings.color_palette.color3 }}"
+    },
+    {
+      "type": "header",
+      "content": "Text"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>The <strong>BOLD STRIDE</strong> tracksuit is engineered for men who <strong>demand comfort without compromising</strong> on style. Designed with a modern athletic fit, confident look that transitions effortlessly from workouts to everyday wear. The premium fabric offers a smooth finish, flexibility, and long-lasting durability, making it a reliable choice for an active lifestyle.</p>"
+    },
+    {
+      "type": "select",
+      "id": "t_text",
+      "label": "Text typography preset",
+      "options": [
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "h5",
+          "label": "t:options.h5"
+        },
+        {
+          "value": "h6",
+          "label": "t:options.h6"
+        }
+      ],
+      "default": "paragraph",
+      "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "color",
+      "id": "c_text",
+      "label": "Text color",
+      "default": "#4A4D52"
+    },
+    {
+      "type": "header",
+      "content": "Products"
+    },
+    {
+      "type": "product_list",
+      "id": "product_list",
+      "label": "Products",
+      "limit": 16
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection",
+      "info": "Used when no products are selected above. With neither, all products show."
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Products to show",
+      "min": 2,
+      "max": 16,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Columns (desktop)",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Columns (mobile)",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image shape",
+      "options": [
+        {
+          "value": "portrait",
+          "label": "Portrait"
+        },
+        {
+          "value": "tall",
+          "label": "Tall"
+        },
+        {
+          "value": "square",
+          "label": "Square"
+        }
+      ],
+      "default": "portrait"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_second_image",
+      "label": "Show second image on hover",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_price",
+      "label": "Show price",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "t_card_title",
+      "label": "Product title typography preset",
+      "options": [
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "h5",
+          "label": "t:options.h5"
+        },
+        {
+          "value": "h6",
+          "label": "t:options.h6"
+        }
+      ],
+      "default": "h6",
+      "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "color",
+      "id": "c_card_title",
+      "label": "Product title color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:settings.label",
+      "default": "Shop all",
+      "info": "Leave empty to hide."
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "t:settings.link",
+      "default": "/collections/all"
+    },
+    {
+      "type": "select",
+      "id": "style_class",
+      "label": "t:settings.style",
+      "options": [
+        {
+          "value": "button",
+          "label": "t:options.primary"
+        },
+        {
+          "value": "button-secondary",
+          "label": "t:options.secondary"
+        },
+        {
+          "value": "button-unstyled",
+          "label": "t:options.link"
+        },
+        {
+          "value": "button-custom",
+          "label": "t:options.custom"
+        }
+      ],
+      "default": "button-custom",
+      "info": "t:info.edit_button_style_in_theme_settings"
+    },
+    {
+      "type": "color",
+      "id": "custom_button_background",
+      "label": "t:settings.background",
+      "default": "{{ settings.color_palette.color3 }}",
+      "alpha": true,
+      "visible_if": "{{ section.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "custom_button_text",
+      "label": "t:settings.text",
+      "default": "{{ settings.color_palette.background }}",
+      "alpha": true,
+      "visible_if": "{{ section.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "custom_button_border",
+      "label": "t:settings.borders",
+      "default": "{{ settings.color_palette.color3 }}",
+      "alpha": true,
+      "visible_if": "{{ section.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "custom_button_hover_background",
+      "label": "t:settings.hover_background",
+      "default": "{{ settings.color_palette.foreground }}",
+      "alpha": true,
+      "visible_if": "{{ section.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "custom_button_hover_text",
+      "label": "t:settings.hover_text",
+      "default": "{{ settings.color_palette.background }}",
+      "alpha": true,
+      "visible_if": "{{ section.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "custom_button_hover_border",
+      "label": "t:settings.hover_borders",
+      "default": "{{ settings.color_palette.foreground }}",
+      "alpha": true,
+      "visible_if": "{{ section.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "link_text_color",
+      "label": "t:settings.link_text_color",
+      "default": "#1C1E21",
+      "visible_if": "{{ section.settings.style_class == 'button-unstyled' }}"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Section background",
+      "default": "#F7F7F5"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding (desktop)",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding (desktop)",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top padding (mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 52
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom padding (mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 52
+    }
+  ],
+  "presets": [
+    {
+      "name": "About products"
+    }
+  ]
+}
+{% endschema %}

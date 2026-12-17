@@ -190,11 +190,17 @@
   </div>
 </product-recommendations>
 
+{%- assign carousel_icon_scope = '#shopify-section-' | append: section.id -%}
+{% render 'carousel-icon-colors', settings: section.settings, scope: carousel_icon_scope %}
+
 {% schema %}
 {
   "name": "t:names.product_recommendations",
   "disabled_on": {
-    "groups": ["header", "footer"]
+    "groups": [
+      "header",
+      "footer"
+    ]
   },
   "blocks": [
     {
@@ -393,6 +399,8 @@
       "default": "none",
       "visible_if": "{{ section.settings.icons_style != 'none' and section.settings.layout_type == 'carousel' or section.settings.carousel_on_mobile == true }}"
     },
+    {"type": "color", "id": "icons_color", "label": "Icon color", "visible_if": "{{ section.settings.icons_style != 'none' and section.settings.layout_type == 'carousel' or section.settings.carousel_on_mobile == true }}"},
+    {"type": "color", "id": "icons_background_color", "label": "Icon background color", "visible_if": "{{ section.settings.icons_style != 'none' and section.settings.layout_type == 'carousel' or section.settings.carousel_on_mobile == true }}"},
     {
       "type": "header",
       "content": "t:content.section_layout"
@@ -489,7 +497,7 @@
           "name": "t:names.product_card",
           "static": true,
           "settings": {
-            "product_card_gap": 4
+            "product_card_gap": 6
           },
           "blocks": {
             "product-card-gallery": {
@@ -500,7 +508,7 @@
                 "border": "none",
                 "border_width": 1,
                 "border_opacity": 100,
-                "border_radius": 0,
+                "border_radius": 4,
                 "padding-block-start": 0,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
@@ -523,7 +531,7 @@
                 "wrap": "pretty",
                 "background": false,
                 "background_color": "#00000026",
-                "corner_radius": 0,
+                "corner_radius": 4,
                 "padding-block-start": 4,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
@@ -552,10 +560,16 @@
               }
             }
           },
-          "block_order": ["product-card-gallery", "product_title", "price"]
+          "block_order": [
+            "product-card-gallery",
+            "product_title",
+            "price"
+          ]
         }
       },
-      "block_order": ["header"]
+      "block_order": [
+        "header"
+      ]
     }
   ]
 }

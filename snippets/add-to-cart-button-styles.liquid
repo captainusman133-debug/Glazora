@@ -29,9 +29,10 @@
     justify-content: center;
     gap: var(--gap-2xs);
     user-select: none;
-    transition-property: color, box-shadow, background-color, scale, translate;
-    transition-duration: var(--animation-speed);
-    transition-timing-function: var(--ease-out-cubic);
+    /* Bold Stride: same color transition as the other buttons; scale/translate keep the press animation */
+    transition: background-color .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease,
+      scale var(--button-transition-speed) var(--ease-out-cubic),
+      translate var(--button-transition-speed) var(--ease-out-cubic);
 
     &:active {
       scale: 0.99;

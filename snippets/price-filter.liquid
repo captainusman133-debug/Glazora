@@ -84,6 +84,8 @@
           <div
             class="price-facet__inputs-wrapper"
           >
+            <div class="bs-price-col">
+            <span class="bs-price-cap" aria-hidden="true">Min</span>
             <div class="field price-facet__field">
               <input
                 class="field__input price-facet__input"
@@ -109,9 +111,15 @@
                 {{ cart.currency.symbol }}
               </label>
             </div>
+            </div>
 
-            <div class="price-facet__separator">{{ 'fields.separator' | t }}</div>
+            <div class="price-facet__separator">
+              <span class="bs-price-dash" aria-hidden="true"></span>
+              <span class="visually-hidden">{{ 'fields.separator' | t }}</span>
+            </div>
 
+            <div class="bs-price-col">
+            <span class="bs-price-cap" aria-hidden="true">Max</span>
             <div class="field price-facet__field">
               <input
                 class="field__input price-facet__input"
@@ -135,6 +143,7 @@
               >
                 {{ cart.currency.symbol }}
               </label>
+            </div>
             </div>
           </div>
         </div>

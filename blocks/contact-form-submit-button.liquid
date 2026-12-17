@@ -78,6 +78,30 @@
       "visible_if": "{{ block.settings.style_class == 'button-custom' }}"
     },
     {
+      "type": "color",
+      "id": "custom_button_hover_background",
+      "label": "t:settings.hover_background",
+      "alpha": true,
+      "info": "Leave empty for automatic hover color",
+      "visible_if": "{{ block.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "custom_button_hover_text",
+      "label": "t:settings.hover_text",
+      "alpha": true,
+      "info": "Leave empty for automatic hover color",
+      "visible_if": "{{ block.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "custom_button_hover_border",
+      "label": "t:settings.hover_borders",
+      "alpha": true,
+      "info": "Leave empty for automatic hover color",
+      "visible_if": "{{ block.settings.style_class == 'button-custom' }}"
+    },
+    {
       "type": "header",
       "content": "t:content.size"
     },

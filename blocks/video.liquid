@@ -69,7 +69,10 @@
       "id": "video_url",
       "label": "t:settings.video_external_url",
       "info": "t:info.video_external",
-      "accept": ["youtube", "vimeo"],
+      "accept": [
+        "youtube",
+        "vimeo"
+      ],
       "visible_if": "{{ block.settings.source == 'url' }}"
     },
     {
@@ -204,7 +207,7 @@
       "max": 100,
       "step": 1,
       "unit": "px",
-      "default": 0
+      "default": 4
     },
     {
       "type": "header",

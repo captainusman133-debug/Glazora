@@ -1,0 +1,771 @@
+{%- comment -%}
+  Section contract.
+  Bold Stride steps: header plus image cards (blocks) with a step number,
+  title and text over a dark gradient, and an optional button. A swipe row on
+  mobile, a grid from tablet up.
+  @example
+  <!-- templates/page.ambassador.json, "Apply / Share / Get Paid" -->
+{%- endcomment -%}
+
+{%- liquid
+  assign s = section.settings
+  assign count = section.blocks.size
+  if count > 4
+    assign cols = 4
+  else
+    assign cols = count
+  endif
+  case s.image_ratio
+    when 'square'
+      assign ratio = '1 / 1'
+    when 'landscape'
+      assign ratio = '4 / 3'
+    when 'tall'
+      assign ratio = '3 / 4'
+    else
+      assign ratio = '4 / 5'
+  endcase
+-%}
+
+{% render 'bold-stride-about-styles' %}
+{% render 'button-custom-styles', block_settings: s, block_id: section.id %}
+
+<div
+  class="bsa bsst"
+  style="
+    --bsa-bg: {{ s.background_color }};
+    --bsa-eyebrow: {{ s.c_eyebrow }};
+    --bsa-heading: {{ s.c_heading }};
+    --bsa-accent: {{ s.c_accent }};
+    --bsa-text: {{ s.c_text }};
+    --bsa-pt: {{ s.padding_top }}px;
+    --bsa-pb: {{ s.padding_bottom }}px;
+    --bsa-pt-mobile: {{ s.padding_top_mobile }}px;
+    --bsa-pb-mobile: {{ s.padding_bottom_mobile }}px;
+    --bsst-cols: {{ cols | at_least: 1 }};
+    --bsst-ratio: {{ ratio }};
+    --bsst-overlay: {{ s.overlay_color }};
+    --bsst-overlay-opacity: {{ s.overlay_opacity | divided_by: 100.0 }};
+    --bsst-title: {{ s.c_card_title }};
+    --bsst-card-text: {{ s.c_card_text }};
+    --bsst-step: {{ s.c_step }};
+  "
+>
+  <div class="section section--page-width">
+    <div class="bsst__inner">
+      {% render 'bold-stride-about-heading', s: s, align: 'center' %}
+
+      {%- if count > 0 -%}
+        <ol class="bsst__grid list-unstyled" role="list">
+          {%- for block in section.blocks -%}
+            {%- assign b = block.settings -%}
+            <li class="bsst__card bsa-reveal" {{ block.shopify_attributes }}>
+              <div class="bsst__media">
+                {%- if b.image != blank -%}
+                  {{
+                    b.image
+                    | image_url: width: 1200
+                    | image_tag:
+                      loading: 'lazy',
+                      widths: '360, 480, 640, 800, 1000, 1200',
+                      sizes: '(min-width: 990px) calc((min(100vw, 1400px) - 96px) / 3), (min-width: 750px) 45vw, 80vw',
+                      alt: b.image.alt
+                  }}
+                {%- else -%}
+                  {%- assign ph = forloop.index0 | modulo: 2 | plus: 1 -%}
+                  {{ 'lifestyle-' | append: ph | placeholder_svg_tag: 'bsa-placeholder' }}
+                {%- endif -%}
+              </div>
+              <div class="bsst__content">
+                {%- if s.step_label != blank -%}
+                  <span class="bsst__step">
+                    {{- s.step_label | escape }} {{ forloop.index | prepend: '0' | slice: -2, 2 -}}
+                  </span>
+                {%- endif -%}
+                {%- if b.title != blank -%}
+                  <h3 class="bsst__title {{ s.t_card_title }}">{{ b.title | escape }}</h3>
+                {%- endif -%}
+                {%- if b.text != blank -%}
+                  <div class="bsst__text {{ s.t_card_text }}">{{ b.text }}</div>
+                {%- endif -%}
+              </div>
+            </li>
+          {%- endfor -%}
+        </ol>
+      {%- endif -%}
+
+      {%- if s.label != blank -%}
+        <div class="bsst__actions bsa-reveal">
+          <a
+            class="{{ s.style_class }} {{ s.style_class }}--{{ section.id }}"
+            {% if s.link != blank %}
+              href="{{ s.link }}"
+            {% else %}
+              role="link"
+              aria-disabled="true"
+            {% endif %}
+          >
+            {{- s.label | escape -}}
+          </a>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .bsst__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+  }
+
+  .bsst__grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 80%;
+    gap: 12px;
+    margin: 0;
+    padding: 0 0 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .bsst__grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .bsst__card {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 4px;
+    aspect-ratio: var(--bsst-ratio);
+    background: #26282e;
+    scroll-snap-align: start;
+    isolation: isolate;
+  }
+
+  .bsst__media,
+  .bsst__media img,
+  .bsst__media svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .bsst__media img {
+    object-fit: cover;
+    transition: transform 0.7s ease;
+  }
+
+  .bsst__card:hover .bsst__media img {
+    transform: scale(1.05);
+  }
+
+  .bsst__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, var(--bsst-overlay) 0%, transparent 65%);
+    opacity: var(--bsst-overlay-opacity);
+  }
+
+  .bsst__content {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 20px;
+  }
+
+  .bsst__step {
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: var(--bsst-step);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .bsst__title {
+    --color: var(--bsst-title);
+    margin: 0;
+    color: var(--bsst-title);
+    overflow-wrap: anywhere;
+  }
+
+  .bsst__text {
+    --color: var(--bsst-card-text);
+    color: var(--bsst-card-text);
+  }
+
+  .bsst__text > * {
+    margin: 0;
+    color: inherit;
+  }
+
+  .bsst__actions {
+    display: flex;
+    justify-content: center;
+  }
+
+  @media screen and (min-width: 750px) {
+    .bsst__inner {
+      gap: 48px;
+    }
+
+    .bsst__grid {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(min(var(--bsst-cols), 2), minmax(0, 1fr));
+      gap: 16px;
+      overflow: visible;
+    }
+
+    .bsst__content {
+      padding: 28px;
+    }
+  }
+
+  @media screen and (min-width: 990px) {
+    .bsst__grid {
+      grid-template-columns: repeat(var(--bsst-cols), minmax(0, 1fr));
+      gap: 20px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bsst__media img,
+    .bsst__card:hover .bsst__media img {
+      transition: none;
+      transform: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Image steps",
+  "tag": "section",
+  "class": "bold-stride-steps",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Eyebrow"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text",
+      "default": "How it works",
+      "info": "Leave empty to hide."
+    },
+    {
+      "type": "select",
+      "id": "t_eyebrow",
+      "label": "Eyebrow typography preset",
+      "options": [
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "h5",
+          "label": "t:options.h5"
+        },
+        {
+          "value": "h6",
+          "label": "t:options.h6"
+        }
+      ],
+      "default": "h6",
+      "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "color",
+      "id": "c_eyebrow",
+      "label": "Eyebrow color",
+      "default": "{{ settings.color_palette.color3 }}"
+    },
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Three Steps To <em>Start Earning</em>",
+      "info": "Make words italic to show them in the accent color."
+    },
+    {
+      "type": "select",
+      "id": "t_heading",
+      "label": "Heading typography preset",
+      "options": [
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "h5",
+          "label": "t:options.h5"
+        },
+        {
+          "value": "h6",
+          "label": "t:options.h6"
+        }
+      ],
+      "default": "h2",
+      "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "color",
+      "id": "c_heading",
+      "label": "Heading color",
+      "default": "{{ settings.color_palette.foreground }}"
+    },
+    {
+      "type": "color",
+      "id": "c_accent",
+      "label": "Accent color",
+      "default": "{{ settings.color_palette.color3 }}"
+    },
+    {
+      "type": "header",
+      "content": "Text"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "select",
+      "id": "t_text",
+      "label": "Text typography preset",
+      "options": [
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "h5",
+          "label": "t:options.h5"
+        },
+        {
+          "value": "h6",
+          "label": "t:options.h6"
+        }
+      ],
+      "default": "paragraph",
+      "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "color",
+      "id": "c_text",
+      "label": "Text color",
+      "default": "#4A4D52"
+    },
+    {
+      "type": "header",
+      "content": "Cards"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image ratio",
+      "options": [
+        {
+          "value": "portrait",
+          "label": "Portrait (4:5)"
+        },
+        {
+          "value": "tall",
+          "label": "Tall (3:4)"
+        },
+        {
+          "value": "square",
+          "label": "Square"
+        },
+        {
+          "value": "landscape",
+          "label": "Landscape (4:3)"
+        }
+      ],
+      "default": "portrait"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Overlay color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Overlay strength",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 85
+    },
+    {
+      "type": "text",
+      "id": "step_label",
+      "label": "Step label",
+      "default": "Step",
+      "info": "Shown with the card number. Leave empty to hide."
+    },
+    {
+      "type": "color",
+      "id": "c_step",
+      "label": "Step label background",
+      "default": "{{ settings.color_palette.color3 }}"
+    },
+    {
+      "type": "select",
+      "id": "t_card_title",
+      "label": "Card title typography preset",
+      "options": [
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "h5",
+          "label": "t:options.h5"
+        },
+        {
+          "value": "h6",
+          "label": "t:options.h6"
+        }
+      ],
+      "default": "h4",
+      "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "color",
+      "id": "c_card_title",
+      "label": "Card title color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "select",
+      "id": "t_card_text",
+      "label": "Card text typography preset",
+      "options": [
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "h5",
+          "label": "t:options.h5"
+        },
+        {
+          "value": "h6",
+          "label": "t:options.h6"
+        }
+      ],
+      "default": "paragraph",
+      "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "color",
+      "id": "c_card_text",
+      "label": "Card text color",
+      "default": "#E4E4E4"
+    },
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:settings.label",
+      "info": "Leave empty to hide."
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "t:settings.link"
+    },
+    {
+      "type": "select",
+      "id": "style_class",
+      "label": "t:settings.style",
+      "options": [
+        {
+          "value": "button",
+          "label": "t:options.primary"
+        },
+        {
+          "value": "button-secondary",
+          "label": "t:options.secondary"
+        },
+        {
+          "value": "button-unstyled",
+          "label": "t:options.link"
+        },
+        {
+          "value": "button-custom",
+          "label": "t:options.custom"
+        }
+      ],
+      "default": "button-custom",
+      "info": "t:info.edit_button_style_in_theme_settings"
+    },
+    {
+      "type": "color",
+      "id": "custom_button_background",
+      "label": "t:settings.background",
+      "default": "{{ settings.color_palette.color3 }}",
+      "alpha": true,
+      "visible_if": "{{ section.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "custom_button_text",
+      "label": "t:settings.text",
+      "default": "{{ settings.color_palette.background }}",
+      "alpha": true,
+      "visible_if": "{{ section.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "custom_button_border",
+      "label": "t:settings.borders",
+      "default": "{{ settings.color_palette.color3 }}",
+      "alpha": true,
+      "visible_if": "{{ section.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "custom_button_hover_background",
+      "label": "t:settings.hover_background",
+      "default": "{{ settings.color_palette.foreground }}",
+      "alpha": true,
+      "visible_if": "{{ section.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "custom_button_hover_text",
+      "label": "t:settings.hover_text",
+      "default": "{{ settings.color_palette.background }}",
+      "alpha": true,
+      "visible_if": "{{ section.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "custom_button_hover_border",
+      "label": "t:settings.hover_borders",
+      "default": "{{ settings.color_palette.foreground }}",
+      "alpha": true,
+      "visible_if": "{{ section.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "link_text_color",
+      "label": "t:settings.link_text_color",
+      "default": "#1C1E21",
+      "visible_if": "{{ section.settings.style_class == 'button-unstyled' }}"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Section background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding (desktop)",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding (desktop)",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top padding (mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 52
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom padding (mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 52
+    }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Apply"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Fill out a quick application and we'll notify you via email once approved.</p>"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "Image steps",
+      "blocks": [
+        {
+          "type": "step",
+          "settings": {
+            "title": "Apply",
+            "text": "<p>Fill out a quick application and we'll notify you via email once approved.</p>"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "title": "Share",
+            "text": "<p>Use your personalised ambassador link to share looks on social.</p>"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "title": "Get Paid",
+            "text": "<p>Earn uncapped commission for every sale you refer!</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

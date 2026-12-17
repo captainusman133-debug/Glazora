@@ -1,0 +1,244 @@
+{%- comment -%}
+  Bold Stride breadcrumbs — Home / Collection / Product style trail.
+  Works on collection, product, page, blog, article and search templates.
+  On a product page it uses the collection the shopper came from (if any).
+{%- endcomment -%}
+
+{%- liquid
+  assign sid = section.id
+  assign s = section.settings
+
+  case s.separator
+    when 'slash'
+      assign sep = '/'
+    when 'dash'
+      assign sep = '–'
+    when 'dot'
+      assign sep = '•'
+    else
+      assign sep = '›'
+  endcase
+-%}
+
+{% style %}
+  .bsb-{{ sid }} {
+    background: {{ s.background_color }};
+    padding-block: {{ s.padding_top_mobile }}px {{ s.padding_bottom_mobile }}px;
+  }
+  .bsb-{{ sid }} .bsb__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: {{ s.alignment }};
+    gap: 6px 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .bsb-{{ sid }} .bsb__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    min-width: 0;
+  }
+  .bsb-{{ sid }} .bsb__link {
+    color: {{ s.link_color }};
+    text-decoration: none;
+    border-radius: 4px;
+    transition: color .2s ease;
+  }
+  .bsb-{{ sid }} .bsb__link:hover {
+    color: {{ s.hover_color }};
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .bsb-{{ sid }} .bsb__link:focus-visible {
+    outline: 2px solid {{ s.hover_color }};
+    outline-offset: 2px;
+  }
+  .bsb-{{ sid }} .bsb__sep {
+    color: {{ s.separator_color }};
+    user-select: none;
+  }
+  .bsb-{{ sid }} .bsb__current {
+    color: {{ s.current_color }};
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 60vw;
+  }
+  .bsb-{{ sid }} .bsb__list > * { margin: 0; }
+  @media (min-width: 750px) {
+    .bsb-{{ sid }} {
+      padding-block: {{ s.padding_top }}px {{ s.padding_bottom }}px;
+    }
+    .bsb-{{ sid }} .bsb__current { max-width: none; }
+  }
+{% endstyle %}
+
+<div class="bsb-{{ sid }}">
+  <div class="section section--{{ s.section_width }}">
+    <nav aria-label="Breadcrumb">
+      <ol class="bsb__list {{ s.t_text }}">
+        <li class="bsb__item">
+          <a class="bsb__link" href="{{ routes.root_url }}">{{ s.home_label | default: 'Home' }}</a>
+        </li>
+
+        {%- case template.name -%}
+          {%- when 'collection' -%}
+            {%- if s.show_all_collections -%}
+              <li class="bsb__item">
+                <span class="bsb__sep" aria-hidden="true">{{ sep }}</span>
+                <a class="bsb__link" href="{{ routes.collections_url }}">{{ s.collections_label | default: 'Collections' }}</a>
+              </li>
+            {%- endif -%}
+            <li class="bsb__item">
+              <span class="bsb__sep" aria-hidden="true">{{ sep }}</span>
+              {%- if current_tags -%}
+                <a class="bsb__link" href="{{ collection.url }}">{{ collection.title }}</a>
+              {%- else -%}
+                <span class="bsb__current" aria-current="page">{{ collection.title }}</span>
+              {%- endif -%}
+            </li>
+            {%- if current_tags -%}
+              <li class="bsb__item">
+                <span class="bsb__sep" aria-hidden="true">{{ sep }}</span>
+                <span class="bsb__current" aria-current="page">{{ current_tags | join: ', ' }}</span>
+              </li>
+            {%- endif -%}
+
+          {%- when 'product' -%}
+            {%- liquid
+              # Prefer the collection the shopper came from; otherwise fall back
+              # to the first collection the product belongs to (skipping catch-alls).
+              assign crumb_collection = collection
+              if crumb_collection == blank and s.product_collection_fallback
+                for c in product.collections
+                  if c.handle != 'all' and c.handle != 'frontpage'
+                    assign crumb_collection = c
+                    break
+                  endif
+                endfor
+              endif
+            -%}
+            {%- if crumb_collection -%}
+              <li class="bsb__item">
+                <span class="bsb__sep" aria-hidden="true">{{ sep }}</span>
+                <a class="bsb__link" href="{{ crumb_collection.url }}">{{ crumb_collection.title }}</a>
+              </li>
+            {%- endif -%}
+            <li class="bsb__item">
+              <span class="bsb__sep" aria-hidden="true">{{ sep }}</span>
+              <span class="bsb__current" aria-current="page">{{ product.title }}</span>
+            </li>
+
+          {%- when 'list-collections' -%}
+            <li class="bsb__item">
+              <span class="bsb__sep" aria-hidden="true">{{ sep }}</span>
+              <span class="bsb__current" aria-current="page">{{ s.collections_label | default: 'Collections' }}</span>
+            </li>
+
+          {%- when 'blog' -%}
+            <li class="bsb__item">
+              <span class="bsb__sep" aria-hidden="true">{{ sep }}</span>
+              <span class="bsb__current" aria-current="page">{{ blog.title }}</span>
+            </li>
+
+          {%- when 'article' -%}
+            <li class="bsb__item">
+              <span class="bsb__sep" aria-hidden="true">{{ sep }}</span>
+              <a class="bsb__link" href="{{ blog.url }}">{{ blog.title }}</a>
+            </li>
+            <li class="bsb__item">
+              <span class="bsb__sep" aria-hidden="true">{{ sep }}</span>
+              <span class="bsb__current" aria-current="page">{{ article.title }}</span>
+            </li>
+
+          {%- when 'search' -%}
+            <li class="bsb__item">
+              <span class="bsb__sep" aria-hidden="true">{{ sep }}</span>
+              <span class="bsb__current" aria-current="page">Search</span>
+            </li>
+
+          {%- else -%}
+            <li class="bsb__item">
+              <span class="bsb__sep" aria-hidden="true">{{ sep }}</span>
+              <span class="bsb__current" aria-current="page">{{ page_title }}</span>
+            </li>
+        {%- endcase -%}
+      </ol>
+    </nav>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Bold Stride breadcrumbs",
+  "tag": "section",
+  "class": "bold-stride-breadcrumbs",
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "home_label", "label": "Home label", "default": "Home" },
+    { "type": "checkbox", "id": "show_all_collections", "label": "Show \"Collections\" step on collection pages", "default": false },
+    { "type": "text", "id": "collections_label", "label": "Collections label", "default": "Collections" },
+    { "type": "checkbox", "id": "product_collection_fallback", "label": "Always show collection on product pages", "info": "If the shopper didn't come from a collection, show the product's first collection.", "default": true },
+    {
+      "type": "select", "id": "separator", "label": "Separator",
+      "options": [
+        { "value": "chevron", "label": "›" },
+        { "value": "slash", "label": "/" },
+        { "value": "dash", "label": "–" },
+        { "value": "dot", "label": "•" }
+      ],
+      "default": "slash"
+    },
+
+    { "type": "header", "content": "Text" },
+    {
+      "type": "select", "id": "t_text", "label": "Typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "paragraph", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "link_color", "label": "Link color", "default": "#7A7D82" },
+    { "type": "color", "id": "hover_color", "label": "Link hover color", "default": "#1C1E21" },
+    { "type": "color", "id": "current_color", "label": "Current page color", "default": "#1C1E21" },
+    { "type": "color", "id": "separator_color", "label": "Separator color", "default": "#B5B7BA" },
+
+    { "type": "header", "content": "Layout" },
+    {
+      "type": "select", "id": "alignment", "label": "Alignment",
+      "options": [
+        { "value": "flex-start", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "flex-end", "label": "Right" }
+      ],
+      "default": "flex-start"
+    },
+    { "type": "color", "id": "background_color", "label": "Section background", "default": "#FFFFFF" },
+    {
+      "type": "select", "id": "section_width", "label": "Width",
+      "options": [
+        { "value": "page-width", "label": "Page" },
+        { "value": "full-width", "label": "Full" }
+      ],
+      "default": "page-width"
+    },
+    { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "min": 0, "max": 80, "step": 2, "unit": "px", "default": 20 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "min": 0, "max": 80, "step": 2, "unit": "px", "default": 4 },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 14 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 2 }
+  ],
+  "presets": [
+    { "name": "Bold Stride breadcrumbs" }
+  ]
+}
+{% endschema %}

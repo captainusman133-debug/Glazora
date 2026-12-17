@@ -1,0 +1,168 @@
+{%- doc -%}
+  Empty cart drawer: logo/image, heading, text, two buttons and a "Trending styles" product list
+  with colour swatches and quick "Add +" buttons. Content comes from Theme settings → Cart → Empty cart drawer.
+{%- enddoc -%}
+
+{%- liquid
+  assign use_currency = settings.currency_code_enabled_product_cards
+  assign trending = settings.cart_empty_trending_collection
+  assign trending_count = settings.cart_empty_trending_count | default: 4
+-%}
+
+<div class="bs-cart-empty" data-cart-drawer-empty>
+  <div class="bs-cart-empty__hero">
+    {%- if settings.cart_empty_image != blank -%}
+      <div class="bs-cart-empty__image" style="width: {{ settings.cart_empty_image_width }}px;">
+        {{ settings.cart_empty_image | image_url: width: 480 | image_tag: loading: 'lazy', alt: shop.name }}
+      </div>
+    {%- endif -%}
+
+    <h2 class="bs-cart-empty__heading h4" id="cart-drawer-heading">
+      {%- if settings.cart_empty_heading != blank -%}{{ settings.cart_empty_heading }}{%- else -%}{{ 'content.your_cart_is_empty' | t }}{%- endif -%}
+    </h2>
+
+    {%- if settings.cart_empty_text != blank -%}
+      <p class="bs-cart-empty__text">{{ settings.cart_empty_text }}</p>
+    {%- endif -%}
+
+    {%- if settings.cart_empty_btn1_label != blank or settings.cart_empty_btn2_label != blank -%}
+      <div class="bs-cart-empty__buttons">
+        {%- if settings.cart_empty_btn1_label != blank -%}
+          <a class="button" href="{{ settings.cart_empty_btn1_link | default: routes.all_products_collection_url }}">
+            {{- settings.cart_empty_btn1_label -}}
+          </a>
+        {%- endif -%}
+        {%- if settings.cart_empty_btn2_label != blank -%}
+          <a class="button button-secondary" href="{{ settings.cart_empty_btn2_link | default: routes.all_products_collection_url }}">
+            {{- settings.cart_empty_btn2_label -}}
+          </a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if shop.customer_accounts_enabled and customer == null -%}
+      <p class="bs-cart-empty__login">{{ 'actions.log_in_html' | t: link: routes.account_login_url }}</p>
+    {%- endif -%}
+  </div>
+
+  {%- if trending != blank and trending.products_count > 0 -%}
+    <cart-drawer-trending class="bs-cart-trending">
+      {%- if settings.cart_empty_trending_title != blank -%}
+        <p class="bs-cart-trending__title">{{ settings.cart_empty_trending_title }}</p>
+      {%- endif -%}
+
+      <ul class="bs-cart-trending__list list-unstyled" role="list">
+        {%- for product in trending.products limit: trending_count -%}
+          {% render 'bs-trend-card', product: product, use_currency: use_currency %}
+        {%- endfor -%}
+      </ul>
+    </cart-drawer-trending>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  /* Empty cart drawer — overrides the centered default layout */
+  /* Higher specificity than the theme's centered empty-state rules
+     (.cart-drawer--empty … / cart-drawer-component:not(:has(.cart-form)) …) */
+  cart-drawer-component .cart-drawer__inner .cart-drawer__content:has(.bs-cart-empty) {
+    justify-content: center;
+    align-items: stretch;
+    text-align: start;
+  }
+
+  cart-drawer-component .cart-drawer__inner .cart-drawer__items:has(.bs-cart-empty) {
+    width: 100%;
+    box-sizing: border-box;
+    padding-inline: var(--cart-drawer-padding, var(--padding-xl));
+  }
+
+  .bs-cart-empty {
+    width: 100%;
+    container-type: inline-size;
+  }
+
+  .bs-cart-empty {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding-block: 8px 28px;
+  }
+
+  .bs-cart-empty__hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+  }
+
+  .bs-cart-empty__image {
+    max-width: 100%;
+    margin-block-end: 12px;
+  }
+
+  .bs-cart-empty__image img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .bs-cart-empty__heading {
+    margin: 0;
+  }
+
+  .bs-cart-empty__text {
+    margin: 0;
+    max-width: 34ch;
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-subdued-text, 0.7));
+  }
+
+  .bs-cart-empty__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-block-start: 8px;
+    width: 100%;
+  }
+
+  .bs-cart-empty__buttons .button {
+    flex: 1 1 160px;
+    max-width: 220px;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .bs-cart-empty__login {
+    margin: 4px 0 0;
+    font-size: 0.875rem;
+  }
+
+  /* Trending */
+  .bs-cart-trending__title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .bs-cart-trending__title::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: rgb(var(--color-foreground-rgb) / 0.12);
+  }
+
+  .bs-cart-trending__list {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Product rows: see snippets/bs-trend-card.liquid */
+{% endstylesheet %}

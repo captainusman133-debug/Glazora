@@ -40,7 +40,7 @@
 
 {% stylesheet %}
   /* Clear padding on mobile, if not full-width */
-  @media screen and (max-width: 749px) {
+  @media screen and (max-width: 991px) {
     .product-information.section--page-width .product-details > .group-block {
       padding-inline: 0;
     }
@@ -57,7 +57,7 @@
     justify-content: center;
   }
 
-  @media screen and (min-width: 750px) {
+  @media screen and (min-width: 992px) {
     /* A zero minimum width lets a fit-content details group shrink to its column, so unbreakable text,
        such as words joined with non-breaking spaces, wraps instead of overflowing both sides of the column */
     .product-details > .group-block {
@@ -113,6 +113,12 @@
     },
     {
       "type": "product-recommendations"
+    },
+    {
+      "type": "complementary-products"
+    },
+    {
+      "type": "product-highlight"
     },
     {
       "type": "price"
@@ -401,7 +407,7 @@
       "max": 100,
       "step": 1,
       "unit": "px",
-      "default": 0
+      "default": 4
     },
     {
       "type": "header",
@@ -596,7 +602,10 @@
                   }
                 }
               },
-              "block_order": ["icon_bBpnME", "text_83R7CQ"]
+              "block_order": [
+                "icon_bBpnME",
+                "text_83R7CQ"
+              ]
             },
             "group_WbpVdV": {
               "type": "group",
@@ -639,10 +648,16 @@
                   }
                 }
               },
-              "block_order": ["icon_FVd3C4", "text_EmGGUV"]
+              "block_order": [
+                "icon_FVd3C4",
+                "text_EmGGUV"
+              ]
             }
           },
-          "block_order": ["group_Hrq6NU", "group_WbpVdV"]
+          "block_order": [
+            "group_Hrq6NU",
+            "group_WbpVdV"
+          ]
         },
         "accordion": {
           "type": "accordion",
@@ -658,7 +673,9 @@
                   "type": "text"
                 }
               },
-              "block_order": ["text"]
+              "block_order": [
+                "text"
+              ]
             },
             "accordion-row-2": {
               "type": "_accordion-row",
@@ -670,7 +687,9 @@
                   "type": "text"
                 }
               },
-              "block_order": ["text"]
+              "block_order": [
+                "text"
+              ]
             },
             "accordion-row-3": {
               "type": "_accordion-row",
@@ -682,10 +701,16 @@
                   "type": "text"
                 }
               },
-              "block_order": ["text"]
+              "block_order": [
+                "text"
+              ]
             }
           },
-          "block_order": ["accordion-row-1", "accordion-row-2", "accordion-row-3"]
+          "block_order": [
+            "accordion-row-1",
+            "accordion-row-2",
+            "accordion-row-3"
+          ]
         },
         "complementary_products": {
           "type": "product-recommendations",
@@ -701,7 +726,9 @@
               }
             }
           },
-          "block_order": ["recommendations-header"]
+          "block_order": [
+            "recommendations-header"
+          ]
         }
       },
       "block_order": [

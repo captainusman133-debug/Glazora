@@ -68,6 +68,9 @@
   %}
 </div>
 
+{%- assign carousel_icon_scope = '#shopify-section-' | append: section.id -%}
+{% render 'carousel-icon-colors', settings: section.settings, scope: carousel_icon_scope %}
+
 {% schema %}
 {
   "name": "t:names.blog_posts",
@@ -254,6 +257,8 @@
       "default": "none",
       "visible_if": "{{ section.settings.icons_style != 'none' and section.settings.layout_type == 'carousel' or section.settings.carousel_on_mobile == true }}"
     },
+    {"type": "color", "id": "icons_color", "label": "Icon color", "visible_if": "{{ section.settings.icons_style != 'none' and section.settings.layout_type == 'carousel' or section.settings.carousel_on_mobile == true }}"},
+    {"type": "color", "id": "icons_background_color", "label": "Icon background color", "visible_if": "{{ section.settings.icons_style != 'none' and section.settings.layout_type == 'carousel' or section.settings.carousel_on_mobile == true }}"},
     {
       "type": "header",
       "content": "t:content.section_layout"

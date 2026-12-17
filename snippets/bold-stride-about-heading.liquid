@@ -1,0 +1,30 @@
+{%- doc -%}
+  Section header for the Bold Stride About page sections: eyebrow, heading and
+  intro text, each with its own typography preset. Colors come from the
+  section's --bsa-* custom properties (see bold-stride-about-styles).
+
+  @param {object} s - Section settings with eyebrow, t_eyebrow, heading, t_heading, text, t_text.
+  @param {string} [align] - 'center' to center the header, otherwise start aligned.
+  @param {string} [heading_tag] - Heading element, defaults to h2.
+
+  @example
+  {% render 'bold-stride-about-heading', s: section.settings, align: 'center' %}
+{%- enddoc -%}
+
+{%- liquid
+  assign tag = heading_tag | default: 'h2'
+-%}
+
+{%- if s.eyebrow != blank or s.heading != blank or s.text != blank -%}
+  <div class="bsa-head bsa-reveal{% if align == 'center' %} bsa-head--center{% endif %}">
+    {%- if s.eyebrow != blank -%}
+      <p class="bsa-head__eyebrow {{ s.t_eyebrow }}">{{ s.eyebrow | escape }}</p>
+    {%- endif -%}
+    {%- if s.heading != blank -%}
+      <{{ tag }} class="bsa-head__heading {{ s.t_heading }}">{{ s.heading }}</{{ tag }}>
+    {%- endif -%}
+    {%- if s.text != blank -%}
+      <div class="bsa-head__text {{ s.t_text }}">{{ s.text }}</div>
+    {%- endif -%}
+  </div>
+{%- endif -%}

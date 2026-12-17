@@ -30,6 +30,10 @@
     "text": "Text"
   },
   "content": {
+    "card_1": "Card 1",
+    "card_2": "Card 2",
+    "card_3": "Card 3",
+    "header_button_desktop_only": "Shown on desktop only. Uses the primary button style.",
     "visible_if_collection_has_more_products": "Visible si la col·lecció té més productes dels que es mostren",
     "advanced": "Avançat",
     "appearance": "Aparença",
@@ -215,6 +219,11 @@
     "work_quickly_to_ship": "<p>Treballarem ràpidament per enviar la comanda al més aviat possible. Quan s'hagi enviat la comanda, rebràs un correu electrònic amb més informació. Els terminis de lliurament varien en funció de la teva ubicació.</p>"
   },
   "info": {
+    "menu_hover_color_default": "Leave empty to use the default hover style",
+    "mega_menu_card_menu_handle": "Top-level menu link these cards belong to, e.g. shop for the Shop link.",
+    "mega_menu_products_menu_handle": "Top-level menu link that should show this collection first, e.g. men for the Men link. Child links keep showing their own collection.",
+    "mega_menu_fallback_collection": "Shown when a menu link doesn't lead to a collection with products.",
+    "button_hover_color_auto": "Leave empty to generate automatically",
     "actions_display_style": "Les icones s'utilitzen sempre a la versió per a mòbils",
     "applies_on_image_only": "Només s'aplica a les imatges",
     "aspect_ratio_adjusted": "Ajustada en alguns dissenys",
@@ -246,6 +255,8 @@
     "show_physical_stores_help": "Mostra també les ubicacions marcades com a aparador físic que tenen el producte en estoc, encara que no ofereixin recollida."
   },
   "names": {
+    "mega_menu_card": "Mega menu card",
+    "mega_menu_products": "Mega menu products",
     "column": "Columna",
     "product_title": "Nom del producte",
     "custom_liquid": "Liquid personalitzat",
@@ -408,6 +419,7 @@
     "comparison_slider": "Control lliscant de comparació"
   },
   "options": {
+    "same_as_desktop": "Same as desktop",
     "above_carousel": "A sobre del carrusel",
     "accent": "Accent",
     "all": "Tots",
@@ -489,6 +501,7 @@
     "facebook": "Facebook",
     "featured_collections": "Col·leccions destacades",
     "featured_products": "Productes destacats",
+    "collection_products": "Collection products on hover",
     "fill": "Omple",
     "fire": "Foc",
     "fit": "Ajusta",
@@ -690,6 +703,14 @@
     "below_media": "Sota els elements multimèdia"
   },
   "settings": {
+    "parent_link_color": "Heading link color",
+    "submenu_link_color": "Submenu link color",
+    "submenu_link_hover_color": "Submenu link hover color",
+    "menu_link_hover_color": "Menu link hover color",
+    "parent_link_hover_color": "Heading link hover color",
+    "menu_handle": "Menu handle",
+    "fallback_collection": "Fallback collection",
+    "description": "Description",
     "accordion": "Acordió",
     "account": "Compte",
     "actions_display_style": "Estil del menú",

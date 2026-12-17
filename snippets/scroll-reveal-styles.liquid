@@ -1,0 +1,62 @@
+{%- doc -%}
+  Scroll reveal styles for `assets/scroll-reveal.js`.
+
+  Rendered from the layout so the rules are present on every template and for content
+  added later. Hidden states apply only to elements the script has tagged with `data-sr`
+  after confirming they sit below the viewport, and only when `html.sr-ready` is set, so
+  content is never hidden without the script.
+
+  @example
+  {% render 'scroll-reveal-styles' %}
+{%- enddoc -%}
+
+{% stylesheet %}
+  .sr-ready {
+    --sr-distance: 28px;
+    --sr-media-scale: 0.96;
+    --sr-duration: 0.9s;
+    --sr-media-duration: 1.2s;
+    --sr-easing: var(--animation-timing-fade-in);
+  }
+
+  @media screen and (max-width: 749px) {
+    .sr-ready {
+      --sr-distance: 18px;
+      --sr-media-scale: 0.98;
+      --sr-duration: 0.7s;
+      --sr-media-duration: 0.9s;
+    }
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .sr-ready [data-sr] {
+      transition:
+        opacity var(--sr-duration) var(--sr-easing) var(--sr-delay, 0ms),
+        translate var(--sr-duration) var(--sr-easing) var(--sr-delay, 0ms),
+        scale var(--sr-duration) var(--sr-easing) var(--sr-delay, 0ms);
+    }
+
+    .sr-ready [data-sr='media'] {
+      --sr-duration: var(--sr-media-duration);
+    }
+
+    /* Focused content is always shown, so keyboard users never land on an invisible control. */
+    .sr-ready [data-sr]:not(.sr-in, :focus-within) {
+      opacity: 0;
+      translate: 0 var(--sr-distance);
+    }
+
+    .sr-ready [data-sr='button']:not(.sr-in, :focus-within) {
+      translate: 0 calc(var(--sr-distance) * 0.6);
+    }
+
+    .sr-ready [data-sr='section']:not(.sr-in, :focus-within) {
+      translate: 0 calc(var(--sr-distance) * 1.4);
+    }
+
+    .sr-ready [data-sr='media']:not(.sr-in, :focus-within) {
+      translate: none;
+      scale: var(--sr-media-scale);
+    }
+  }
+{% endstylesheet %}

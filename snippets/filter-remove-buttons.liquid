@@ -66,9 +66,9 @@
           {% endif %}
 
           {% if filter.type == 'boolean' or show_filter_label %}
-            {{ filter.label | escape }}: {{ value.label | escape }}
+            {{ filter.label | escape }}: {% render 'bs-size-label', label: value.label, filter_label: filter.label %}
           {% else %}
-            {{ value.label | escape }}
+            {% render 'bs-size-label', label: value.label, filter_label: filter.label %}
           {% endif %}
 
           <span class="svg-wrapper svg-wrapper--smaller">

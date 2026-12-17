@@ -568,7 +568,7 @@
       "max": 100,
       "step": 1,
       "unit": "px",
-      "default": 100,
+      "default": 4,
       "visible_if": "{{ block.settings.input_style == \"custom\" and block.settings.border_style != \"underline\" }}"
     },
     {
@@ -690,6 +690,30 @@
       "label": "t:settings.borders",
       "default": "{{ settings.color_palette.background }}",
       "alpha": true,
+      "visible_if": "{{ block.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "custom_button_hover_background",
+      "label": "t:settings.hover_background",
+      "alpha": true,
+      "info": "Leave empty for automatic hover color",
+      "visible_if": "{{ block.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "custom_button_hover_text",
+      "label": "t:settings.hover_text",
+      "alpha": true,
+      "info": "Leave empty for automatic hover color",
+      "visible_if": "{{ block.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "custom_button_hover_border",
+      "label": "t:settings.hover_borders",
+      "alpha": true,
+      "info": "Leave empty for automatic hover color",
       "visible_if": "{{ block.settings.style_class == 'button-custom' }}"
     },
     {

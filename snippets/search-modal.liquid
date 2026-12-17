@@ -516,4 +516,240 @@
     --button-color: var(--color-foreground);
     --button-background-color: transparent;
   }
+
+  /* ==========================================================
+     Bold Stride search modal design (4px radius everywhere)
+     ========================================================== */
+  .search-modal {
+    --search-border-radius: 4px;
+    --product-corner-radius: 4px;
+    --card-corner-radius: 4px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .search-modal .search-modal__content {
+      --modal-width: min(1120px, 94vw);
+      margin-block-start: 8vh;
+      border: 0;
+      border-radius: 4px;
+      box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.45);
+    }
+
+    .search-modal .search-modal__content::backdrop {
+      background: rgb(17 18 20 / 0.55);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    .search-modal .predictive-search-form__content {
+      max-height: min(72dvh, 720px);
+    }
+  }
+
+  /* Header / input */
+  .search-modal .predictive-search-form__header {
+    border: 0;
+    border-bottom: 1px solid rgb(var(--color-foreground-rgb) / 0.1);
+    border-radius: 0;
+    background-color: var(--color-background);
+    padding: 10px 12px 10px 8px;
+  }
+
+  .search-modal .predictive-search-form__header-inner {
+    position: relative;
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.14);
+    border-radius: 4px;
+    background: rgb(var(--color-foreground-rgb) / 0.03);
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .search-modal .predictive-search-form__header-inner:focus-within {
+    /* stylelint-disable-next-line declaration-no-important */
+    border-color: rgb(var(--color-foreground-rgb) / 0.55) !important;
+    background: var(--color-background);
+  }
+
+  .search-modal input.search-input {
+    height: 52px;
+    padding-block: 0;
+    padding-inline-start: 48px;
+    font-size: 1rem;
+    letter-spacing: 0.01em;
+  }
+
+  .search-modal .predictive-search__icon {
+    inset-inline-start: 16px;
+    color: var(--color-foreground);
+  }
+
+  .search-modal .predictive-search__reset-button {
+    margin-inline-end: 8px;
+    font-size: 0.8125rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .dialog-modal.search-modal__content .predictive-search-form__header::before {
+    display: none;
+  }
+
+  .search-modal .predictive-search__close-modal-button {
+    width: 44px;
+    height: 44px;
+    margin-inline-start: 8px;
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.14);
+    border-radius: 4px;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .search-modal .predictive-search__close-modal-button:hover {
+    --button-color: var(--color-background);
+    --button-background-color: var(--color-foreground);
+    border-color: var(--color-foreground);
+  }
+
+  /* Section titles: small uppercase with a hairline */
+  .search-modal .predictive-search-results__inner {
+    padding-block: 20px 8px;
+  }
+
+  .search-modal .predictive-search-results__title {
+    gap: 12px;
+    margin-block: 4px 14px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgb(var(--color-foreground-rgb) / 0.6);
+  }
+
+  .search-modal .predictive-search-results__title:not(:has(.predictive-search-results__clear))::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: rgb(var(--color-foreground-rgb) / 0.1);
+  }
+
+  .search-modal .predictive-search-results__clear.button-unstyled {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .search-modal .predictive-search-results__products + .predictive-search-results__products,
+  .search-modal .recently-viewed-wrapper + * {
+    margin-block-start: 12px;
+  }
+
+  /* Popular search pills */
+  .bs-search-popular {
+    padding-inline: var(--padding-xl);
+    margin-block-end: 20px;
+  }
+
+  .bs-search-popular__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .bs-search-popular__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.14);
+    border-radius: 4px;
+    color: var(--color-foreground);
+    font-size: 0.8125rem;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .bs-search-popular__pill svg {
+    width: 13px;
+    height: 13px;
+    opacity: 0.6;
+  }
+
+  .bs-search-popular__pill:hover,
+  .bs-search-popular__pill:focus-visible {
+    background: var(--color-foreground);
+    border-color: var(--color-foreground);
+    color: var(--color-background);
+  }
+
+  /* Product cards */
+  .search-modal .predictive-search-results__wrapper-products {
+    gap: 24px 12px;
+  }
+
+  .search-modal .predictive-search-results__card--product:hover {
+    background: transparent;
+    padding: 0;
+    margin: 0;
+  }
+
+  .search-modal .predictive-search-results__card--product .resource-card__media,
+  .search-modal .predictive-search-results__card--product .resource-card__image-wrapper {
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .search-modal .predictive-search-results__card--product img {
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .search-modal .predictive-search-results__card--product:hover img {
+    transform: scale(1.05);
+  }
+
+  .search-modal .predictive-search-results__card--product .resource-card__title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-block-start: 10px;
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+
+  .search-modal .predictive-search-results__card--product .price {
+    font-weight: 600;
+  }
+
+  .search-modal .predictive-search-results__card--product :is(.price, .compare-at-price),
+  .search-modal .predictive-search-results__card--product :is(.price, .compare-at-price) bdi {
+    font-size: 0.8125rem;
+  }
+
+  /* View all results */
+  .search-modal .predictive-search__search-button {
+    min-width: 240px;
+    border-radius: 4px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 0.8125rem;
+  }
+
+  @media screen and (max-width: 749px) {
+    .search-modal .predictive-search-form__header {
+      padding: 10px 12px;
+    }
+
+    .search-modal input.search-input {
+      height: 46px;
+    }
+
+    .search-modal .predictive-search-results__wrapper-products {
+      gap: 18px 8px;
+    }
+
+    .search-modal .predictive-search-results__products,
+    .search-modal .bs-search-popular {
+      padding-inline: 12px;
+    }
+  }
 {% endstylesheet %}

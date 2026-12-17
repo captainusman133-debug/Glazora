@@ -50,17 +50,25 @@ class HeaderMenu extends Component {
     onDocumentLoaded(this.#preloadImages);
     window.addEventListener('resize', this.#resizeListener);
     this.addEventListener('keydown', this.#onKeydown);
+    this.#header = this.headerComponent;
+    this.#header?.addEventListener('pointerleave', this.#onHeaderPointerLeave);
+    document.addEventListener('pointerdown', this.#onDocumentPointerDown);
     this.overflowMenu?.addEventListener('pointerleave', this.#overflowSubmenuListener);
     if (this.#state.activeItem) {
       this.#startPointerTracking(this.#state.activeItem, null);
     }
     this.#resumeSubmenuResizeObserver();
+    this.addEventListener('pointermove', this.#onFirstPointerMove, { once: true });
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
     window.removeEventListener('resize', this.#resizeListener);
     this.removeEventListener('keydown', this.#onKeydown);
+    this.removeEventListener('pointermove', this.#onFirstPointerMove);
+    this.#header?.removeEventListener('pointerleave', this.#onHeaderPointerLeave);
+    document.removeEventListener('pointerdown', this.#onDocumentPointerDown);
+    this.#header = null;
     document.body.removeEventListener('pointermove', this.#onPointerMove);
     if (this.#state.activeItem) {
       this.#stopPointerTracking(this.#state.activeItem);
@@ -80,6 +88,46 @@ class HeaderMenu extends Component {
 
   #overflowSubmenuListener = () => {
     this.#deactivate();
+  };
+
+  /**
+   * A pointer that was already on a menu item when this module loaded never sends `pointerenter`.
+   * Its first movement opens the item instead.
+   * @param {PointerEvent} event
+   */
+  #onFirstPointerMove = (event) => {
+    if (event.pointerType === 'touch' || this.#state.activeItem || !(event.target instanceof Element)) return;
+
+    event.target
+      .closest('.menu-list__list-item')
+      ?.dispatchEvent(new PointerEvent('pointerenter', { bubbles: false }));
+  };
+
+  /**
+   * The header that owns the pointer listeners, kept so they can be removed after disconnecting.
+   * @type {HTMLElement | null}
+   */
+  #header = null;
+
+  /**
+   * An open submenu survives the pointer crossing the rest of the header (see `deactivate`),
+   * so leaving the header is what closes it. Keyboard users keep it open while focus is inside.
+   */
+  #onHeaderPointerLeave = () => {
+    const listItem = this.#state.activeItem?.closest('.menu-list__list-item');
+    if (listItem?.querySelector(':focus-visible')) return;
+
+    this.#deactivate();
+  };
+
+  /**
+   * Close the open submenu on a press outside of it, including on the other header controls.
+   * @param {PointerEvent} event
+   */
+  #onDocumentPointerDown = (event) => {
+    if (!this.#state.activeItem || !(event.target instanceof Node) || this.contains(event.target)) return;
+
+    this.#deactivate(this.#state.activeItem, { force: true });
   };
 
   /**
@@ -384,6 +432,17 @@ class HeaderMenu extends Component {
    */
   deactivate(event) {
     if (!(event.target instanceof Element)) return;
+
+    // Crossing the logo, the actions or empty header space must not close an open submenu.
+    // `#onHeaderPointerLeave` closes it once the pointer leaves the header.
+    if (
+      event.type === 'pointerleave' &&
+      event.relatedTarget instanceof Node &&
+      this.headerComponent?.contains(event.relatedTarget)
+    ) {
+      if (this.#state.activeItem) this.#stopPointerTracking(this.#state.activeItem);
+      return;
+    }
 
     const menu = findSubmenu(this.#state.activeItem);
     // Keep the submenu open while focus moves between the link, its disclosure

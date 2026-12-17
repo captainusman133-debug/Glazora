@@ -345,7 +345,45 @@
         echo '--font-[preset_name]--case: [preset_case];' | replace: '[preset_name]', preset_name | replace: '[preset_case]', settings[preset_case]
         echo '--font-[preset_name]--line-height: var(--line-height--[preset_line_height]);' | replace: '[preset_name]', preset_name | replace: '[preset_line_height]', settings[preset_line_height]
       endfor
+
+      comment
+        Optional mobile font sizes: when set, they replace the fluid size below the desktop breakpoint
+      endcomment
+      assign mobile_font_size_css = ''
+      for font_size in font_sizes
+        assign mobile_size_setting = 'type_size_mobile_[font_size]' | replace: '[font_size]', font_size
+        if settings[mobile_size_setting] != blank
+          assign mobile_size_rem = settings[mobile_size_setting] | times: 1 | divided_by: 16.0
+          assign mobile_font_size_css = mobile_font_size_css | append: '--font-size--[font_size]: [size]rem;' | replace: '[font_size]', font_size | replace: '[size]', mobile_size_rem
+        endif
+      endfor
+
+      if mobile_font_size_css != ''
+        echo '@media screen and (max-width: 749px) {' | append: mobile_font_size_css | append: '}'
+      endif
     %}
+
+    /* Product card price preset + sale price color (Theme settings → Product cards → Price) */
+    {%- liquid
+      assign cp_font = settings.card_price_font | default: 'body'
+      assign cp_weight = settings.card_price_weight
+      if cp_weight == blank
+        assign cp_weight = 'var(--font-' | append: cp_font | append: '--weight)'
+      endif
+      assign cp_size = settings.card_price_size | default: 15 | divided_by: 16.0
+      assign cp_size_mobile = settings.card_price_size_mobile | default: 14 | divided_by: 16.0
+    -%}
+    --color-sale-price: {{ settings.sale_price_color | default: '#D72C0D' }};
+    --font-card-price--family: var(--font-{{ cp_font }}--family);
+    --font-card-price--style: var(--font-{{ cp_font }}--style);
+    --font-card-price--weight: {{ cp_weight }};
+    --font-card-price--size: {{ cp_size }}rem;
+    --font-card-price--line-height: var(--line-height--{{ settings.card_price_line_height | default: 'body-tight' }});
+    --font-card-price--letter-spacing: var(--letter-spacing--{{ settings.card_price_letter_spacing | default: 'body-normal' }});
+    --font-card-price--case: {{ settings.card_price_case | default: 'none' }};
+    @media screen and (max-width: 749px) {
+      --font-card-price--size: {{ cp_size_mobile }}rem;
+    }
 
     /* Hardcoded font sizes */
     --font-size--3xs: 0.625rem;
@@ -473,6 +511,8 @@
     --animation-speed-medium: 0.15s;
     --animation-easing: ease-in-out;
     --drawer-animation-speed: 0.2s;
+    --button-transition-speed: 0.2s;
+    --button-transition-easing: cubic-bezier(0.25, 0.1, 0.25, 1);
     --animation-values: var(--animation-speed) var(--animation-easing);
     --animation-timing-hover: cubic-bezier(0.25, 0.46, 0.45, 0.94);
     --animation-timing-active: cubic-bezier(0.5, 0, 0.75, 0);
@@ -588,6 +628,52 @@
     --button-text-case-primary: {{ settings.button_text_case_primary }};
     --button-text-case-secondary: {{ settings.button_text_case_secondary }};
 
+    /* Button typography: empty settings fall back to the paragraph preset */
+    {%- liquid
+      for kind in (1..2)
+        if kind == 1
+          assign button_kind = 'primary'
+        else
+          assign button_kind = 'secondary'
+        endif
+
+        assign size_id = 'button_font_size_' | append: button_kind
+        assign weight_id = 'button_font_weight_' | append: button_kind
+        assign spacing_id = 'button_letter_spacing_' | append: button_kind
+        assign line_height_id = 'button_line_height_' | append: button_kind
+
+        if settings[size_id] != blank
+          assign size_rem = settings[size_id] | times: 1 | divided_by: 16.0
+          echo '--button-font-size-' | append: button_kind | append: ': ' | append: size_rem | append: 'rem;'
+        else
+          echo '--button-font-size-' | append: button_kind | append: ': var(--font-paragraph--size);'
+        endif
+
+        if settings[weight_id] != blank
+          echo '--button-font-weight-' | append: button_kind | append: ': ' | append: settings[weight_id] | append: ';'
+        endif
+
+        assign spacing = settings[spacing_id] | default: 0
+        echo '--button-letter-spacing-' | append: button_kind | append: ': ' | append: spacing | append: 'px;'
+
+        assign line_height = settings[line_height_id] | default: 'body-normal'
+        echo '--button-line-height-' | append: button_kind | append: ': var(--line-height--' | append: line_height | append: ');'
+      endfor
+
+      assign button_mobile_css = ''
+      if settings.button_font_size_mobile_primary != blank
+        assign size_rem = settings.button_font_size_mobile_primary | times: 1 | divided_by: 16.0
+        assign button_mobile_css = button_mobile_css | append: '--button-font-size-primary: ' | append: size_rem | append: 'rem;'
+      endif
+      if settings.button_font_size_mobile_secondary != blank
+        assign size_rem = settings.button_font_size_mobile_secondary | times: 1 | divided_by: 16.0
+        assign button_mobile_css = button_mobile_css | append: '--button-font-size-secondary: ' | append: size_rem | append: 'rem;'
+      endif
+      if button_mobile_css != ''
+        echo '@media screen and (max-width: 749px) {' | append: button_mobile_css | append: '}'
+      endif
+    -%}
+
     /* Borders */
     --border-color: rgb(var(--color-border-rgb) / var(--opacity-50));
     --border-width-sm: 1px;
@@ -698,5 +784,12 @@
   background_color: settings.badge_sold_out_background_color,
   text_color: settings.badge_sold_out_text_color,
   section_id: 'badge-sold-out',
+  preset: 'ui'
+%}
+
+{% render 'contrast-override',
+  background_color: settings.badge_bundle_background_color,
+  text_color: settings.badge_bundle_text_color,
+  section_id: 'badge-bundle',
   preset: 'ui'
 %}

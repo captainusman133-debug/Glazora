@@ -1,0 +1,55 @@
+{%- doc -%}
+  Outputs the storefront URL of the collection that feeds the mega menu product cards for one menu link.
+  Outputs nothing when no source can be found.
+
+  Order of precedence:
+  1. Top-level links only: the collection of a `_mega-menu-products` header block whose Menu handle matches the link.
+  2. The link's own URL, when it points to a collection (or to the catalog).
+  3. A collection that has the same handle as the menu link, for links without a collection URL such as "#".
+  4. `fallback_url`.
+
+  @param {object} link - The menu link.
+  @param {string} [product_sources] - Output of the `_mega-menu-products` blocks. Pass it for top-level links only.
+  @param {string} [fallback_url] - URL used when the link does not resolve to a collection.
+
+  @example
+  {% render 'mega-menu-source', link: link, fallback_url: '/collections/all' %}
+{%- enddoc -%}
+
+{%- liquid
+  assign source_url = ''
+
+  if product_sources != blank
+    assign link_handle = link.handle | handleize
+    assign link_title_handle = link.title | handleize
+    assign entries = product_sources | split: '||'
+    for entry in entries
+      assign parts = entry | strip | split: '::'
+      if parts.size == 2
+        if parts[0] == link_handle or parts[0] == link_title_handle
+          assign source_url = parts[1]
+          break
+        endif
+      endif
+    endfor
+  endif
+
+  if source_url == blank
+    if link.type == 'collection_link' or link.type == 'catalog_link'
+      assign source_url = link.url
+    elsif link.url contains '/collections/'
+      # Absolute URLs typed by hand: resolve the handle so the request stays on this storefront
+      assign url_handle = link.url | split: '/collections/' | last | split: '?' | first | split: '#' | first | split: '/' | first
+      assign source_url = collections[url_handle].url
+    endif
+  endif
+
+  if source_url == blank
+    assign handle_collection = collections[link.handle]
+    if handle_collection.products_count > 0
+      assign source_url = handle_collection.url
+    endif
+  endif
+
+  echo source_url | default: fallback_url
+-%}

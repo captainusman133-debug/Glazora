@@ -1,0 +1,27 @@
+{%- doc -%}
+  Bold Stride: shows the full size name without the short code,
+  e.g. "Small (S)" -> "Small", "Extra large (XL)" -> "Extra large".
+  Only the shown text changes; the filter value stays the same.
+
+  @param {string} label - The filter value label
+  @param {string} filter_label - The filter group label (only "size" filters are changed)
+
+  @example
+  {% render 'bs-size-label', label: value.label, filter_label: filter.label %}
+{%- enddoc -%}
+
+{%- liquid
+  assign out = label
+  assign group = filter_label | downcase
+  if group contains 'size'
+    assign trimmed = label | strip
+    assign last_char = trimmed | slice: -1
+    if last_char == ')' and trimmed contains '('
+      assign base = trimmed | split: '(' | first | strip
+      if base != blank
+        assign out = base
+      endif
+    endif
+  endif
+  echo out | escape
+-%}

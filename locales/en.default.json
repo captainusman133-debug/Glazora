@@ -9,6 +9,7 @@
  */
 {
   "accessibility": {
+    "store_notification": "Store notification",
     "account": "Account",
     "active_filters": "Active filters:",
     "cart": "Cart",
@@ -76,7 +77,9 @@
     // Screen reader names for links to the home page, the page that lists all products (/collections/all), and the page that lists all collections (/collections)
     "link_to_home": "Home",
     "link_to_catalog": "All products",
-    "link_to_collections": "All collections"
+    "link_to_collections": "All collections",
+    "review_rating": "{{ rating }} out of 5 stars",
+    "verified_buyer": "Verified buyer"
   },
   "actions": {
     // Quick add button on product cards, shortened version of add to cart
@@ -174,6 +177,11 @@
     }
   },
   "content": {
+    "store_notification": {
+      "purchased_from_city": "{{ customer }} from {{ city }} purchased",
+      "purchased": "{{ customer }} purchased",
+      "view_product": "View product"
+    },
     "cancel": "Cancel",
     "discount": "Discount",
     "account_title": "Account",
@@ -384,6 +392,16 @@
     "blog_post_description": "An excerpt of your blog post's content"
   },
   "products": {
+    "bundle": {
+      "option_for_item": "{{ option }} for item {{ number }}",
+      "save": "Save {{ amount }}",
+      "select_valid": "Please choose an available option for every item.",
+      "unavailable": "This combination is unavailable",
+      "adding": "Adding bundle to cart...",
+      "added": "Bundle added to cart",
+      "error": "Something went wrong. Please try again.",
+      "editor_inactive": "Editor preview only. Shoppers see this bundle when the product metafield custom.buy_now_bundle is true."
+    },
     "product": {
       "add_to_cart": "Add to cart",
       "adding_to_cart": "Adding...",

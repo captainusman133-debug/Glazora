@@ -1,0 +1,778 @@
+{%- comment -%}
+  Section contract.
+  Bold Stride About page title band: same look as the contact and policy pages
+  (dark band, optional image, animated lines). The title comes from the page.
+  @example
+  <!-- templates/page.about-us.json, first section -->
+{%- endcomment -%}
+
+{%- liquid
+  assign sid = section.id
+  assign s = section.settings
+  assign title = s.title | default: page.title | default: 'About us'
+
+  case s.alignment
+    when 'center'
+      assign align_items = 'center'
+    when 'right'
+      assign align_items = 'flex-end'
+    else
+      assign align_items = 'flex-start'
+  endcase
+-%}
+
+{% render 'button-custom-styles', block_settings: s, block_id: sid %}
+
+{% style %}
+  .bsah-{{ sid }} .bsah__hero { background: {{ s.hero_bg }}; }
+  .bsah-{{ sid }} .bsah__highlights { justify-content: {{ align_items }}; }
+  .bsah-{{ sid }} .bsah__highlight { --color: {{ s.c_highlight }}; color: {{ s.c_highlight }}; }
+  .bsah-{{ sid }} .bsah__note { --color: {{ s.c_note }}; color: {{ s.c_note }}; }
+  .bsah-{{ sid }} .bsah__hero-media::after {
+    background: {{ s.overlay_color }};
+    opacity: {{ s.overlay_opacity | divided_by: 100.0 }};
+  }
+  .bsah-{{ sid }} .bsah__hero-inner {
+    align-items: {{ align_items }};
+    text-align: {{ s.alignment }};
+    padding-block: {{ s.hero_padding_mobile }}px;
+  }
+  .bsah-{{ sid }} .bsah__eyebrow { --color: {{ s.c_eyebrow }}; color: {{ s.c_eyebrow }}; }
+  .bsah-{{ sid }} .bsah__title { --color: {{ s.c_title }}; color: {{ s.c_title }}; }
+  .bsah-{{ sid }} .bsah__subtitle { --color: {{ s.c_subtitle }}; color: {{ s.c_subtitle }}; }
+  @media screen and (min-width: 750px) {
+    .bsah-{{ sid }} .bsah__hero-inner { padding-block: {{ s.hero_padding }}px; }
+  }
+{% endstyle %}
+
+<div class="bsah bsah-{{ sid }}">
+  <div class="bsah__hero">
+    {%- if s.hero_image != blank -%}
+      <div class="bsah__hero-media">
+        {{
+          s.hero_image
+          | image_url: width: 2400
+          | image_tag:
+            loading: 'eager',
+            fetchpriority: 'high',
+            sizes: '100vw',
+            widths: '600, 900, 1200, 1600, 2000, 2400',
+            alt: ''
+        }}
+      </div>
+    {%- endif -%}
+
+    {% render 'bold-stride-hero-deco', settings: s, id: sid %}
+
+    <div class="section section--page-width">
+      <div class="bsah__hero-inner">
+        {%- if s.eyebrow != blank -%}
+          <p class="bsah__eyebrow {{ s.t_eyebrow }}">{{ s.eyebrow | escape }}</p>
+        {%- endif -%}
+        <h1 class="bsah__title {{ s.t_title }}">{{ title | escape }}</h1>
+        {%- if section.blocks.size > 0 -%}
+          <ul class="bsah__highlights list-unstyled" role="list">
+            {%- for block in section.blocks -%}
+              <li class="bsah__highlight {{ s.t_highlight }}" {{ block.shopify_attributes }}>
+                <span class="bsah__highlight-icon" aria-hidden="true">
+                  {%- if block.settings.custom_icon != blank -%}
+                    {{ block.settings.custom_icon | image_url: width: 64 | image_tag: width: 32, height: 32, loading: 'eager', alt: '' }}
+                  {%- else -%}
+                    {%- case block.settings.icon -%}
+                      {%- when 'link' -%}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+                      {%- when 'share' -%}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+                      {%- when 'earn' -%}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="7" r="4"/><path d="M15 5.5v3M2 16h3l4.5-2c1-.4 2 .3 2 1.3 0 .6-.4 1.2-1 1.4L8 17.5"/><path d="m10 17 5.5-1.6a1.5 1.5 0 0 1 1.8 2.2L16 19l-6 2H2"/></svg>
+                      {%- when 'gift' -%}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>
+                      {%- when 'star' -%}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.8L20 10l-5 3.6L16.9 20 12 16.3 7.1 20 9 13.6 4 10l6.1-1.2z"/></svg>
+                    {%- endcase -%}
+                  {%- endif -%}
+                </span>
+                {{- block.settings.label | escape -}}
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+        {%- if s.subtitle != blank -%}
+          <div class="bsah__subtitle {{ s.t_subtitle }}">{{ s.subtitle }}</div>
+        {%- endif -%}
+        {%- if s.label != blank -%}
+        <div class="bsah__actions">
+          <a
+            class="{{ s.style_class }} {{ s.style_class }}--{{ section.id }}"
+            {% if s.link != blank %}
+              href="{{ s.link }}"
+            {% else %}
+              role="link"
+              aria-disabled="true"
+            {% endif %}
+          >
+            {{- s.label | escape -}}
+          </a>
+        </div>
+      {%- endif -%}
+        {%- if s.note != blank -%}
+          <div class="bsah__note {{ s.t_note }}">{{ s.note }}</div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .bsah__hero {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .bsah__hero-media {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .bsah__hero-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .bsah__hero-media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .bsah__hero-inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .bsah__hero-inner > * {
+    margin: 0;
+  }
+
+  .bsah__subtitle {
+    max-width: 640px;
+  }
+
+  .bsah__subtitle > *,
+  .bsah__note > * {
+    margin: 0;
+    color: inherit;
+  }
+
+  .bsah__highlights {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+    margin: 8px 0 4px;
+    padding: 0;
+  }
+
+  .bsah__highlight {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+  }
+
+  .bsah__highlight-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+    border-radius: 4px;
+    transition: transform 0.3s ease, border-color 0.3s ease;
+  }
+
+  .bsah__highlight:hover .bsah__highlight-icon {
+    border-color: currentColor;
+    transform: translateY(-3px);
+  }
+
+  .bsah__highlight-icon svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .bsah__highlight-icon img {
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+  }
+
+  .bsah__actions {
+    margin-block-start: 8px;
+  }
+
+  .bsah__note {
+    max-width: 640px;
+    opacity: 0.85;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bsah__highlight-icon,
+    .bsah__highlight:hover .bsah__highlight-icon {
+      transition: none;
+      transform: none;
+    }
+  }
+
+  @media screen and (min-width: 750px) {
+    .bsah__hero-inner {
+      gap: 16px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Page hero",
+  "tag": "section",
+  "class": "bold-stride-about-hero",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Title comes from the page."
+    },
+    {
+      "type": "header",
+      "content": "Title band"
+    },
+    {
+      "type": "color",
+      "id": "hero_bg",
+      "label": "Background color",
+      "default": "#26282E"
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_image",
+      "label": "Background image"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Image overlay color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Image overlay opacity",
+      "min": 0,
+      "max": 90,
+      "step": 5,
+      "unit": "%",
+      "default": 50
+    },
+    {
+      "type": "color",
+      "id": "lines_color",
+      "label": "Lines color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "lines_opacity",
+      "label": "Lines strength",
+      "min": 2,
+      "max": 30,
+      "step": 1,
+      "unit": "%",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "lines_width",
+      "label": "Lines area width",
+      "min": 20,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 50
+    },
+    {
+      "type": "checkbox",
+      "id": "lines_animate",
+      "label": "Animate lines",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "lines_speed",
+      "label": "Animation duration (higher = slower)",
+      "min": 10,
+      "max": 120,
+      "step": 5,
+      "unit": "s",
+      "default": 40,
+      "visible_if": "{{ section.settings.lines_animate }}"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "range",
+      "id": "hero_padding",
+      "label": "Band padding (desktop)",
+      "min": 24,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 88
+    },
+    {
+      "type": "range",
+      "id": "hero_padding_mobile",
+      "label": "Band padding (mobile)",
+      "min": 16,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 52
+    },
+    {
+      "type": "header",
+      "content": "Eyebrow"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text",
+      "default": "Our story",
+      "info": "Leave empty to hide."
+    },
+    {
+      "type": "select",
+      "id": "t_eyebrow",
+      "label": "Eyebrow typography preset",
+      "options": [
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "h5",
+          "label": "t:options.h5"
+        },
+        {
+          "value": "h6",
+          "label": "t:options.h6"
+        }
+      ],
+      "default": "h6",
+      "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "color",
+      "id": "c_eyebrow",
+      "label": "Eyebrow color",
+      "default": "{{ settings.color_palette.color3 }}"
+    },
+    {
+      "type": "header",
+      "content": "Title"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "info": "Leave empty to use the page title."
+    },
+    {
+      "type": "select",
+      "id": "t_title",
+      "label": "Title typography preset",
+      "options": [
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "h5",
+          "label": "t:options.h5"
+        },
+        {
+          "value": "h6",
+          "label": "t:options.h6"
+        }
+      ],
+      "default": "h2",
+      "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "color",
+      "id": "c_title",
+      "label": "Title color",
+      "default": "{{ settings.color_palette.background }}"
+    },
+    {
+      "type": "header",
+      "content": "Subtitle"
+    },
+    {
+      "type": "richtext",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "<p>Premium activewear made in Pakistan, built for comfort and made to move.</p>"
+    },
+    {
+      "type": "select",
+      "id": "t_subtitle",
+      "label": "Subtitle typography preset",
+      "options": [
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "h5",
+          "label": "t:options.h5"
+        },
+        {
+          "value": "h6",
+          "label": "t:options.h6"
+        }
+      ],
+      "default": "paragraph",
+      "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "color",
+      "id": "c_subtitle",
+      "label": "Subtitle color",
+      "default": "{{ settings.color_palette.background }}"
+    },
+    {
+      "type": "header",
+      "content": "Highlights"
+    },
+    {
+      "type": "paragraph",
+      "content": "Add Highlight blocks to show small icons with labels under the title."
+    },
+    {
+      "type": "select",
+      "id": "t_highlight",
+      "label": "Highlight typography preset",
+      "options": [
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "h5",
+          "label": "t:options.h5"
+        },
+        {
+          "value": "h6",
+          "label": "t:options.h6"
+        }
+      ],
+      "default": "h6",
+      "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "color",
+      "id": "c_highlight",
+      "label": "Highlight color",
+      "default": "{{ settings.color_palette.background }}"
+    },
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:settings.label",
+      "info": "Leave empty to hide."
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "t:settings.link"
+    },
+    {
+      "type": "select",
+      "id": "style_class",
+      "label": "t:settings.style",
+      "options": [
+        {
+          "value": "button",
+          "label": "t:options.primary"
+        },
+        {
+          "value": "button-secondary",
+          "label": "t:options.secondary"
+        },
+        {
+          "value": "button-unstyled",
+          "label": "t:options.link"
+        },
+        {
+          "value": "button-custom",
+          "label": "t:options.custom"
+        }
+      ],
+      "default": "button-custom",
+      "info": "t:info.edit_button_style_in_theme_settings"
+    },
+    {
+      "type": "color",
+      "id": "custom_button_background",
+      "label": "t:settings.background",
+      "default": "{{ settings.color_palette.color3 }}",
+      "alpha": true,
+      "visible_if": "{{ section.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "custom_button_text",
+      "label": "t:settings.text",
+      "default": "{{ settings.color_palette.background }}",
+      "alpha": true,
+      "visible_if": "{{ section.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "custom_button_border",
+      "label": "t:settings.borders",
+      "default": "{{ settings.color_palette.color3 }}",
+      "alpha": true,
+      "visible_if": "{{ section.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "custom_button_hover_background",
+      "label": "t:settings.hover_background",
+      "default": "{{ settings.color_palette.foreground }}",
+      "alpha": true,
+      "visible_if": "{{ section.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "custom_button_hover_text",
+      "label": "t:settings.hover_text",
+      "default": "{{ settings.color_palette.background }}",
+      "alpha": true,
+      "visible_if": "{{ section.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "custom_button_hover_border",
+      "label": "t:settings.hover_borders",
+      "default": "{{ settings.color_palette.foreground }}",
+      "alpha": true,
+      "visible_if": "{{ section.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "link_text_color",
+      "label": "t:settings.link_text_color",
+      "default": "#1C1E21",
+      "visible_if": "{{ section.settings.style_class == 'button-unstyled' }}"
+    },
+    {
+      "type": "header",
+      "content": "Small note"
+    },
+    {
+      "type": "richtext",
+      "id": "note",
+      "label": "Note",
+      "info": "Shown under the button. Leave empty to hide."
+    },
+    {
+      "type": "select",
+      "id": "t_note",
+      "label": "Note typography preset",
+      "options": [
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "h5",
+          "label": "t:options.h5"
+        },
+        {
+          "value": "h6",
+          "label": "t:options.h6"
+        }
+      ],
+      "default": "paragraph",
+      "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "color",
+      "id": "c_note",
+      "label": "Note color",
+      "default": "#D9D9D9"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Page hero"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "highlight",
+      "name": "Highlight",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "link",
+              "label": "Link"
+            },
+            {
+              "value": "share",
+              "label": "Share"
+            },
+            {
+              "value": "earn",
+              "label": "Earn"
+            },
+            {
+              "value": "gift",
+              "label": "Gift"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            }
+          ],
+          "default": "link"
+        },
+        {
+          "type": "image_picker",
+          "id": "custom_icon",
+          "label": "Custom icon",
+          "info": "Replaces the icon above."
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Join"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 6
+}
+{% endschema %}

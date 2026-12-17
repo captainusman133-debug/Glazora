@@ -1,0 +1,833 @@
+{%- comment -%}
+  Section contract.
+  Bold Stride care guide: header, a grid of care tip cards (blocks with an icon,
+  a Do / Avoid badge, title and text) and an optional closing note.
+  @example
+  <!-- templates/page.care-for-your-leggings.json, care tips -->
+{%- endcomment -%}
+
+{%- liquid
+  assign s = section.settings
+-%}
+
+{% render 'bold-stride-about-styles' %}
+
+<div
+  class="bsa bsct"
+  style="
+    --bsa-bg: {{ s.background_color }};
+    --bsa-eyebrow: {{ s.c_eyebrow }};
+    --bsa-heading: {{ s.c_heading }};
+    --bsa-accent: {{ s.c_accent }};
+    --bsa-text: {{ s.c_text }};
+    --bsa-pt: {{ s.padding_top }}px;
+    --bsa-pb: {{ s.padding_bottom }}px;
+    --bsa-pt-mobile: {{ s.padding_top_mobile }}px;
+    --bsa-pb-mobile: {{ s.padding_bottom_mobile }}px;
+    --bsct-card: {{ s.card_bg }};
+    --bsct-border: {{ s.card_border }};
+    --bsct-icon-bg: {{ s.icon_bg }};
+    --bsct-icon: {{ s.icon_color }};
+    --bsct-title: {{ s.c_card_title }};
+    --bsct-card-text: {{ s.c_card_text }};
+    --bsct-do: {{ s.do_color }};
+    --bsct-avoid: {{ s.avoid_color }};
+    --bsct-note-bg: {{ s.note_bg }};
+    --bsct-note: {{ s.c_note }};
+    --bsct-columns: {{ s.columns }};
+  "
+>
+  <div class="section section--page-width">
+    <div class="bsct__inner">
+      {% render 'bold-stride-about-heading', s: s, align: 'center' %}
+
+      {%- if section.blocks.size > 0 -%}
+        <ol class="bsct__grid list-unstyled" role="list">
+          {%- for block in section.blocks -%}
+            {%- assign b = block.settings -%}
+            <li
+              class="bsct__card bsa-reveal"
+              {{ block.shopify_attributes }}
+            >
+              <div class="bsct__top">
+                <span class="bsct__icon" aria-hidden="true">
+                  {%- if b.custom_icon != blank -%}
+                    {{ b.custom_icon | image_url: width: 96 | image_tag: width: 48, height: 48, loading: 'lazy', alt: '' }}
+                  {%- else -%}
+                  {%- case b.icon -%}
+                  {%- when 'cold' -%}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/><path d="M12 11v6M9.4 12.5l5.2 3M14.6 12.5l-5.2 3"/></svg>
+                  {%- when 'gentle' -%}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M4 7h16"/><circle cx="12" cy="14" r="4.5"/><path d="M9.5 14.5c1-.8 2-.8 3 0s2 .8 3 0"/><path d="M7 4.8h.01M10 4.8h.01"/></svg>
+                  {%- when 'no_bleach' -%}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="m8 10 8 8M16 10l-8 8"/></svg>
+                  {%- when 'air_dry' -%}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6.5a2 2 0 1 1 2.6 1.9c-.4.1-.6.5-.6.9V10"/><path d="M12 10 2.5 17.2c-.6.5-.3 1.3.5 1.3h18c.8 0 1.1-.8.5-1.3z"/></svg>
+                  {%- when 'no_iron' -%}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h17V14a6 6 0 0 0-6-6H7"/><path d="M3 18c0-4 1.5-7 5-8"/><path d="m4 3 17 18"/></svg>
+                  {%- when 'inside_out' -%}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>
+                  {%- when 'separate' -%}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="5"/><circle cx="16" cy="12" r="5" fill="currentColor" fill-opacity="0.35"/></svg>
+                    {%- else -%}
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></svg>
+                  {%- endcase -%}
+                  {%- endif -%}
+                </span>
+                {%- if b.tone == 'do' and s.do_label != blank -%}
+                  <span class="bsct__badge bsct__badge--do">{{ s.do_label | escape }}</span>
+                {%- elsif b.tone == 'avoid' and s.avoid_label != blank -%}
+                  <span class="bsct__badge bsct__badge--avoid">{{ s.avoid_label | escape }}</span>
+                {%- endif -%}
+              </div>
+              {%- if b.title != blank -%}
+                <h3 class="bsct__title {{ s.t_card_title }}">{{ b.title | escape }}</h3>
+              {%- endif -%}
+              {%- if b.text != blank -%}
+                <div class="bsct__text {{ s.t_card_text }}">{{ b.text }}</div>
+              {%- endif -%}
+              <span class="bsct__step" aria-hidden="true">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+            </li>
+          {%- endfor -%}
+        </ol>
+      {%- endif -%}
+
+      {%- if s.note != blank -%}
+        <div class="bsct__note bsa-reveal">
+          <span class="bsct__note-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></svg></span>
+          <div class="bsct__note-text {{ s.t_note }}">{{ s.note }}</div>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .bsct__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .bsct__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .bsct__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    padding: 22px 20px;
+    overflow: hidden;
+    border: 1px solid var(--bsct-border);
+    border-radius: 4px;
+    background: var(--bsct-card);
+    transition: translate 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+
+  /* translate (not transform) so the scroll reveal animation doesn't override the hover lift */
+  .bsct__card:hover {
+    border-color: var(--bsct-icon-bg);
+    box-shadow: 0 14px 30px -18px rgb(0 0 0 / 0.3);
+    translate: 0 -4px;
+  }
+
+  .bsct__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .bsct__icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 52px;
+    width: 52px;
+    height: 52px;
+    border-radius: 4px;
+    background: var(--bsct-icon-bg);
+    color: var(--bsct-icon);
+  }
+
+  .bsct__icon svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .bsct__icon img {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+  }
+
+  .bsct__badge {
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .bsct__badge--do {
+    background: color-mix(in srgb, var(--bsct-do) 14%, transparent);
+    color: var(--bsct-do);
+  }
+
+  .bsct__badge--avoid {
+    background: color-mix(in srgb, var(--bsct-avoid) 14%, transparent);
+    color: var(--bsct-avoid);
+  }
+
+  .bsct__title {
+    --color: var(--bsct-title);
+    margin: 0;
+    color: var(--bsct-title);
+    overflow-wrap: anywhere;
+  }
+
+  .bsct__text {
+    --color: var(--bsct-card-text);
+    color: var(--bsct-card-text);
+  }
+
+  .bsct__text > * {
+    margin: 0;
+    color: inherit;
+  }
+
+  .bsct__step {
+    position: absolute;
+    inset-block-end: -18px;
+    inset-inline-end: 8px;
+    color: var(--bsct-title);
+    font-size: 4.5rem;
+    font-weight: 800;
+    line-height: 1;
+    opacity: 0.05;
+    pointer-events: none;
+  }
+
+  .bsct__note {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    max-width: 860px;
+    margin-inline: auto;
+    padding: 20px 22px;
+    border-inline-start: 3px solid var(--bsa-accent);
+    border-radius: 4px;
+    background: var(--bsct-note-bg);
+  }
+
+  .bsct__note-icon {
+    flex: 0 0 22px;
+    color: var(--bsa-accent);
+  }
+
+  .bsct__note-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .bsct__note-text {
+    --color: var(--bsct-note);
+    color: var(--bsct-note);
+  }
+
+  .bsct__note-text > * {
+    margin: 0;
+    color: inherit;
+  }
+
+  @media screen and (min-width: 750px) {
+    .bsct__inner {
+      gap: 48px;
+    }
+
+    .bsct__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .bsct__card {
+      padding: 28px 24px;
+    }
+  }
+
+  @media screen and (min-width: 990px) {
+    .bsct__grid {
+      grid-template-columns: repeat(var(--bsct-columns), minmax(0, 1fr));
+      gap: 20px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bsct__card,
+    .bsct__card:hover {
+      transition: none;
+      translate: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Care tips",
+  "tag": "section",
+  "class": "bold-stride-care-tips",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Eyebrow"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text",
+      "default": "Legging care alert",
+      "info": "Leave empty to hide."
+    },
+    {
+      "type": "select",
+      "id": "t_eyebrow",
+      "label": "Eyebrow typography preset",
+      "options": [
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "h5",
+          "label": "t:options.h5"
+        },
+        {
+          "value": "h6",
+          "label": "t:options.h6"
+        }
+      ],
+      "default": "h6",
+      "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "color",
+      "id": "c_eyebrow",
+      "label": "Eyebrow color",
+      "default": "{{ settings.color_palette.color3 }}"
+    },
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "From Gym To <em>Wash</em>: Caring Made Easy!",
+      "info": "Make words italic to show them in the accent color."
+    },
+    {
+      "type": "select",
+      "id": "t_heading",
+      "label": "Heading typography preset",
+      "options": [
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "h5",
+          "label": "t:options.h5"
+        },
+        {
+          "value": "h6",
+          "label": "t:options.h6"
+        }
+      ],
+      "default": "h2",
+      "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "color",
+      "id": "c_heading",
+      "label": "Heading color",
+      "default": "{{ settings.color_palette.foreground }}"
+    },
+    {
+      "type": "color",
+      "id": "c_accent",
+      "label": "Accent color",
+      "default": "{{ settings.color_palette.color3 }}"
+    },
+    {
+      "type": "header",
+      "content": "Text"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Your Bold Stride leggings are made to keep you comfortable during workouts and daily wear. Follow these simple steps to make them last longer.</p>"
+    },
+    {
+      "type": "select",
+      "id": "t_text",
+      "label": "Text typography preset",
+      "options": [
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "h5",
+          "label": "t:options.h5"
+        },
+        {
+          "value": "h6",
+          "label": "t:options.h6"
+        }
+      ],
+      "default": "paragraph",
+      "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "color",
+      "id": "c_text",
+      "label": "Text color",
+      "default": "#4A4D52"
+    },
+    {
+      "type": "header",
+      "content": "Tip cards"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Columns (desktop)",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "t_card_title",
+      "label": "Card title typography preset",
+      "options": [
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "h5",
+          "label": "t:options.h5"
+        },
+        {
+          "value": "h6",
+          "label": "t:options.h6"
+        }
+      ],
+      "default": "h5",
+      "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "color",
+      "id": "c_card_title",
+      "label": "Card title color",
+      "default": "{{ settings.color_palette.foreground }}"
+    },
+    {
+      "type": "select",
+      "id": "t_card_text",
+      "label": "Card text typography preset",
+      "options": [
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "h5",
+          "label": "t:options.h5"
+        },
+        {
+          "value": "h6",
+          "label": "t:options.h6"
+        }
+      ],
+      "default": "paragraph",
+      "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "color",
+      "id": "c_card_text",
+      "label": "Card text color",
+      "default": "#4A4D52"
+    },
+    {
+      "type": "color",
+      "id": "card_bg",
+      "label": "Card background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "card_border",
+      "label": "Card border",
+      "default": "#E4E4E4"
+    },
+    {
+      "type": "color",
+      "id": "icon_bg",
+      "label": "Icon background",
+      "default": "{{ settings.color_palette.color3 }}"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon color",
+      "default": "{{ settings.color_palette.background }}"
+    },
+    {
+      "type": "text",
+      "id": "do_label",
+      "label": "\"Do\" badge text",
+      "default": "Do"
+    },
+    {
+      "type": "color",
+      "id": "do_color",
+      "label": "\"Do\" badge color",
+      "default": "#1E7B3F"
+    },
+    {
+      "type": "text",
+      "id": "avoid_label",
+      "label": "\"Avoid\" badge text",
+      "default": "Avoid"
+    },
+    {
+      "type": "color",
+      "id": "avoid_color",
+      "label": "\"Avoid\" badge color",
+      "default": "#B42318"
+    },
+    {
+      "type": "header",
+      "content": "Closing note"
+    },
+    {
+      "type": "richtext",
+      "id": "note",
+      "label": "Note",
+      "default": "<p>With a little care, your leggings will stay <strong>fresh, flexible, and durable</strong> for a long time.</p>",
+      "info": "Leave empty to hide."
+    },
+    {
+      "type": "select",
+      "id": "t_note",
+      "label": "Note typography preset",
+      "options": [
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "h5",
+          "label": "t:options.h5"
+        },
+        {
+          "value": "h6",
+          "label": "t:options.h6"
+        }
+      ],
+      "default": "paragraph",
+      "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "color",
+      "id": "c_note",
+      "label": "Note color",
+      "default": "{{ settings.color_palette.foreground }}"
+    },
+    {
+      "type": "color",
+      "id": "note_bg",
+      "label": "Note background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Section background",
+      "default": "#F7F7F5"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding (desktop)",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding (desktop)",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top padding (mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 52
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom padding (mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 52
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tip",
+      "name": "Care tip",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "cold",
+              "label": "Cold water"
+            },
+            {
+              "value": "gentle",
+              "label": "Gentle cycle"
+            },
+            {
+              "value": "no_bleach",
+              "label": "No bleach"
+            },
+            {
+              "value": "air_dry",
+              "label": "Air dry"
+            },
+            {
+              "value": "no_iron",
+              "label": "No ironing"
+            },
+            {
+              "value": "inside_out",
+              "label": "Inside out"
+            },
+            {
+              "value": "separate",
+              "label": "Separate colors"
+            },
+            {
+              "value": "sparkle",
+              "label": "Sparkle"
+            }
+          ],
+          "default": "cold"
+        },
+        {
+          "type": "image_picker",
+          "id": "custom_icon",
+          "label": "Custom icon",
+          "info": "Replaces the icon above."
+        },
+        {
+          "type": "select",
+          "id": "tone",
+          "label": "Badge",
+          "options": [
+            {
+              "value": "do",
+              "label": "Do"
+            },
+            {
+              "value": "avoid",
+              "label": "Avoid"
+            },
+            {
+              "value": "none",
+              "label": "None"
+            }
+          ],
+          "default": "do"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Wash in cold water"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Always wash them in cold water.</p>"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    {
+      "name": "Care tips",
+      "blocks": [
+        {
+          "type": "tip",
+          "settings": {
+            "icon": "cold",
+            "tone": "do",
+            "title": "Wash in cold water"
+          }
+        },
+        {
+          "type": "tip",
+          "settings": {
+            "icon": "no_bleach",
+            "tone": "avoid",
+            "title": "No bleach"
+          }
+        },
+        {
+          "type": "tip",
+          "settings": {
+            "icon": "air_dry",
+            "tone": "do",
+            "title": "Air dry"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

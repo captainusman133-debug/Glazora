@@ -1,0 +1,53 @@
+{%- doc -%}
+  Outputs class + style attributes for a Bold Stride Hero text element,
+  based on a typography preset or custom typography settings.
+
+  @param {object} settings - block.settings
+  @param {string} [prefix] - setting id prefix (e.g. 'title_'), blank for single-text blocks
+  @param {string} class - base class for the element
+{%- enddoc -%}
+
+{%- liquid
+  assign p = prefix | default: ''
+  assign k = p | append: 'type_preset'
+  assign preset = settings[k]
+
+  assign k = p | append: 'text_color'
+  assign color = settings[k]
+
+  if preset == 'custom'
+    assign k = p | append: 'font'
+    assign font = settings[k] | default: 'body'
+    assign k = p | append: 'font_weight'
+    assign weight = settings[k]
+    assign k = p | append: 'font_size'
+    assign size = settings[k]
+    assign k = p | append: 'font_size_mobile'
+    assign size_mobile = settings[k]
+    assign k = p | append: 'line_height'
+    assign line_height = settings[k] | default: '1.4'
+    assign k = p | append: 'letter_spacing'
+    assign letter_spacing = settings[k] | default: '0'
+    assign k = p | append: 'case'
+    assign text_case = settings[k] | default: 'none'
+
+    if weight == blank
+      assign weight = 'var(--font-' | append: font | append: '--weight)'
+    endif
+  endif
+-%}
+class="{{ class }} {% if preset == 'custom' %}bs-custom{% else %}{{ preset }}{% endif %}"
+{%- if preset == 'custom' or color != blank %}
+  style="
+    {%- if color != blank -%}--bs-color: {{ color }};{%- endif -%}
+    {%- if preset == 'custom' -%}
+      --bs-ff: var(--font-{{ font }}--family);
+      --bs-fw: {{ weight }};
+      --bs-lh: {{ line_height }};
+      --bs-ls: {{ letter_spacing }};
+      --bs-tt: {{ text_case }};
+      {%- if size != blank -%}--bs-fs: {{ size }};{%- endif -%}
+      {%- if size_mobile != blank -%}--bs-fs-mobile: {{ size_mobile }};{%- endif -%}
+    {%- endif -%}
+  "
+{%- endif -%}

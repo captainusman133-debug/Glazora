@@ -25,6 +25,8 @@ var(--font-
     var(--menu-font-sm--line-height); --menu-parent-font-color: var(--color-foreground-subdued);
     --menu-parent-active-font-color: var(--color-foreground);
 {% endcase %}
+{%- if settings.parent_link_color != blank %} --menu-parent-font-color: {{ settings.parent_link_color }};{% endif %}
+{%- if settings.parent_link_hover_color != blank %} --menu-parent-active-font-color: {{ settings.parent_link_hover_color }};{% endif %}
 --menu-child-font-family: var(--font-{{ settings.type_font_primary_link }}--family); --menu-child-font-style:var(--font-
 {{- settings.type_font_primary_link -}}
 --style); --menu-child-font-weight: var(--font-
@@ -42,3 +44,5 @@ var(--font-
     --menu-child-font-size: var(--menu-font-xl--size); --menu-child-font-line-height: var(--menu-font-xl--line-height);
     --menu-child-font-color: var(--color-foreground); --menu-child-active-font-color: var(--color-foreground-subdued);
 {% endcase %}
+{%- if settings.submenu_link_color != blank %} --menu-child-font-color: {{ settings.submenu_link_color }};{% endif %}
+{%- if settings.submenu_link_hover_color != blank %} --menu-child-active-font-color: {{ settings.submenu_link_hover_color }};{% endif -%}

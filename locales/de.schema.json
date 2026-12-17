@@ -9,6 +9,8 @@
  */
 {
   "names": {
+    "mega_menu_card": "Mega menu card",
+    "mega_menu_products": "Mega menu products",
     "404": "404",
     "custom_section": "Benutzerdefinierter Abschnitt",
     "icon": "Symbol",
@@ -171,6 +173,14 @@
     "disclosures": "Pflichtangaben"
   },
   "settings": {
+    "parent_link_color": "Heading link color",
+    "submenu_link_color": "Submenu link color",
+    "submenu_link_hover_color": "Submenu link hover color",
+    "menu_link_hover_color": "Menu link hover color",
+    "parent_link_hover_color": "Heading link hover color",
+    "menu_handle": "Menu handle",
+    "fallback_collection": "Fallback collection",
+    "description": "Description",
     "autoplay": "Autoplay",
     "background": "Hintergrund",
     "border_radius": "Eckenradius",
@@ -588,6 +598,7 @@
     "show_physical_stores": "Physische Geschäfte anzeigen"
   },
   "options": {
+    "same_as_desktop": "Same as desktop",
     "apple": "Apfel",
     "arrow": "Pfeil",
     "banana": "Banane",
@@ -748,6 +759,7 @@
     "extra_small": "Sehr klein",
     "featured_collections": "Vorgestellte Kollektionen",
     "featured_products": "Vorgestellte Produkte",
+    "collection_products": "Collection products on hover",
     "font_primary": "Primär",
     "font_secondary": "Sekundär",
     "font_tertiary": "Tertiär",
@@ -870,6 +882,10 @@
     "direction_top_start": "Oben links"
   },
   "content": {
+    "card_1": "Card 1",
+    "card_2": "Card 2",
+    "card_3": "Card 3",
+    "header_button_desktop_only": "Shown on desktop only. Uses the primary button style.",
     "background_video": "Hintergrundvideo",
     "describe_the_video_for": "Beschreibe das Video für Kunden, die Bildschirmlesegeräte benutzen. [Mehr Informationen](https://help.shopify.com/manual/online-store/themes/theme-structure/theme-features#video-block)",
     "width_is_automatically_optimized": "Die Breite wird für Mobilgeräte automatisch optimiert.",
@@ -1093,6 +1109,11 @@
     "disclosures": "Pflichtangaben"
   },
   "info": {
+    "menu_hover_color_default": "Leave empty to use the default hover style",
+    "mega_menu_card_menu_handle": "Top-level menu link these cards belong to, e.g. shop for the Shop link.",
+    "mega_menu_products_menu_handle": "Top-level menu link that should show this collection first, e.g. men for the Men link. Child links keep showing their own collection.",
+    "mega_menu_fallback_collection": "Shown when a menu link doesn't lead to a collection with products.",
+    "button_hover_color_auto": "Leave empty to generate automatically",
     "video_alt_text": "Beschreibe das Video für Benutzer von Hilfstechnologien",
     "video_autoplay": "Videos werden standardmäßig stummgeschaltet",
     "video_external": "Verwende eine YouTube- oder Vimeo-URL",

@@ -1,0 +1,123 @@
+{% doc %}
+  One size chart (heading, labels and measurements table) inside the size guide
+  popup. Styles are owned by blocks/size-chart.liquid.
+
+  @param {object} size_chart - Size chart metaobject
+  @param {string} title_id - Unique id for the chart heading
+  @param {string} [eyebrow] - Small text above the heading
+  @param {string} [table_label] - Label above the table
+  @param {string} [unit_label] - Measurement unit badge
+
+  @example
+  {% render 'size-chart-table', size_chart: chart, title_id: 'sg-title-1', unit_label: 'INCHES' %}
+{% enddoc %}
+
+{% liquid
+  assign col1 = size_chart.block_1_value.value
+  assign col2 = size_chart.block_2_value.value
+  assign col3 = size_chart.block_3_value.value
+  assign col4 = size_chart.block_4_value.value
+  assign col5 = size_chart.block_5_value.value
+%}
+
+<div class="sg-chart">
+  <!-- Dynamic Metaobject Heading -->
+  <div class="sg-title-wrap">
+    {% if eyebrow != blank %}
+      <span class="sg-eyebrow">
+        {{ eyebrow | escape }}
+      </span>
+    {% endif %}
+
+    <h2 id="{{ title_id }}">
+      {{ size_chart.chart_heaading.value | escape }}
+    </h2>
+  </div>
+
+  <!-- Table Label -->
+  <div class="sg-heading-bottom">
+    <span>{{ table_label | escape }}</span>
+
+    <span class="sg-unit">
+      {{ unit_label | escape }}
+    </span>
+  </div>
+
+  <!-- Measurements Table -->
+  <div
+    class="sg-table-wrap"
+    tabindex="0"
+    role="region"
+    aria-label="{{ size_chart.chart_heaading.value | escape }} size measurements. Scroll horizontally on small screens"
+  >
+    <table class="sg-table">
+
+      <thead>
+        <tr>
+          {% if size_chart.block_1_heading.value != blank %}
+            <th>{{ size_chart.block_1_heading.value | escape }}</th>
+          {% endif %}
+
+          {% if size_chart.block_2_heading.value != blank %}
+            <th>{{ size_chart.block_2_heading.value | escape }}</th>
+          {% endif %}
+
+          {% if size_chart.block_3_heading.value != blank %}
+            <th>{{ size_chart.block_3_heading.value | escape }}</th>
+          {% endif %}
+
+          {% if size_chart.block_4_heading.value != blank %}
+            <th>{{ size_chart.block_4_heading.value | escape }}</th>
+          {% endif %}
+
+          {% if size_chart.block_5_heading.value != blank %}
+            <th>{{ size_chart.block_5_heading.value | escape }}</th>
+          {% endif %}
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for value1 in col1 %}
+          {% assign row_index = forloop.index0 %}
+
+          <tr>
+            {% if size_chart.block_1_heading.value != blank %}
+              <td class="sg-size-cell">
+                <strong>{{ value1 | escape }}</strong>
+              </td>
+            {% endif %}
+
+            {% if size_chart.block_2_heading.value != blank %}
+              {% assign cell2 = col2[row_index] %}
+              <td>
+                {{ cell2 | escape }}
+              </td>
+            {% endif %}
+
+            {% if size_chart.block_3_heading.value != blank %}
+              {% assign cell3 = col3[row_index] %}
+              <td>
+                {{ cell3 | escape }}
+              </td>
+            {% endif %}
+
+            {% if size_chart.block_4_heading.value != blank %}
+              {% assign cell4 = col4[row_index] %}
+              <td>
+                {{ cell4 | escape }}
+              </td>
+            {% endif %}
+
+            {% if size_chart.block_5_heading.value != blank %}
+              {% assign cell5 = col5[row_index] %}
+              <td>
+                {{ cell5 | escape }}
+              </td>
+            {% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+
+    </table>
+  </div>
+</div>

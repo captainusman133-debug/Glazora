@@ -222,9 +222,15 @@
       endif
 
       capture constrained_gallery_extra_height
-        echo 'clamp(44px, 7vw, var(--thumbnail-width)) / ('
-        echo tallest_thumbnail_ratio
-        echo ') + var(--slideshow-thumbnails-padding-block, var(--padding-sm)) * 2 + var(--padding-block-start, 0px)'
+        if block_settings.thumbnail_height > 0
+          echo block_settings.thumbnail_height
+          echo 'px'
+        else
+          echo 'clamp(44px, 10vw, var(--thumbnail-width)) / ('
+          echo tallest_thumbnail_ratio
+          echo ')'
+        endif
+        echo ' + var(--slideshow-thumbnails-padding-block, var(--padding-sm)) * 2 + var(--padding-block-start, 0px)'
       endcapture
     endif
   endif
@@ -412,7 +418,7 @@
         media-gallery--constrain-with-thumbnails
       {% endif %}
     "
-    style="{% render 'spacing-style', settings: block_settings %} --thumbnail-width: {{ block_settings.thumbnail_width }}px; --media-radius: {{ block_settings.media_radius }}px;{% if icons_style contains 'large' %} --slideshow-icon-padding: 0px;{% endif %}--image-gap: {{ block_settings.image_gap }}px;{% unless block_settings.aspect_ratio == 'adapt' %} --gallery-aspect-ratio: {{ block_settings.aspect_ratio }};{% endunless %}{% if constrained_gallery_extra_height != blank %} --constrained-gallery-extra-height: calc({{ constrained_gallery_extra_height }});{% endif %}"
+    style="{% render 'spacing-style', settings: block_settings %} --thumbnail-width: {{ block_settings.thumbnail_width }}px;{% if block_settings.thumbnail_height > 0 %} --thumbnail-height: {{ block_settings.thumbnail_height }}px; --thumbnail-aspect: auto;{% endif %} --media-radius: {{ block_settings.media_radius }}px;{% if icons_style contains 'large' %} --slideshow-icon-padding: 0px;{% endif %}--image-gap: {{ block_settings.image_gap }}px;{% unless block_settings.aspect_ratio == 'adapt' %} --gallery-aspect-ratio: {{ block_settings.aspect_ratio }};{% endunless %}{% if constrained_gallery_extra_height != blank %} --constrained-gallery-extra-height: calc({{ constrained_gallery_extra_height }});{% endif %}"
     data-presentation="{{ media_presentation }}"
     {{ block_shopify_attributes }}
   >
@@ -492,7 +498,7 @@
 
     {% if render_slideshow_arrows %}
       {% capture slideshow_arrows %}
-        {% render 'slideshow-arrows', class: 'mobile:hidden', icon_style: icons_style %}
+        {% render 'slideshow-arrows', class: 'mobile:hidden', icon_style: icons_style, icon_shape: block_settings.icons_shape %}
       {% endcapture %}
     {% endif %}
 
@@ -956,12 +962,11 @@
   /* Mobile thumbnails styling */
   @media screen and (max-width: 749px) {
     .media-gallery__mobile-controls[thumbnails] {
-      --thumbnail-width: 44px;
+      --thumbnail-width: 70px;
     }
 
-    .media-gallery__mobile-controls[thumbnails] .slideshow-controls__thumbnail {
-      width: var(--thumbnail-width);
-      height: auto;
+    .media-gallery__mobile-controls[thumbnails] .slideshow-controls__thumbnails-container {
+      justify-content: flex-start;
     }
   }
 
@@ -1083,7 +1088,7 @@
     }
   }
 
-  @media screen and (min-width: 750px) {
+  @media screen and (min-width: 1200px) {
     .media-gallery--carousel slideshow-component:has(slideshow-controls[thumbnails]) {
       &:has(slideshow-controls[pagination-position='right']) {
         display: grid;
@@ -1109,13 +1114,54 @@
 
   .media-gallery--carousel slideshow-arrows .slideshow-control {
     padding-inline: 0 var(--padding-md);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  /* Show arrows only while the media is hovered (or an arrow has keyboard focus) */
+  .media-gallery--carousel:hover slideshow-arrows .slideshow-control,
+  .media-gallery--carousel slideshow-arrows:focus-within .slideshow-control {
     opacity: 1;
+  }
+
+  /* Touch screens can't hover, so keep arrows visible there */
+  @media (hover: none) {
+    .media-gallery--carousel slideshow-arrows .slideshow-control {
+      opacity: 1;
+    }
   }
 
   /* The end-side padding reads as edge spacing only through the previous control's
      flip-x mirror; RTL swaps which control is mirrored, so swap the padding side too */
   [dir='rtl'] .media-gallery--carousel slideshow-arrows .slideshow-control {
     padding-inline: var(--padding-md) 0;
+  }
+
+  /* Arrows with a background: keep the icon centred and use margin for edge spacing */
+  /* flip-x only mirrors visually, so set the outer margin per arrow; logical margins also cover RTL */
+  .media-gallery--carousel slideshow-arrows .slideshow-control:is(
+      .slideshow-control--shape-square,
+      .slideshow-control--shape-circle
+    ) {
+    padding-inline: 0;
+  }
+
+  .media-gallery--carousel slideshow-arrows .slideshow-control--previous:is(
+      .slideshow-control--shape-square,
+      .slideshow-control--shape-circle
+    ) {
+    margin-inline: var(--padding-md) 0;
+  }
+
+  .media-gallery--carousel slideshow-arrows .slideshow-control--next:is(
+      .slideshow-control--shape-square,
+      .slideshow-control--shape-circle
+    ) {
+    margin-inline: 0 var(--padding-md);
+  }
+
+  .media-gallery--carousel slideshow-arrows .slideshow-control--shape-square {
+    border-radius: 4px;
   }
 
   @media screen and (max-width: 749px) {

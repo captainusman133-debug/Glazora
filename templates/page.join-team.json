@@ -1,0 +1,341 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "bold-stride-about-hero",
+      "blocks": {
+        "join": {
+          "type": "highlight",
+          "settings": {
+            "icon": "link",
+            "label": "Join"
+          }
+        },
+        "share": {
+          "type": "highlight",
+          "settings": {
+            "icon": "share",
+            "label": "Share"
+          }
+        },
+        "earn": {
+          "type": "highlight",
+          "settings": {
+            "icon": "earn",
+            "label": "Earn"
+          }
+        }
+      },
+      "block_order": [
+        "join",
+        "share",
+        "earn"
+      ],
+      "settings": {
+        "hero_bg": "{{ settings.color_palette.color1 }}",
+        "overlay_color": "#000000",
+        "overlay_opacity": 50,
+        "lines_color": "#ffffff",
+        "lines_opacity": 8,
+        "lines_width": 50,
+        "lines_animate": true,
+        "lines_speed": 40,
+        "alignment": "left",
+        "hero_padding": 88,
+        "hero_padding_mobile": 52,
+        "eyebrow": "Ambassador program",
+        "t_eyebrow": "h6",
+        "c_eyebrow": "{{ settings.color_palette.color3 }}",
+        "title": "",
+        "t_title": "h2",
+        "c_title": "{{ settings.color_palette.background }}",
+        "subtitle": "<p>Join the Bold Stride family and earn cash by sharing your favorite styles on social.</p>",
+        "t_subtitle": "paragraph",
+        "c_subtitle": "{{ settings.color_palette.background }}",
+        "t_highlight": "h6",
+        "c_highlight": "{{ settings.color_palette.background }}",
+        "label": "Apply now",
+        "link": "",
+        "style_class": "button-custom",
+        "custom_button_background": "{{ settings.color_palette.background }}",
+        "custom_button_text": "{{ settings.color_palette.foreground }}",
+        "custom_button_border": "{{ settings.color_palette.background }}",
+        "custom_button_hover_background": "rgba(0,0,0,0)",
+        "custom_button_hover_text": "{{ settings.color_palette.background }}",
+        "custom_button_hover_border": "{{ settings.color_palette.background }}",
+        "link_text_color": "#1c1e21",
+        "note": "<p>You must have either a Reel, TikTok or Instagram account to be considered.</p>",
+        "t_note": "paragraph",
+        "c_note": "#d9d9d9"
+      }
+    },
+    "steps": {
+      "type": "bold-stride-steps",
+      "blocks": {
+        "apply": {
+          "type": "step",
+          "settings": {
+            "title": "Apply",
+            "text": "<p>Fill out a quick application and we'll notify you via email once approved.</p>"
+          }
+        },
+        "share": {
+          "type": "step",
+          "settings": {
+            "title": "Share",
+            "text": "<p>Use your personalised ambassador link to share looks on social.</p>"
+          }
+        },
+        "paid": {
+          "type": "step",
+          "settings": {
+            "title": "Get Paid",
+            "text": "<p>Earn uncapped commission for every sale you refer!</p>"
+          }
+        }
+      },
+      "block_order": [
+        "apply",
+        "share",
+        "paid"
+      ],
+      "settings": {
+        "eyebrow": "How it works",
+        "t_eyebrow": "h6",
+        "c_eyebrow": "{{ settings.color_palette.foreground }}",
+        "heading": "Three Steps To <em>Start Earning</em>",
+        "t_heading": "h3",
+        "c_heading": "{{ settings.color_palette.foreground }}",
+        "c_accent": "{{ settings.color_palette.color3 }}",
+        "text": "",
+        "t_text": "paragraph",
+        "c_text": "{{ settings.color_palette.foreground }}",
+        "image_ratio": "portrait",
+        "overlay_color": "#000000",
+        "overlay_opacity": 85,
+        "step_label": "Step",
+        "c_step": "{{ settings.color_palette.color3 }}",
+        "t_card_title": "h4",
+        "c_card_title": "{{ settings.color_palette.background }}",
+        "t_card_text": "paragraph",
+        "c_card_text": "{{ settings.color_palette.background }}",
+        "label": "",
+        "link": "",
+        "style_class": "button-custom",
+        "custom_button_background": "{{ settings.color_palette.color3 }}",
+        "custom_button_text": "{{ settings.color_palette.background }}",
+        "custom_button_border": "{{ settings.color_palette.color3 }}",
+        "custom_button_hover_background": "{{ settings.color_palette.foreground }}",
+        "custom_button_hover_text": "{{ settings.color_palette.background }}",
+        "custom_button_hover_border": "{{ settings.color_palette.foreground }}",
+        "link_text_color": "#1c1e21",
+        "background_color": "{{ settings.color_palette.background }}",
+        "padding_top": 80,
+        "padding_bottom": 80,
+        "padding_top_mobile": 52,
+        "padding_bottom_mobile": 52
+      }
+    },
+    "values": {
+      "type": "bold-stride-about-values",
+      "blocks": {
+        "value_1": {
+          "type": "value",
+          "settings": {
+            "icon": "community",
+            "title": "Community First",
+            "text": ""
+          }
+        },
+        "value_2": {
+          "type": "value",
+          "settings": {
+            "icon": "award",
+            "title": "Excellence In Performance",
+            "text": ""
+          }
+        },
+        "value_3": {
+          "type": "value",
+          "settings": {
+            "icon": "innovation",
+            "title": "Innovation & Growth",
+            "text": ""
+          }
+        },
+        "value_4": {
+          "type": "value",
+          "settings": {
+            "icon": "heart",
+            "title": "Passion For Wellness",
+            "text": ""
+          }
+        },
+        "value_5": {
+          "type": "value",
+          "settings": {
+            "icon": "shield",
+            "title": "Trust & Integrity",
+            "text": ""
+          }
+        },
+        "value_6": {
+          "type": "value",
+          "settings": {
+            "icon": "stride",
+            "title": "Empower Every Stride",
+            "text": ""
+          }
+        },
+        "value_7": {
+          "type": "value",
+          "settings": {
+            "icon": "style",
+            "title": "Creativity & Style",
+            "text": ""
+          }
+        },
+        "value_8": {
+          "type": "value",
+          "settings": {
+            "icon": "vision",
+            "title": "Vision For The Future",
+            "text": ""
+          }
+        }
+      },
+      "block_order": [
+        "value_1",
+        "value_2",
+        "value_3",
+        "value_4",
+        "value_5",
+        "value_6",
+        "value_7",
+        "value_8"
+      ],
+      "settings": {
+        "eyebrow": "Our promise",
+        "t_eyebrow": "h6",
+        "c_eyebrow": "{{ settings.color_palette.foreground }}",
+        "heading": "Our <em>Core</em> Values",
+        "t_heading": "h3",
+        "c_heading": "{{ settings.color_palette.foreground }}",
+        "c_accent": "{{ settings.color_palette.color3 }}",
+        "text": "<p>At Bold Stride, we are more than activewear — we are a movement. Our customers share our passion for progress, embodying strength, and style. To stay part of our journey, we invite you to experience our latest collections, refresh your gear every season, and stride forward with us — boldly, together.</p>",
+        "t_text": "paragraph",
+        "c_text": "{{ settings.color_palette.foreground }}",
+        "columns": 4,
+        "show_numbers": true,
+        "t_card_title": "h6",
+        "c_card_title": "{{ settings.color_palette.foreground }}",
+        "t_card_text": "paragraph",
+        "c_card_text": "{{ settings.color_palette.foreground }}",
+        "card_bg": "{{ settings.color_palette.background }}",
+        "card_border": "#e4e4e4",
+        "icon_bg": "{{ settings.color_palette.color1 }}",
+        "icon_color": "{{ settings.color_palette.background }}",
+        "label": "Join now",
+        "link": "/account/register",
+        "style_class": "button-custom",
+        "custom_button_background": "{{ settings.color_palette.foreground }}",
+        "custom_button_text": "{{ settings.color_palette.background }}",
+        "custom_button_border": "{{ settings.color_palette.foreground }}",
+        "custom_button_hover_background": "{{ settings.color_palette.background }}",
+        "custom_button_hover_text": "{{ settings.color_palette.foreground }}",
+        "custom_button_hover_border": "{{ settings.color_palette.foreground }}",
+        "link_text_color": "#1c1e21",
+        "background_color": "#f7f7f5",
+        "padding_top": 80,
+        "padding_bottom": 80,
+        "padding_top_mobile": 52,
+        "padding_bottom_mobile": 52
+      }
+    },
+    "perks": {
+      "type": "bold-stride-about-values",
+      "blocks": {
+        "perk_1": {
+          "type": "value",
+          "settings": {
+            "icon": "crown",
+            "title": "VIP Access to Launches",
+            "text": "<p>Gain early access and exclusive behind the scenes to new arrivals prior to launch.</p>"
+          }
+        },
+        "perk_2": {
+          "type": "value",
+          "settings": {
+            "icon": "gift",
+            "title": "Perks",
+            "text": "<p>An exclusive discount.</p>"
+          }
+        },
+        "perk_3": {
+          "type": "value",
+          "settings": {
+            "icon": "chart",
+            "title": "Exclusive Membership Benefits",
+            "text": "<p>Access to private social groups, news on meet ups, and more!</p>"
+          }
+        }
+      },
+      "block_order": [
+        "perk_1",
+        "perk_2",
+        "perk_3"
+      ],
+      "settings": {
+        "eyebrow": "Ambassador perks",
+        "t_eyebrow": "h6",
+        "c_eyebrow": "{{ settings.color_palette.foreground }}",
+        "heading": "Apply Now & <em>Get Even More!</em>",
+        "t_heading": "h2",
+        "c_heading": "{{ settings.color_palette.foreground }}",
+        "c_accent": "{{ settings.color_palette.color3 }}",
+        "text": "",
+        "t_text": "paragraph",
+        "c_text": "{{ settings.color_palette.foreground }}",
+        "columns": 3,
+        "show_numbers": false,
+        "t_card_title": "h5",
+        "c_card_title": "{{ settings.color_palette.foreground }}",
+        "t_card_text": "paragraph",
+        "c_card_text": "{{ settings.color_palette.foreground }}",
+        "card_bg": "#ffffff",
+        "card_border": "#e4e4e4",
+        "icon_bg": "{{ settings.color_palette.color1 }}",
+        "icon_color": "{{ settings.color_palette.background }}",
+        "label": "Apply now",
+        "link": "",
+        "style_class": "button-custom",
+        "custom_button_background": "{{ settings.color_palette.foreground }}",
+        "custom_button_text": "{{ settings.color_palette.background }}",
+        "custom_button_border": "{{ settings.color_palette.foreground }}",
+        "custom_button_hover_background": "{{ settings.color_palette.background }}",
+        "custom_button_hover_text": "{{ settings.color_palette.foreground }}",
+        "custom_button_hover_border": "{{ settings.color_palette.foreground }}",
+        "link_text_color": "#1c1e21",
+        "background_color": "#ffffff",
+        "padding_top": 80,
+        "padding_bottom": 80,
+        "padding_top_mobile": 52,
+        "padding_bottom_mobile": 52
+      }
+    }
+  },
+  "order": [ 
+    "hero",
+    "steps",
+    "values",
+    "perks"
+  ]
+}

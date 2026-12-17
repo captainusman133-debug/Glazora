@@ -181,6 +181,9 @@
   }
 {% endstylesheet %}
 
+{%- assign carousel_icon_scope = '#shopify-section-' | append: section.id -%}
+{% render 'carousel-icon-colors', settings: section.settings, scope: carousel_icon_scope %}
+
 {% schema %}
 {
   "name": "t:names.slideshow",
@@ -191,7 +194,10 @@
     }
   ],
   "disabled_on": {
-    "groups": ["header", "footer"]
+    "groups": [
+      "header",
+      "footer"
+    ]
   },
   "settings": [
     {
@@ -253,7 +259,7 @@
       "max": 50,
       "step": 1,
       "unit": "px",
-      "default": 0,
+      "default": 4,
       "visible_if": "{{ section.settings.display_mode == 'with_hints' or section.settings.display_mode == 'full_frame' and section.settings.section_width == 'page-width' }}"
     },
     {
@@ -355,6 +361,8 @@
       "default": "none",
       "visible_if": "{{ section.settings.icons_style != 'none' }}"
     },
+    {"type": "color", "id": "icons_color", "label": "Icon color", "visible_if": "{{ section.settings.icons_style != 'none' }}"},
+    {"type": "color", "id": "icons_background_color", "label": "Icon background color", "visible_if": "{{ section.settings.icons_style != 'none' }}"},
     {
       "type": "select",
       "id": "slideshow_controls_style",
@@ -455,7 +463,11 @@
               }
             }
           },
-          "block_order": ["heading", "text", "button"]
+          "block_order": [
+            "heading",
+            "text",
+            "button"
+          ]
         },
         "slide_2": {
           "type": "_slide",
@@ -489,10 +501,17 @@
               }
             }
           },
-          "block_order": ["heading", "text", "button"]
+          "block_order": [
+            "heading",
+            "text",
+            "button"
+          ]
         }
       },
-      "block_order": ["slide_1", "slide_2"]
+      "block_order": [
+        "slide_1",
+        "slide_2"
+      ]
     },
     {
       "name": "t:names.slideshow_inset",
@@ -530,7 +549,11 @@
               }
             }
           },
-          "block_order": ["heading", "text", "button"]
+          "block_order": [
+            "heading",
+            "text",
+            "button"
+          ]
         },
         "slide_2": {
           "type": "_slide",
@@ -564,14 +587,21 @@
               }
             }
           },
-          "block_order": ["heading", "text", "button"]
+          "block_order": [
+            "heading",
+            "text",
+            "button"
+          ]
         }
       },
-      "block_order": ["slide_1", "slide_2"],
+      "block_order": [
+        "slide_1",
+        "slide_2"
+      ],
       "settings": {
         "display_mode": "with_hints",
         "slideshow_gap": 18,
-        "corner_radius": 20,
+        "corner_radius": 4,
         "slide_height": "medium",
         "content_position": "below-media",
         "icons_style": "arrows_large",

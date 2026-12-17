@@ -2,9 +2,21 @@
 
 {% assign product = closest.product %}
 
+{% liquid
+  # Bundle offer: product metafield custom.buy_now_bundle (see blocks/product-bundle.liquid)
+  assign show_bundle_badge = false
+  if product.metafields.custom.buy_now_bundle.value == true and settings.badge_bundle_text != blank
+    assign show_bundle_badge = true
+  endif
+  assign show_status_badge = false
+  if product.available == false or product.compare_at_price > product.price
+    assign show_status_badge = true
+  endif
+%}
+
 {% capture children %}
   {% unless product == blank %}
-    {%- if product.available == false or product.compare_at_price > product.price -%}
+    {%- if show_status_badge or show_bundle_badge -%}
       <div
         class="product-badges product-badges--{{ settings.badge_position }}"
         style="
@@ -12,18 +24,25 @@
             --badge-font-family: var(--font-{{ settings.badge_font_family }}--family); --badge-font-weight: var(--font-{{ settings.badge_font_family }}--weight); --badge-text-transform: {{ settings.badge_text_transform }};
         "
       >
-        <div
-          class="
-            product-badges__badge product-badges__badge--rectangle
-            {% if product.available == false %} color-custom-badge-sold-out{% elsif product.compare_at_price > product.price %} color-custom-badge-sale{% endif %}
-          "
-        >
-          {%- if product.available == false -%}
-            {{ 'content.product_badge_sold_out' | t }}
-          {%- elsif product.compare_at_price > product.price -%}
-            {{ 'content.product_badge_sale' | t }}
-          {%- endif -%}
-        </div>
+        {%- if show_status_badge -%}
+          <div
+            class="
+              product-badges__badge product-badges__badge--rectangle
+              {% if product.available == false %} color-custom-badge-sold-out{% elsif product.compare_at_price > product.price %} color-custom-badge-sale{% endif %}
+            "
+          >
+            {%- if product.available == false -%}
+              {{ 'content.product_badge_sold_out' | t }}
+            {%- elsif product.compare_at_price > product.price -%}
+              {{ 'content.product_badge_sale' | t }}
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+        {%- if show_bundle_badge -%}
+          <div class="product-badges__badge product-badges__badge--rectangle color-custom-badge-bundle">
+            {{- settings.badge_bundle_text | escape -}}
+          </div>
+        {%- endif -%}
       </div>
     {%- endif -%}
     {% if product.available and settings.quick_add or settings.mobile_quick_add %}
@@ -137,7 +156,7 @@
       "max": 100,
       "step": 1,
       "unit": "px",
-      "default": 0
+      "default": 4
     },
     {
       "type": "header",

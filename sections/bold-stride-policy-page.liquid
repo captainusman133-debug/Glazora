@@ -1,0 +1,544 @@
+{%- comment -%}
+  Bold Stride policy page — for Return Policy, Privacy Policy, Terms of Service
+  (and any other text page). Title band with background on top, then the page
+  content at full page width. Every heading inside the page content is turned
+  into an <h3> and styled with the "Content headings" typography settings.
+{%- endcomment -%}
+
+{%- liquid
+  assign sid = section.id
+  assign s = section.settings
+  assign title = page.title | default: 'Policy'
+  assign hp = s.t_heading
+
+  case s.alignment
+    when 'center'
+      assign align_items = 'center'
+    when 'right'
+      assign align_items = 'flex-end'
+    else
+      assign align_items = 'flex-start'
+  endcase
+-%}
+
+{% render 'button-custom-styles', block_settings: s, block_id: sid %}
+
+{% style %}
+  .bspp-{{ sid }} {
+    background: {{ s.background_color }};
+    padding-block-end: {{ s.padding_bottom_mobile }}px;
+  }
+
+  /* ---------- Title band ---------- */
+  .bspp-{{ sid }} .bspp__hero {
+    position: relative;
+    overflow: hidden;
+    background: {{ s.hero_bg }};
+  }
+  .bspp-{{ sid }} .bspp__hero-media {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+  .bspp-{{ sid }} .bspp__hero-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .bspp-{{ sid }} .bspp__hero-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: {{ s.overlay_color }};
+    opacity: {{ s.overlay_opacity | divided_by: 100.0 }};
+  }
+
+  .bspp-{{ sid }} .bspp__hero-inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: {{ align_items }};
+    text-align: {{ s.alignment }};
+    gap: 12px;
+    padding-block: {{ s.hero_padding_mobile }}px;
+  }
+  .bspp-{{ sid }} .bspp__hero-inner > * { margin: 0; }
+  .bspp-{{ sid }} .bspp__eyebrow { color: {{ s.c_eyebrow }}; }
+  .bspp-{{ sid }} .bspp__title { color: {{ s.c_title }}; }
+  .bspp-{{ sid }} .bspp__subtitle {
+    color: {{ s.c_subtitle }};
+    max-width: 640px;
+  }
+  .bspp-{{ sid }} .bspp__subtitle > * { margin: 0; color: inherit; }
+  .bspp-{{ sid }} .bspp__meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    color: {{ s.c_meta }};
+  }
+
+  /* ---------- Content ---------- */
+  .bspp-{{ sid }} .bspp__body {
+    padding-block-start: {{ s.content_gap_mobile }}px;
+  }
+  .bspp-{{ sid }} .bspp__card {
+    {%- if s.content_card %}
+      background: {{ s.card_bg }};
+      border: 1px solid {{ s.card_border }};
+      border-radius: 4px;
+      padding: 24px 20px;
+    {%- endif %}
+  }
+  .bspp-{{ sid }} .bspp__content { color: {{ s.c_text }}; }
+  .bspp-{{ sid }} .bspp__content :is(p, li, td, th) { color: {{ s.c_text }}; }
+  .bspp-{{ sid }} .bspp__content a { color: {{ s.c_link }}; }
+  .bspp-{{ sid }} .bspp__content p { margin-block: 0 14px; }
+  .bspp-{{ sid }} .bspp__content :is(ul, ol) li { margin-block-end: 6px; }
+  .bspp-{{ sid }} .bspp__content ul li::marker { color: {{ s.c_accent }}; }
+  .bspp-{{ sid }} .bspp__content hr {
+    border: 0;
+    border-top: 1px solid {{ s.card_border }};
+    margin-block: 32px;
+  }
+
+  /* Content headings (all rendered as h3) */
+  .bspp-{{ sid }} .bspp__content h3 {
+    {%- if hp == 'custom' %}
+      font-family: {{ s.heading_font }};
+      font-style: normal;
+      font-weight: {{ s.heading_weight }};
+      font-size: {{ s.heading_size_mobile }}px;
+      line-height: {{ s.heading_line_height }};
+      letter-spacing: {{ s.heading_letter_spacing }};
+      text-transform: {{ s.heading_case }};
+    {%- else %}
+      font-family: var(--font-{{ hp }}--family);
+      font-style: var(--font-{{ hp }}--style);
+      font-weight: var(--font-{{ hp }}--weight);
+      font-size: var(--font-{{ hp }}--size);
+      line-height: var(--font-{{ hp }}--line-height);
+      letter-spacing: var(--font-{{ hp }}--letter-spacing, normal);
+      text-transform: var(--font-{{ hp }}--case);
+    {%- endif %}
+    color: {{ s.c_heading }};
+    margin-block: {{ s.heading_space_mobile }}px 12px;
+  }
+  .bspp-{{ sid }} .bspp__content > :first-child { margin-block-start: 0; }
+  {%- if s.heading_divider %}
+  .bspp-{{ sid }} .bspp__content h3:not(:first-child) {
+    padding-block-start: {{ s.heading_space_mobile }}px;
+    border-top: 1px solid {{ s.card_border }};
+  }
+  {%- endif %}
+
+  /* ---------- Help box ---------- */
+  .bspp-{{ sid }} .bspp__help {
+    margin-block-start: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 24px 20px;
+    border-radius: 4px;
+    background: {{ s.help_bg }};
+  }
+  .bspp-{{ sid }} .bspp__help > * { margin: 0; }
+  .bspp-{{ sid }} .bspp__help-copy { display: flex; flex-direction: column; gap: 6px; }
+  .bspp-{{ sid }} .bspp__help-copy > * { margin: 0; }
+  .bspp-{{ sid }} .bspp__help-title { color: {{ s.c_help_title }}; }
+  .bspp-{{ sid }} .bspp__help-text { color: {{ s.c_help_text }}; }
+  .bspp-{{ sid }} .bspp__help-text > * { margin: 0; color: inherit; }
+  .bspp-{{ sid }} .bspp__help-btn {
+    flex-shrink: 0;
+    text-decoration: none;
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+
+  @media screen and (min-width: 750px) {
+    .bspp-{{ sid }} { padding-block-end: {{ s.padding_bottom }}px; }
+    .bspp-{{ sid }} .bspp__hero-inner {
+      gap: 16px;
+      padding-block: {{ s.hero_padding }}px;
+    }
+    .bspp-{{ sid }} .bspp__body { padding-block-start: {{ s.content_gap }}px; }
+    {%- if s.content_card %}
+    .bspp-{{ sid }} .bspp__card { padding: 48px; }
+    {%- endif %}
+    .bspp-{{ sid }} .bspp__content h3 {
+      {%- if hp == 'custom' %}
+        font-size: {{ s.heading_size }}px;
+      {%- endif %}
+      margin-block-start: {{ s.heading_space }}px;
+    }
+    {%- if s.heading_divider %}
+    .bspp-{{ sid }} .bspp__content h3:not(:first-child) { padding-block-start: {{ s.heading_space }}px; }
+    {%- endif %}
+    .bspp-{{ sid }} .bspp__content > h3:first-child { margin-block-start: 0; }
+    .bspp-{{ sid }} .bspp__help {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 32px 40px;
+    }
+    .bspp-{{ sid }} .bspp__help-btn { width: auto; }
+  }
+{% endstyle %}
+
+<div class="bspp-{{ sid }}">
+  <div class="bspp__hero">
+    {%- if s.hero_image != blank -%}
+      <div class="bspp__hero-media">
+        {{
+          s.hero_image
+          | image_url: width: 2400
+          | image_tag:
+            loading: 'eager',
+            fetchpriority: 'high',
+            sizes: '100vw',
+            widths: '600, 900, 1200, 1600, 2000, 2400',
+            alt: ''
+        }}
+      </div>
+    {%- endif -%}
+
+    {% render 'bold-stride-hero-deco', settings: s, id: sid %}
+
+    <div class="section section--page-width">
+      <div class="bspp__hero-inner">
+        {%- if s.eyebrow != blank -%}
+          <p class="bspp__eyebrow {{ s.t_eyebrow }}">{{ s.eyebrow }}</p>
+        {%- endif -%}
+
+        <h1 class="bspp__title {{ s.t_title }}">{{ title }}</h1>
+
+        {%- if s.subtitle != blank -%}
+          <div class="bspp__subtitle {{ s.t_subtitle }}">{{ s.subtitle }}</div>
+        {%- endif -%}
+
+        {%- if s.show_date and page.published_at -%}
+          <p class="bspp__meta {{ s.t_meta }}">
+            {{ s.date_label }}
+            {{ page.published_at | date: format: 'date' }}
+          </p>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+
+  <div class="section section--page-width bspp__body">
+    <div class="bspp__card">
+      <div class="bspp__content rte {{ s.t_text }}">
+        {%- comment -%} Every heading in the page content becomes an H3 {%- endcomment -%}
+        {{-
+          page.content
+          | replace: '<h1', '<h3'
+          | replace: '</h1>', '</h3>'
+          | replace: '<h2', '<h3'
+          | replace: '</h2>', '</h3>'
+          | replace: '<h4', '<h3'
+          | replace: '</h4>', '</h3>'
+          | replace: '<h5', '<h3'
+          | replace: '</h5>', '</h3>'
+          | replace: '<h6', '<h3'
+          | replace: '</h6>', '</h3>'
+        -}}
+      </div>
+
+      {%- if s.show_help -%}
+        <div class="bspp__help">
+          <div class="bspp__help-copy">
+            {%- if s.help_title != blank -%}
+              <h3 class="bspp__help-title {{ s.t_help_title }}">{{ s.help_title }}</h3>
+            {%- endif -%}
+            {%- if s.help_text != blank -%}
+              <div class="bspp__help-text {{ s.t_help_text }}">{{ s.help_text }}</div>
+            {%- endif -%}
+          </div>
+          {%- if s.label != blank -%}
+            <a
+              class="bspp__help-btn {{ s.style_class }} {{ s.style_class }}--{{ sid }}"
+              href="{{ s.link | default: '/pages/contact' }}"
+              {% if s.open_in_new_tab %}
+                target="_blank" rel="noopener noreferrer"
+              {% endif %}
+            >
+              {{- s.label -}}
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Policy page",
+  "tag": "section",
+  "class": "bold-stride-policy-page",
+  "settings": [
+    { "type": "paragraph", "content": "Title and content come from the page automatically. Use for Return Policy, Privacy Policy, Terms of Service." },
+
+    { "type": "header", "content": "Title band" },
+    { "type": "color", "id": "hero_bg", "label": "Background color", "default": "#1C1E21" },
+    { "type": "image_picker", "id": "hero_image", "label": "Background image" },
+    { "type": "color", "id": "overlay_color", "label": "Image overlay color", "default": "#000000" },
+    { "type": "range", "id": "overlay_opacity", "label": "Image overlay opacity", "min": 0, "max": 90, "step": 5, "unit": "%", "default": 50 },
+    { "type": "color", "id": "lines_color", "label": "Lines color", "default": "#FFFFFF" },
+    { "type": "range", "id": "lines_opacity", "label": "Lines strength", "min": 2, "max": 30, "step": 1, "unit": "%", "default": 8 },
+    { "type": "range", "id": "lines_width", "label": "Lines area width", "min": 20, "max": 100, "step": 5, "unit": "%", "default": 45 },
+    { "type": "checkbox", "id": "lines_animate", "label": "Animate lines", "default": true },
+    { "type": "range", "id": "lines_speed", "label": "Animation duration (higher = slower)", "min": 10, "max": 120, "step": 5, "unit": "s", "default": 40, "visible_if": "{{ section.settings.lines_animate }}" },
+    {
+      "type": "select", "id": "alignment", "label": "Text alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    { "type": "range", "id": "hero_padding", "label": "Band padding (desktop)", "min": 24, "max": 160, "step": 4, "unit": "px", "default": 88 },
+    { "type": "range", "id": "hero_padding_mobile", "label": "Band padding (mobile)", "min": 16, "max": 120, "step": 4, "unit": "px", "default": 52 },
+
+    { "type": "header", "content": "Eyebrow" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow text", "default": "Store policies", "info": "Leave empty to hide." },
+    {
+      "type": "select", "id": "t_eyebrow", "label": "Eyebrow typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h6", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_eyebrow", "label": "Eyebrow color", "default": "#C9A063" },
+
+    { "type": "header", "content": "Title" },
+    {
+      "type": "select", "id": "t_title", "label": "Title typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h1", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_title", "label": "Title color", "default": "#FFFFFF" },
+
+    { "type": "header", "content": "Subtitle" },
+    { "type": "richtext", "id": "subtitle", "label": "Subtitle", "default": "<p>Please read this page carefully. If you have any questions, our team is happy to help.</p>" },
+    {
+      "type": "select", "id": "t_subtitle", "label": "Subtitle typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "paragraph", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_subtitle", "label": "Subtitle color", "default": "#D9DBDE" },
+
+    { "type": "header", "content": "Date" },
+    { "type": "checkbox", "id": "show_date", "label": "Show published date", "default": true },
+    { "type": "text", "id": "date_label", "label": "Date label", "default": "Last updated:" },
+    {
+      "type": "select", "id": "t_meta", "label": "Date typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "paragraph", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_meta", "label": "Date color", "default": "#C9A063" },
+
+    { "type": "header", "content": "Content headings" },
+    { "type": "paragraph", "content": "All headings inside the page content are shown as H3. Change their look here." },
+    {
+      "type": "select", "id": "t_heading", "label": "Heading typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" },
+        { "value": "custom", "label": "t:options.custom" }
+      ],
+      "default": "h3", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "select", "id": "heading_font", "label": "Font",
+      "options": [
+        { "value": "var(--font-body--family)", "label": "t:options.body" },
+        { "value": "var(--font-subheading--family)", "label": "t:options.subheading" },
+        { "value": "var(--font-heading--family)", "label": "t:options.heading" },
+        { "value": "var(--font-accent--family)", "label": "t:options.accent" }
+      ],
+      "default": "var(--font-heading--family)",
+      "visible_if": "{{ section.settings.t_heading == 'custom' }}"
+    },
+    { "type": "range", "id": "heading_size", "label": "Size (desktop)", "min": 12, "max": 56, "step": 1, "unit": "px", "default": 24, "visible_if": "{{ section.settings.t_heading == 'custom' }}" },
+    { "type": "range", "id": "heading_size_mobile", "label": "Size (mobile)", "min": 12, "max": 48, "step": 1, "unit": "px", "default": 20, "visible_if": "{{ section.settings.t_heading == 'custom' }}" },
+    {
+      "type": "select", "id": "heading_weight", "label": "Weight",
+      "options": [
+        { "value": "300", "label": "Light (300)" },
+        { "value": "400", "label": "Regular (400)" },
+        { "value": "500", "label": "Medium (500)" },
+        { "value": "600", "label": "Semibold (600)" },
+        { "value": "700", "label": "Bold (700)" },
+        { "value": "800", "label": "Extra bold (800)" }
+      ],
+      "default": "600",
+      "visible_if": "{{ section.settings.t_heading == 'custom' }}"
+    },
+    {
+      "type": "select", "id": "heading_line_height", "label": "t:settings.line_height",
+      "options": [
+        { "value": "1.15", "label": "t:options.tight" },
+        { "value": "1.4", "label": "t:options.normal" },
+        { "value": "1.7", "label": "t:options.loose" }
+      ],
+      "default": "1.15",
+      "visible_if": "{{ section.settings.t_heading == 'custom' }}"
+    },
+    {
+      "type": "select", "id": "heading_letter_spacing", "label": "t:settings.letter_spacing",
+      "options": [
+        { "value": "-0.02em", "label": "t:options.tight" },
+        { "value": "0", "label": "t:options.normal" },
+        { "value": "0.06em", "label": "t:options.loose" }
+      ],
+      "default": "0",
+      "visible_if": "{{ section.settings.t_heading == 'custom' }}"
+    },
+    {
+      "type": "select", "id": "heading_case", "label": "t:settings.case",
+      "options": [
+        { "value": "none", "label": "t:options.default" },
+        { "value": "uppercase", "label": "t:options.uppercase" }
+      ],
+      "default": "none",
+      "visible_if": "{{ section.settings.t_heading == 'custom' }}"
+    },
+    { "type": "color", "id": "c_heading", "label": "Heading color", "default": "#1C1E21" },
+    { "type": "range", "id": "heading_space", "label": "Space above headings (desktop)", "min": 0, "max": 80, "step": 2, "unit": "px", "default": 36 },
+    { "type": "range", "id": "heading_space_mobile", "label": "Space above headings (mobile)", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 28 },
+    { "type": "checkbox", "id": "heading_divider", "label": "Divider line above headings", "default": false },
+
+    { "type": "header", "content": "Content text" },
+    {
+      "type": "select", "id": "t_text", "label": "Text typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "paragraph", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_text", "label": "Text color", "default": "#4A4D52" },
+    { "type": "color", "id": "c_link", "label": "Link color", "default": "#A67C3D" },
+    { "type": "color", "id": "c_accent", "label": "List bullet color", "default": "#C9A063" },
+    { "type": "checkbox", "id": "content_card", "label": "Show content in a card", "default": true },
+    { "type": "color", "id": "card_bg", "label": "Card background", "default": "#FFFFFF" },
+    { "type": "color", "id": "card_border", "label": "Card border / divider color", "default": "#E6E6E6" },
+
+    { "type": "header", "content": "Help box" },
+    { "type": "checkbox", "id": "show_help", "label": "Show help box", "default": true },
+    { "type": "color", "id": "help_bg", "label": "Help box background", "default": "#1C1E21" },
+    { "type": "text", "id": "help_title", "label": "Help title", "default": "Still have questions?" },
+    {
+      "type": "select", "id": "t_help_title", "label": "Help title typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h3", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_help_title", "label": "Help title color", "default": "#FFFFFF" },
+    { "type": "richtext", "id": "help_text", "label": "Help text", "default": "<p>Our support team is here to help you with anything you need.</p>" },
+    {
+      "type": "select", "id": "t_help_text", "label": "Help text typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "paragraph", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_help_text", "label": "Help text color", "default": "#D9DBDE" },
+
+    { "type": "header", "content": "Button" },
+    { "type": "text", "id": "label", "label": "t:settings.label", "default": "Contact us", "info": "Leave empty to hide." },
+    { "type": "url", "id": "link", "label": "t:settings.link", "info": "Defaults to /pages/contact." },
+    { "type": "checkbox", "id": "open_in_new_tab", "label": "t:settings.open_new_tab", "default": false },
+    {
+      "type": "select", "id": "style_class", "label": "t:settings.style",
+      "options": [
+        { "value": "button", "label": "t:options.primary" },
+        { "value": "button-secondary", "label": "t:options.secondary" },
+        { "value": "button-unstyled", "label": "t:options.link" },
+        { "value": "button-custom", "label": "t:options.custom" }
+      ],
+      "default": "button",
+      "info": "t:info.edit_button_style_in_theme_settings"
+    },
+    { "type": "color", "id": "custom_button_background", "label": "t:settings.background", "default": "#C9A063", "alpha": true, "visible_if": "{{ section.settings.style_class == 'button-custom' }}" },
+    { "type": "color", "id": "custom_button_text", "label": "t:settings.text", "default": "#1C1E21", "alpha": true, "visible_if": "{{ section.settings.style_class == 'button-custom' }}" },
+    { "type": "color", "id": "custom_button_border", "label": "t:settings.borders", "default": "#C9A063", "alpha": true, "visible_if": "{{ section.settings.style_class == 'button-custom' }}" },
+    { "type": "color", "id": "custom_button_hover_background", "label": "t:settings.hover_background", "alpha": true, "info": "Leave empty for automatic hover color", "visible_if": "{{ section.settings.style_class == 'button-custom' }}" },
+    { "type": "color", "id": "custom_button_hover_text", "label": "t:settings.hover_text", "alpha": true, "info": "Leave empty for automatic hover color", "visible_if": "{{ section.settings.style_class == 'button-custom' }}" },
+    { "type": "color", "id": "custom_button_hover_border", "label": "t:settings.hover_borders", "alpha": true, "info": "Leave empty for automatic hover color", "visible_if": "{{ section.settings.style_class == 'button-custom' }}" },
+    { "type": "color", "id": "link_text_color", "label": "t:settings.link_text_color", "default": "#FFFFFF", "visible_if": "{{ section.settings.style_class == 'button-unstyled' }}" },
+
+    { "type": "header", "content": "Section" },
+    { "type": "color", "id": "background_color", "label": "Section background", "default": "#F7F7F5" },
+    { "type": "range", "id": "content_gap", "label": "Space above content (desktop)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 56 },
+    { "type": "range", "id": "content_gap_mobile", "label": "Space above content (mobile)", "min": 0, "max": 80, "step": 4, "unit": "px", "default": 28 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 80 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 }
+  ],
+  "presets": [
+    { "name": "Policy page" }
+  ]
+}
+{% endschema %}

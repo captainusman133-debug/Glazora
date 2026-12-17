@@ -9,6 +9,8 @@
  */
 {
   "names": {
+    "mega_menu_card": "Mega menu card",
+    "mega_menu_products": "Mega menu products",
     "404": "404",
     "colors": "Paleta de cores",
     "custom_section": "Secção personalizada",
@@ -171,6 +173,14 @@
     "disclosures": "Divulgações"
   },
   "settings": {
+    "parent_link_color": "Heading link color",
+    "submenu_link_color": "Submenu link color",
+    "submenu_link_hover_color": "Submenu link hover color",
+    "menu_link_hover_color": "Menu link hover color",
+    "parent_link_hover_color": "Heading link hover color",
+    "menu_handle": "Menu handle",
+    "fallback_collection": "Fallback collection",
+    "description": "Description",
     "alignment": "Alinhamento",
     "autoplay": "Reprodução automática",
     "background": "Fundo",
@@ -588,6 +598,7 @@
     "show_physical_stores": "Mostrar lojas físicas"
   },
   "options": {
+    "same_as_desktop": "Same as desktop",
     "apple": "Maçã",
     "arrow": "Seta",
     "auto": "Automático",
@@ -754,6 +765,7 @@
     "extra_small": "Extra pequeno",
     "featured_collections": "Coleções em destaque",
     "featured_products": "Produtos em destaque",
+    "collection_products": "Collection products on hover",
     "font_primary": "Principal",
     "font_secondary": "Secundário",
     "font_tertiary": "Terciário",
@@ -870,6 +882,10 @@
     "direction_top_start": "Superior esquerdo"
   },
   "content": {
+    "card_1": "Card 1",
+    "card_2": "Card 2",
+    "card_3": "Card 3",
+    "header_button_desktop_only": "Shown on desktop only. Uses the primary button style.",
     "advanced": "Avançado",
     "background_image": "Imagem de fundo",
     "background_video": "Vídeo de fundo",
@@ -1093,6 +1109,11 @@
     "disclosures": "Divulgações"
   },
   "info": {
+    "menu_hover_color_default": "Leave empty to use the default hover style",
+    "mega_menu_card_menu_handle": "Top-level menu link these cards belong to, e.g. shop for the Shop link.",
+    "mega_menu_products_menu_handle": "Top-level menu link that should show this collection first, e.g. men for the Men link. Child links keep showing their own collection.",
+    "mega_menu_fallback_collection": "Shown when a menu link doesn't lead to a collection with products.",
+    "button_hover_color_auto": "Leave empty to generate automatically",
     "video_alt_text": "Descreva o vídeo para utilizadores de tecnologia de apoio",
     "video_autoplay": "Os vídeos serão silenciados por predefinição",
     "video_external": "Utilize um URL do YouTube ou do Vimeo",

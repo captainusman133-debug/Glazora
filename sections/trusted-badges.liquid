@@ -1,0 +1,1082 @@
+{%- comment -%}
+  sections/trust-badges.liquid
+  Modern trust / USP strip: Free Shipping, 7-Day Exchange, Secure Payment, Quality Checked
+{%- endcomment -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    --tb-accent: {{ section.settings.accent }};
+    --tb-bg: {{ section.settings.bg }};
+    --tb-card: {{ section.settings.card_bg }};
+    --tb-text: {{ section.settings.text }};
+    --tb-muted: {{ section.settings.muted }};
+    background: var(--tb-bg);
+  }
+  #tb-{{ section.id }} {
+    padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;
+  }
+  #tb-{{ section.id }} .tb__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  #tb-{{ section.id }} .tb__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 20px 18px;
+    border-radius: 3px;
+    background: var(--tb-card);
+    border: 1px solid color-mix(in srgb, var(--tb-accent) 18%, transparent);
+    overflow: hidden;
+    transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease, border-color .35s ease;
+  }
+  /* glow blob */
+  #tb-{{ section.id }} .tb__card::before {
+    content: "";
+    position: absolute;
+    inset: auto -30% -60% auto;
+    width: 140px;
+    height: 140px;
+    background: radial-gradient(circle, color-mix(in srgb, var(--tb-accent) 28%, transparent), transparent 70%);
+    opacity: 0;
+    transition: opacity .4s ease;
+    pointer-events: none;
+  }
+  /* bottom accent line */
+  #tb-{{ section.id }} .tb__card::after {
+    content: "";
+    position: absolute;
+    left: 0; bottom: 0;
+    height: 3px; width: 0;
+    background: linear-gradient(90deg, var(--tb-accent), transparent);
+    transition: width .45s ease;
+  }
+  #tb-{{ section.id }} .tb__card:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--tb-accent) 55%, transparent);
+    box-shadow: 0 14px 34px -12px color-mix(in srgb, var(--tb-accent) 40%, transparent);
+  }
+  #tb-{{ section.id }} .tb__card:hover::before { opacity: 1; }
+  #tb-{{ section.id }} .tb__card:hover::after { width: 100%; }
+
+  #tb-{{ section.id }} .tb__icon {
+    flex: none;
+    width: 52px;
+    height: 52px;
+    border-radius: 3px;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    background: linear-gradient(135deg, var(--tb-accent), color-mix(in srgb, var(--tb-accent) 60%, #000));
+    transition: transform .4s cubic-bezier(.2,.8,.2,1);
+  }
+  #tb-{{ section.id }} .tb__card:hover .tb__icon { transform: rotate(-8deg) scale(1.08); }
+  #tb-{{ section.id }} .tb__icon svg {
+    width: 26px; height: 26px;
+    fill: none; stroke: currentColor;
+    stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  }
+  #tb-{{ section.id }} .tb__title {
+    margin: 0;
+    color: var(--bs-color, var(--tb-text));
+  }
+  #tb-{{ section.id }} .tb__sub {
+    margin: 4px 0 0;
+    color: var(--bs-color, var(--tb-muted));
+  }
+
+  /* Custom typography */
+  #tb-{{ section.id }} .bs-custom,
+  #tb-{{ section.id }} .bs-custom > * {
+    font-family: var(--bs-ff);
+    font-weight: var(--bs-fw);
+    font-size: var(--bs-fs-mobile, var(--bs-fs));
+    line-height: var(--bs-lh);
+    letter-spacing: var(--bs-ls);
+    text-transform: var(--bs-tt);
+  }
+  @media (min-width: 750px) {
+    #tb-{{ section.id }} .bs-custom,
+    #tb-{{ section.id }} .bs-custom > * {
+      font-size: var(--bs-fs);
+    }
+  }
+
+  @media (min-width: 990px) {
+    #tb-{{ section.id }} .tb__grid {
+      grid-template-columns: repeat({{ section.blocks.size | at_least: 1 | at_most: 4 }}, 1fr);
+      gap: 18px;
+    }
+    #tb-{{ section.id }} .tb__card {
+      flex-direction: row;
+      align-items: center;
+      padding: 22px 24px;
+      gap: 16px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #tb-{{ section.id }} * { transition: none !important; }
+  }
+{%- endstyle -%}
+
+<div id="tb-{{ section.id }}" class="tb section section--{{ section.settings.section_width | default: 'page-width' }}" aria-label="Store benefits">
+  <div class="tb__grid">
+    {%- for block in section.blocks -%}
+      <div class="tb__card" {{ block.shopify_attributes }}>
+        <span class="tb__icon" aria-hidden="true">
+          {%- case block.settings.icon -%}
+            {%- when 'truck' -%}
+              <svg viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg>
+            {%- when 'exchange' -%}
+              <svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>
+            {%- when 'shield' -%}
+              <svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>
+            {%- when 'badge' -%}
+              <svg viewBox="0 0 24 24"><path d="M12 3l2.4 1.8 3-.2 1 2.8 2.4 1.8-.9 2.9.9 2.9-2.4 1.8-1 2.8-3-.2L12 21l-2.4-1.8-3 .2-1-2.8L3.2 14.8l.9-2.9-.9-2.9 2.4-1.8 1-2.8 3 .2z"/><path d="M8.8 12l2.2 2.2 4.2-4.4"/></svg>
+            {%- when 'heart' -%}
+              <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/></svg>
+            {%- when 'headset' -%}
+              <svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>
+          {%- endcase -%}
+        </span>
+        <div class="tb__text">
+          <h3 {% render 'bs-hero-typography', settings: section.settings, prefix: 'title_', class: 'tb__title' %}>{{ block.settings.title }}</h3>
+          {%- if block.settings.subtitle != blank -%}
+            <p {% render 'bs-hero-typography', settings: section.settings, prefix: 'subtitle_', class: 'tb__sub' %}>{{ block.settings.subtitle }}</p>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Trust badges",
+  "tag": "section",
+  "class": "section-trust-badges",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:content.layout"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.width",
+      "options": [
+        {
+          "value": "page-width",
+          "label": "t:options.page"
+        },
+        {
+          "value": "full-width",
+          "label": "t:options.full"
+        }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "accent",
+      "label": "Accent",
+      "default": "#A67C3D"
+    },
+    {
+      "type": "color",
+      "id": "bg",
+      "label": "Section background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "card_bg",
+      "label": "Card background",
+      "default": "#FBF8F3"
+    },
+    {
+      "type": "color",
+      "id": "text",
+      "label": "Title color",
+      "default": "#1F1F23"
+    },
+    {
+      "type": "color",
+      "id": "muted",
+      "label": "Subtitle color",
+      "default": "#6B6B73"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "header",
+      "content": "t:content.typography"
+    },
+    {
+      "type": "header",
+      "content": "Title"
+    },
+    {
+      "type": "select",
+      "id": "title_type_preset",
+      "label": "Title preset",
+      "options": [
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "h5",
+          "label": "t:options.h5"
+        },
+        {
+          "value": "h6",
+          "label": "t:options.h6"
+        },
+        {
+          "value": "custom",
+          "label": "t:options.custom"
+        }
+      ],
+      "default": "custom",
+      "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "select",
+      "id": "title_font",
+      "label": "Title font",
+      "options": [
+        {
+          "value": "body",
+          "label": "t:options.body"
+        },
+        {
+          "value": "subheading",
+          "label": "t:options.subheading"
+        },
+        {
+          "value": "heading",
+          "label": "t:options.heading"
+        },
+        {
+          "value": "accent",
+          "label": "t:options.accent"
+        }
+      ],
+      "default": "body",
+      "visible_if": "{{ section.settings.title_type_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "title_font_weight",
+      "label": "Title weight",
+      "options": [
+        {
+          "value": "",
+          "label": "Font default"
+        },
+        {
+          "value": "300",
+          "label": "300"
+        },
+        {
+          "value": "400",
+          "label": "400"
+        },
+        {
+          "value": "500",
+          "label": "500"
+        },
+        {
+          "value": "600",
+          "label": "600"
+        },
+        {
+          "value": "700",
+          "label": "700"
+        },
+        {
+          "value": "800",
+          "label": "800"
+        },
+        {
+          "value": "900",
+          "label": "900"
+        }
+      ],
+      "default": "700",
+      "visible_if": "{{ section.settings.title_type_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "title_font_size",
+      "label": "Title size",
+      "options": [
+        {
+          "value": "0.625rem",
+          "label": "10px"
+        },
+        {
+          "value": "0.6875rem",
+          "label": "11px"
+        },
+        {
+          "value": "0.75rem",
+          "label": "12px"
+        },
+        {
+          "value": "0.8125rem",
+          "label": "13px"
+        },
+        {
+          "value": "0.875rem",
+          "label": "14px"
+        },
+        {
+          "value": "0.9375rem",
+          "label": "15px"
+        },
+        {
+          "value": "1rem",
+          "label": "16px"
+        },
+        {
+          "value": "1.125rem",
+          "label": "18px"
+        },
+        {
+          "value": "1.25rem",
+          "label": "20px"
+        },
+        {
+          "value": "1.5rem",
+          "label": "24px"
+        },
+        {
+          "value": "1.75rem",
+          "label": "28px"
+        },
+        {
+          "value": "2rem",
+          "label": "32px"
+        },
+        {
+          "value": "2.25rem",
+          "label": "36px"
+        },
+        {
+          "value": "2.5rem",
+          "label": "40px"
+        },
+        {
+          "value": "3rem",
+          "label": "48px"
+        }
+      ],
+      "default": "0.9375rem",
+      "visible_if": "{{ section.settings.title_type_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "title_font_size_mobile",
+      "label": "Title mobile size",
+      "options": [
+        {
+          "value": "",
+          "label": "t:options.same_as_desktop"
+        },
+        {
+          "value": "0.625rem",
+          "label": "10px"
+        },
+        {
+          "value": "0.6875rem",
+          "label": "11px"
+        },
+        {
+          "value": "0.75rem",
+          "label": "12px"
+        },
+        {
+          "value": "0.8125rem",
+          "label": "13px"
+        },
+        {
+          "value": "0.875rem",
+          "label": "14px"
+        },
+        {
+          "value": "0.9375rem",
+          "label": "15px"
+        },
+        {
+          "value": "1rem",
+          "label": "16px"
+        },
+        {
+          "value": "1.125rem",
+          "label": "18px"
+        },
+        {
+          "value": "1.25rem",
+          "label": "20px"
+        },
+        {
+          "value": "1.5rem",
+          "label": "24px"
+        },
+        {
+          "value": "1.75rem",
+          "label": "28px"
+        },
+        {
+          "value": "2rem",
+          "label": "32px"
+        },
+        {
+          "value": "2.25rem",
+          "label": "36px"
+        },
+        {
+          "value": "2.5rem",
+          "label": "40px"
+        },
+        {
+          "value": "3rem",
+          "label": "48px"
+        }
+      ],
+      "default": "",
+      "visible_if": "{{ section.settings.title_type_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "title_line_height",
+      "label": "Title line height",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "1.1",
+          "label": "1.1"
+        },
+        {
+          "value": "1.2",
+          "label": "1.2"
+        },
+        {
+          "value": "1.3",
+          "label": "1.3"
+        },
+        {
+          "value": "1.4",
+          "label": "1.4"
+        },
+        {
+          "value": "1.45",
+          "label": "1.45"
+        },
+        {
+          "value": "1.5",
+          "label": "1.5"
+        },
+        {
+          "value": "1.6",
+          "label": "1.6"
+        },
+        {
+          "value": "1.7",
+          "label": "1.7"
+        },
+        {
+          "value": "1.8",
+          "label": "1.8"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        }
+      ],
+      "default": "1.3",
+      "visible_if": "{{ section.settings.title_type_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "title_letter_spacing",
+      "label": "Title letter spacing",
+      "options": [
+        {
+          "value": "-0.02em",
+          "label": "-0.02 em"
+        },
+        {
+          "value": "0",
+          "label": "Normal"
+        },
+        {
+          "value": "0.01em",
+          "label": "0.01 em"
+        },
+        {
+          "value": "0.02em",
+          "label": "0.02 em"
+        },
+        {
+          "value": "0.04em",
+          "label": "0.04 em"
+        },
+        {
+          "value": "0.08em",
+          "label": "0.08 em"
+        },
+        {
+          "value": "0.12em",
+          "label": "0.12 em"
+        },
+        {
+          "value": "0.2em",
+          "label": "0.2 em"
+        }
+      ],
+      "default": "0.01em",
+      "visible_if": "{{ section.settings.title_type_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "title_case",
+      "label": "Title case",
+      "options": [
+        {
+          "value": "none",
+          "label": "t:options.default"
+        },
+        {
+          "value": "uppercase",
+          "label": "t:options.uppercase"
+        },
+        {
+          "value": "capitalize",
+          "label": "Capitalize"
+        },
+        {
+          "value": "lowercase",
+          "label": "Lowercase"
+        }
+      ],
+      "default": "none",
+      "visible_if": "{{ section.settings.title_type_preset == 'custom' }}"
+    },
+    {
+      "type": "header",
+      "content": "Subtitle"
+    },
+    {
+      "type": "select",
+      "id": "subtitle_type_preset",
+      "label": "Subtitle preset",
+      "options": [
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "h5",
+          "label": "t:options.h5"
+        },
+        {
+          "value": "h6",
+          "label": "t:options.h6"
+        },
+        {
+          "value": "custom",
+          "label": "t:options.custom"
+        }
+      ],
+      "default": "custom",
+      "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "select",
+      "id": "subtitle_font",
+      "label": "Subtitle font",
+      "options": [
+        {
+          "value": "body",
+          "label": "t:options.body"
+        },
+        {
+          "value": "subheading",
+          "label": "t:options.subheading"
+        },
+        {
+          "value": "heading",
+          "label": "t:options.heading"
+        },
+        {
+          "value": "accent",
+          "label": "t:options.accent"
+        }
+      ],
+      "default": "body",
+      "visible_if": "{{ section.settings.subtitle_type_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "subtitle_font_weight",
+      "label": "Subtitle weight",
+      "options": [
+        {
+          "value": "",
+          "label": "Font default"
+        },
+        {
+          "value": "300",
+          "label": "300"
+        },
+        {
+          "value": "400",
+          "label": "400"
+        },
+        {
+          "value": "500",
+          "label": "500"
+        },
+        {
+          "value": "600",
+          "label": "600"
+        },
+        {
+          "value": "700",
+          "label": "700"
+        },
+        {
+          "value": "800",
+          "label": "800"
+        },
+        {
+          "value": "900",
+          "label": "900"
+        }
+      ],
+      "default": "",
+      "visible_if": "{{ section.settings.subtitle_type_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "subtitle_font_size",
+      "label": "Subtitle size",
+      "options": [
+        {
+          "value": "0.625rem",
+          "label": "10px"
+        },
+        {
+          "value": "0.6875rem",
+          "label": "11px"
+        },
+        {
+          "value": "0.75rem",
+          "label": "12px"
+        },
+        {
+          "value": "0.8125rem",
+          "label": "13px"
+        },
+        {
+          "value": "0.875rem",
+          "label": "14px"
+        },
+        {
+          "value": "0.9375rem",
+          "label": "15px"
+        },
+        {
+          "value": "1rem",
+          "label": "16px"
+        },
+        {
+          "value": "1.125rem",
+          "label": "18px"
+        },
+        {
+          "value": "1.25rem",
+          "label": "20px"
+        },
+        {
+          "value": "1.5rem",
+          "label": "24px"
+        },
+        {
+          "value": "1.75rem",
+          "label": "28px"
+        },
+        {
+          "value": "2rem",
+          "label": "32px"
+        },
+        {
+          "value": "2.25rem",
+          "label": "36px"
+        },
+        {
+          "value": "2.5rem",
+          "label": "40px"
+        },
+        {
+          "value": "3rem",
+          "label": "48px"
+        }
+      ],
+      "default": "0.8125rem",
+      "visible_if": "{{ section.settings.subtitle_type_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "subtitle_font_size_mobile",
+      "label": "Subtitle mobile size",
+      "options": [
+        {
+          "value": "",
+          "label": "t:options.same_as_desktop"
+        },
+        {
+          "value": "0.625rem",
+          "label": "10px"
+        },
+        {
+          "value": "0.6875rem",
+          "label": "11px"
+        },
+        {
+          "value": "0.75rem",
+          "label": "12px"
+        },
+        {
+          "value": "0.8125rem",
+          "label": "13px"
+        },
+        {
+          "value": "0.875rem",
+          "label": "14px"
+        },
+        {
+          "value": "0.9375rem",
+          "label": "15px"
+        },
+        {
+          "value": "1rem",
+          "label": "16px"
+        },
+        {
+          "value": "1.125rem",
+          "label": "18px"
+        },
+        {
+          "value": "1.25rem",
+          "label": "20px"
+        },
+        {
+          "value": "1.5rem",
+          "label": "24px"
+        },
+        {
+          "value": "1.75rem",
+          "label": "28px"
+        },
+        {
+          "value": "2rem",
+          "label": "32px"
+        },
+        {
+          "value": "2.25rem",
+          "label": "36px"
+        },
+        {
+          "value": "2.5rem",
+          "label": "40px"
+        },
+        {
+          "value": "3rem",
+          "label": "48px"
+        }
+      ],
+      "default": "",
+      "visible_if": "{{ section.settings.subtitle_type_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "subtitle_line_height",
+      "label": "Subtitle line height",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "1.1",
+          "label": "1.1"
+        },
+        {
+          "value": "1.2",
+          "label": "1.2"
+        },
+        {
+          "value": "1.3",
+          "label": "1.3"
+        },
+        {
+          "value": "1.4",
+          "label": "1.4"
+        },
+        {
+          "value": "1.45",
+          "label": "1.45"
+        },
+        {
+          "value": "1.5",
+          "label": "1.5"
+        },
+        {
+          "value": "1.6",
+          "label": "1.6"
+        },
+        {
+          "value": "1.7",
+          "label": "1.7"
+        },
+        {
+          "value": "1.8",
+          "label": "1.8"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        }
+      ],
+      "default": "1.45",
+      "visible_if": "{{ section.settings.subtitle_type_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "subtitle_letter_spacing",
+      "label": "Subtitle letter spacing",
+      "options": [
+        {
+          "value": "-0.02em",
+          "label": "-0.02 em"
+        },
+        {
+          "value": "0",
+          "label": "Normal"
+        },
+        {
+          "value": "0.01em",
+          "label": "0.01 em"
+        },
+        {
+          "value": "0.02em",
+          "label": "0.02 em"
+        },
+        {
+          "value": "0.04em",
+          "label": "0.04 em"
+        },
+        {
+          "value": "0.08em",
+          "label": "0.08 em"
+        },
+        {
+          "value": "0.12em",
+          "label": "0.12 em"
+        },
+        {
+          "value": "0.2em",
+          "label": "0.2 em"
+        }
+      ],
+      "default": "0",
+      "visible_if": "{{ section.settings.subtitle_type_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "subtitle_case",
+      "label": "Subtitle case",
+      "options": [
+        {
+          "value": "none",
+          "label": "t:options.default"
+        },
+        {
+          "value": "uppercase",
+          "label": "t:options.uppercase"
+        },
+        {
+          "value": "capitalize",
+          "label": "Capitalize"
+        },
+        {
+          "value": "lowercase",
+          "label": "Lowercase"
+        }
+      ],
+      "default": "none",
+      "visible_if": "{{ section.settings.subtitle_type_preset == 'custom' }}"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "badge",
+      "name": "Badge",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "truck",
+          "options": [
+            {
+              "value": "truck",
+              "label": "Truck"
+            },
+            {
+              "value": "exchange",
+              "label": "Exchange"
+            },
+            {
+              "value": "shield",
+              "label": "Shield"
+            },
+            {
+              "value": "badge",
+              "label": "Quality badge"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "headset",
+              "label": "Support"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Free Shipping"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Subtitle",
+          "default": "On orders above Rs. 4,999"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Trust badges",
+      "blocks": [
+        {
+          "type": "badge",
+          "settings": {
+            "icon": "truck",
+            "title": "Free Shipping",
+            "subtitle": "On orders above Rs. 4,999"
+          }
+        },
+        {
+          "type": "badge",
+          "settings": {
+            "icon": "exchange",
+            "title": "7-Day Exchange",
+            "subtitle": "Easy size swaps"
+          }
+        },
+        {
+          "type": "badge",
+          "settings": {
+            "icon": "shield",
+            "title": "Secure Payment",
+            "subtitle": "Cards & COD available"
+          }
+        },
+        {
+          "type": "badge",
+          "settings": {
+            "icon": "badge",
+            "title": "Quality Checked",
+            "subtitle": "Every piece, before it ships"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,260 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "bold-stride-about-hero",
+      "settings": {
+        "hero_bg": "#26282e",
+        "overlay_color": "#000000",
+        "overlay_opacity": 50,
+        "lines_color": "#ffffff",
+        "lines_opacity": 8,
+        "lines_width": 50,
+        "lines_animate": true,
+        "lines_speed": 40,
+        "alignment": "left",
+        "hero_padding": 88,
+        "hero_padding_mobile": 52,
+        "eyebrow": "Care guide",
+        "t_eyebrow": "h6",
+        "c_eyebrow": "{{ settings.color_palette.color3 }}",
+        "t_title": "h2",
+        "c_title": "{{ settings.color_palette.background }}",
+        "subtitle": "<p>From gym to wash: simple steps to keep your leggings fresh, flexible and durable.</p>",
+        "t_subtitle": "paragraph",
+        "c_subtitle": "{{ settings.color_palette.background }}"
+      }
+    },
+    "care_tips": {
+      "type": "bold-stride-care-tips",
+      "blocks": {
+        "tip_1": {
+          "type": "tip",
+          "settings": {
+            "icon": "cold",
+            "tone": "do",
+            "title": "Wash in cold water",
+            "text": "<p>Always wash your leggings in cold water to protect the fabric.</p>"
+          }
+        },
+        "tip_2": {
+          "type": "tip",
+          "settings": {
+            "icon": "gentle",
+            "tone": "do",
+            "title": "Use a gentle cycle",
+            "text": "<p>Choose a gentle cycle so the fabric keeps its shape and softness.</p>"
+          }
+        },
+        "tip_3": {
+          "type": "tip",
+          "settings": {
+            "icon": "no_bleach",
+            "tone": "avoid",
+            "title": "No bleach or softener",
+            "text": "<p>Bleach and fabric softeners can damage the stretch of the fabric.</p>"
+          }
+        },
+        "tip_4": {
+          "type": "tip",
+          "settings": {
+            "icon": "air_dry",
+            "tone": "do",
+            "title": "Air dry only",
+            "text": "<p>Let your leggings air dry instead of putting them in a dryer.</p>"
+          }
+        },
+        "tip_5": {
+          "type": "tip",
+          "settings": {
+            "icon": "no_iron",
+            "tone": "avoid",
+            "title": "No ironing",
+            "text": "<p>There's no need to iron them. They dry smooth on their own.</p>"
+          }
+        },
+        "tip_6": {
+          "type": "tip",
+          "settings": {
+            "icon": "inside_out",
+            "tone": "do",
+            "title": "Wash inside out",
+            "text": "<p>For best results, turn your leggings inside out before washing.</p>"
+          }
+        },
+        "tip_7": {
+          "type": "tip",
+          "settings": {
+            "icon": "separate",
+            "tone": "do",
+            "title": "Separate colors",
+            "text": "<p>Keep dark and light colors apart to stop colors from running.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "tip_1",
+        "tip_2",
+        "tip_3",
+        "tip_4",
+        "tip_5",
+        "tip_6",
+        "tip_7"
+      ],
+      "settings": {
+        "eyebrow": "Legging care alert",
+        "t_eyebrow": "h6",
+        "c_eyebrow": "{{ settings.color_palette.foreground }}",
+        "heading": "From Gym To <em>Wash</em>: Caring Made Easy!",
+        "t_heading": "h3",
+        "c_heading": "{{ settings.color_palette.foreground }}",
+        "c_accent": "{{ settings.color_palette.color3 }}",
+        "text": "<p>Your Bold Stride leggings are made to keep you comfortable during workouts and daily wear. Follow these simple steps to make them last longer.</p>",
+        "t_text": "paragraph",
+        "c_text": "{{ settings.color_palette.foreground }}",
+        "columns": 4,
+        "t_card_title": "h5",
+        "c_card_title": "{{ settings.color_palette.foreground }}",
+        "t_card_text": "paragraph",
+        "c_card_text": "{{ settings.color_palette.foreground }}",
+        "card_bg": "{{ settings.color_palette.color2 }}",
+        "card_border": "#e4e4e4",
+        "icon_bg": "{{ settings.color_palette.color1 }}",
+        "icon_color": "{{ settings.color_palette.background }}",
+        "do_label": "Do",
+        "do_color": "#256642",
+        "avoid_label": "Avoid",
+        "avoid_color": "#b42318",
+        "note": "<p>With a little care, your leggings will stay <strong>fresh, flexible, and durable</strong> for a long time.</p>",
+        "t_note": "paragraph",
+        "c_note": "{{ settings.color_palette.foreground }}",
+        "note_bg": "#ffffff",
+        "background_color": "{{ settings.color_palette.background }}",
+        "padding_top": 80,
+        "padding_bottom": 80,
+        "padding_top_mobile": 52,
+        "padding_bottom_mobile": 52
+      }
+    },
+    "signup": {
+      "type": "bold-stride-signup",
+      "disabled": true,
+      "settings": {
+        "eyebrow": "Giveaway",
+        "t_eyebrow": "h6",
+        "c_eyebrow": "{{ settings.color_palette.color3 }}",
+        "heading": "Win A Year Supply Of <em>Leggings</em>",
+        "t_heading": "h2",
+        "c_heading": "{{ settings.color_palette.background }}",
+        "c_accent": "{{ settings.color_palette.color3 }}",
+        "text": "<p>Enter your email for the chance to win a year supply of Bold Stride leggings!</p>",
+        "t_text": "paragraph",
+        "c_text": "{{ settings.color_palette.background }}",
+        "tags": "newsletter, leggings-giveaway",
+        "success_message": "Thanks for entering! Good luck.",
+        "note": "<p>No spam. Unsubscribe anytime.</p>",
+        "c_note": "{{ settings.color_palette.background }}",
+        "input_bg": "{{ settings.color_palette.background }}",
+        "input_text": "{{ settings.color_palette.foreground }}",
+        "input_border": "{{ settings.color_palette.color1 }}",
+        "label": "Sign up",
+        "style_class": "button-custom",
+        "custom_button_background": "{{ settings.color_palette.color3 }}",
+        "custom_button_text": "{{ settings.color_palette.background }}",
+        "custom_button_border": "{{ settings.color_palette.color3 }}",
+        "custom_button_hover_background": "{{ settings.color_palette.foreground }}",
+        "custom_button_hover_text": "{{ settings.color_palette.background }}",
+        "custom_button_hover_border": "{{ settings.color_palette.foreground }}",
+        "lines_color": "#ffffff",
+        "lines_opacity": 8,
+        "lines_width": 50,
+        "lines_animate": true,
+        "lines_speed": 40,
+        "background_color": "{{ settings.color_palette.color1 }}",
+        "padding_top": 80,
+        "padding_bottom": 80,
+        "padding_top_mobile": 56,
+        "padding_bottom_mobile": 56
+      }
+    },
+    "bold_stride_testimonials_cX9yFb": {
+      "type": "bold-stride-testimonials",
+      "blocks": {
+        "testimonial_wLLeMV": {
+          "type": "testimonial",
+          "settings": {
+            "rating": 5,
+            "quote": "<p>The pants quality was top notch. I highly recommend Bold Stride.</p>",
+            "name": "Muhammad Adnan",
+            "role": "Verified Buyer"
+          }
+        },
+        "testimonial_biNwdT": {
+          "type": "testimonial",
+          "settings": {
+            "rating": 5,
+            "quote": "<p>Best tops in terms of quality. Prices are so reasonable.</p>",
+            "name": "Laiba Khan",
+            "role": "Verified Buyer"
+          }
+        },
+        "testimonial_fEydrT": {
+          "type": "testimonial",
+          "settings": {
+            "rating": 5,
+            "quote": "<p>Highly recommended.</p>",
+            "name": "Ayesha Noor",
+            "role": "Verified Buyer"
+          }
+        }
+      },
+      "block_order": [
+        "testimonial_wLLeMV",
+        "testimonial_biNwdT",
+        "testimonial_fEydrT"
+      ],
+      "name": "Bold Stride testimonials",
+      "settings": {
+        "columns": 3,
+        "autoplay": true,
+        "autoplay_speed": 5,
+        "nav_color": "{{ settings.color_palette.foreground }}",
+        "t_quote": "paragraph",
+        "c_quote": "{{ settings.color_palette.foreground }}",
+        "t_name": "h6",
+        "c_name": "{{ settings.color_palette.foreground }}",
+        "t_role": "paragraph",
+        "c_role": "{{ settings.color_palette.foreground }}",
+        "star_color": "{{ settings.color_palette.color3 }}",
+        "accent_color": "{{ settings.color_palette.color3 }}",
+        "card_color": "#FFFFFF",
+        "border_color": "#E4E4E4",
+        "show_avatar": true,
+        "avatar_bg": "#1C1E21",
+        "avatar_text": "#FFFFFF",
+        "show_badge": true,
+        "badge_color": "#2E9E5B",
+        "background_color": "#FFFFFF",
+        "section_width": "page-width",
+        "padding_top": 64,
+        "padding_bottom": 64,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 40
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "care_tips",
+    "signup",
+    "bold_stride_testimonials_cX9yFb"
+  ]
+}

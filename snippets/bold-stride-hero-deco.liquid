@@ -1,0 +1,60 @@
+{%- doc -%}
+  Animated diagonal lines on the right side of Bold Stride title bands
+  (same pattern as the newsletter band in the footer).
+
+  @param {object} settings - section settings (lines_color, lines_opacity,
+    lines_width, lines_animate, lines_speed). Falls back to defaults when blank.
+  @param {string} id - unique id for scoping (section.id)
+
+  @example
+  {% render 'bold-stride-hero-deco', settings: section.settings, id: section.id %}
+{%- enddoc -%}
+
+{%- liquid
+  assign s = settings
+  assign cls = 'bs-deco-' | append: id
+  assign color = s.lines_color | default: '#FFFFFF'
+  assign strength = s.lines_opacity | default: 8
+  assign area = s.lines_width | default: 45
+  assign speed = s.lines_speed | default: 40
+  assign animate = true
+  if s.lines_animate == false
+    assign animate = false
+  endif
+-%}
+
+{% style %}
+  .{{ cls }} {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: {{ area }}%;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000);
+    mask-image: linear-gradient(90deg, transparent, #000);
+  }
+  .{{ cls }}::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -180px;
+    right: -180px;
+    background: repeating-linear-gradient(-55deg, color-mix(in srgb, {{ color }} {{ strength }}%, transparent) 0 2px, transparent 2px 14px);
+    {%- if animate %}
+      animation: bs-deco-lines {{ speed }}s linear infinite;
+    {%- endif %}
+  }
+  @keyframes bs-deco-lines {
+    from { transform: translateX(0); }
+    to { transform: translateX(170.92px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .{{ cls }}::before { animation: none; }
+  }
+{% endstyle %}
+
+<div class="{{ cls }}" aria-hidden="true"></div>

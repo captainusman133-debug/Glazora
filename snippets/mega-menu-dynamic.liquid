@@ -1,0 +1,194 @@
+{%- doc -%}
+  Dynamic mega menu panel: child links on the left, product cards on the right.
+  The cards follow the hovered or focused link (see assets/mega-menu-products.js).
+
+  @param {object} parent_link - The top-level menu link that opens the panel.
+  @param {string} [product_sources] - Output of the `_mega-menu-products` header blocks.
+  @param {string} id - Unique ID of the panel.
+  @param {string} [fallback_url] - Collection URL used for links that do not resolve to a collection.
+
+  @example
+  {% render 'mega-menu-dynamic', parent_link: link, id: 'MegaMenuList-1' %}
+{%- enddoc -%}
+
+{%- liquid
+  capture parent_source
+    render 'mega-menu-source', link: parent_link, product_sources: product_sources, fallback_url: fallback_url
+  endcapture
+  assign parent_source = parent_source | strip
+-%}
+
+<mega-menu-dynamic
+  class="mega-menu-dynamic"
+  id="{{ id }}"
+  data-label="{{ parent_link.title | escape }}"
+>
+  <ul class="mega-menu-dynamic__links list-unstyled">
+    {%- for child_link in parent_link.links -%}
+      {%- capture child_source -%}
+        {%- render 'mega-menu-source', link: child_link, fallback_url: parent_source -%}
+      {%- endcapture -%}
+      <li class="mega-menu-dynamic__item">
+        <a
+          href="{{ child_link.url }}"
+          class="mega-menu__link mega-menu-dynamic__link"
+          data-products-url="{{ child_source | strip | escape }}"
+          {% if child_link.current %}
+            aria-current="page"
+          {% endif %}
+        >
+          <span class="wrap-text">{{ child_link.title | escape }}</span>
+        </a>
+        {%- if child_link.links != blank -%}
+          <ul class="mega-menu-dynamic__sublinks list-unstyled">
+            {%- for grandchild_link in child_link.links -%}
+              {%- capture grandchild_source -%}
+                {%- render 'mega-menu-source', link: grandchild_link, fallback_url: child_source -%}
+              {%- endcapture -%}
+              <li>
+                <a
+                  href="{{ grandchild_link.url }}"
+                  class="mega-menu__link mega-menu-dynamic__link mega-menu-dynamic__link--nested"
+                  data-products-url="{{ grandchild_source | strip | escape }}"
+                  {% if grandchild_link.current %}
+                    aria-current="page"
+                  {% endif %}
+                >
+                  <span class="wrap-text">{{ grandchild_link.title | escape }}</span>
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </li>
+    {%- endfor -%}
+  </ul>
+
+  {% render 'mega-menu-products',
+    variant: 'mega_menu',
+    source_url: parent_source,
+    fallback_url: fallback_url,
+    label: parent_link.title
+  %}
+</mega-menu-dynamic>
+
+{% stylesheet %}
+  .mega-menu-dynamic {
+    --mega-menu-accent: var(--menu-child-active-font-color, var(--color-foreground));
+    --mega-menu-products-gap: 16px;
+
+    display: grid;
+    grid-template-columns: clamp(190px, 23vw, 340px) minmax(0, 1fr);
+    gap: 24px;
+    width: 100%;
+    padding-block-start: var(--padding-md);
+    translate: 0 10px;
+    transition: translate 0.4s var(--ease-out-cubic);
+  }
+
+  .menu-list__submenu:not([inert]) .mega-menu-dynamic {
+    translate: 0 0;
+  }
+
+  .mega-menu-dynamic__links {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    min-width: 0;
+    margin: 0;
+    border-inline-end: 1px solid rgb(var(--color-foreground-rgb) / var(--opacity-8));
+  }
+
+  .mega-menu-dynamic__sublinks {
+    margin: 0;
+    padding-inline-start: 18px;
+  }
+
+  /* Two classes: `.header a` resets transitions with a higher specificity than one class */
+  .mega-menu-dynamic .mega-menu-dynamic__link {
+    display: flex;
+    align-items: center;
+    min-height: 42px;
+    padding-block: 8px;
+    padding-inline: 0 16px;
+    letter-spacing: 0.04em;
+    transition: color 0.35s var(--ease-out-cubic);
+  }
+
+  /* Line under the text: draws in from the start edge and leaves towards the end edge.
+     Only transform and color animate, so the text never shifts. */
+  .mega-menu-dynamic__link > span {
+    --mega-menu-line-in: left;
+    --mega-menu-line-out: right;
+
+    position: relative;
+    padding-block-end: 5px;
+  }
+
+  [dir='rtl'] .mega-menu-dynamic__link > span {
+    --mega-menu-line-in: right;
+    --mega-menu-line-out: left;
+  }
+
+  .mega-menu-dynamic__link > span::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    height: 1px;
+    background-color: currentcolor;
+    transform: scaleX(0);
+    transform-origin: var(--mega-menu-line-out) center;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mega-menu-dynamic__link:is(:hover, :focus-visible, .is-active) > span::after {
+    transform: scaleX(1);
+    transform-origin: var(--mega-menu-line-in) center;
+  }
+
+  .mega-menu-dynamic .mega-menu-dynamic__link--nested {
+    min-height: 34px;
+    padding-block: 4px;
+    font-size: var(--menu-font-xs--size, 0.8125rem);
+  }
+
+  .mega-menu-dynamic__link.is-active,
+  .mega-menu-dynamic__link[aria-current='page'] {
+    color: var(--mega-menu-accent);
+  }
+
+  .mega-menu-dynamic .mega-menu-products__list {
+    max-width: 100%;
+  }
+
+  /* Inside the "More" panel the section has a single column, and the link rail takes space as well */
+  .menu-list__list-item[slot='overflow'] .mega-menu-dynamic {
+    grid-template-columns: 170px minmax(0, 1fr);
+    grid-column: 1;
+    padding-block-start: 0;
+  }
+
+  /* Inside the narrow "More" panel: links above cards */
+  @container overflow-submenu (max-width: 560px) {
+    .menu-list__list-item[slot='overflow'] .mega-menu-dynamic {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .mega-menu-dynamic__links {
+      border-inline-end: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mega-menu-dynamic,
+    .mega-menu-dynamic .mega-menu-dynamic__link,
+    .mega-menu-dynamic__link > span::after {
+      transition: none;
+    }
+
+    .mega-menu-dynamic {
+      translate: none;
+    }
+  }
+{% endstylesheet %}

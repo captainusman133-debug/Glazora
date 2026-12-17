@@ -1,0 +1,848 @@
+{% doc %}
+  Size guide popup. Shows the product's custom.new_size_chart and
+  custom.new_size_chart_2 metaobjects, one below the other. Either one can be
+  empty; the button is hidden when both are.
+
+  @example
+  {% content_for 'block', type: 'size-chart', id: 'size-chart' %}
+{% enddoc %}
+
+{% liquid
+  assign chart_1 = product.metafields.custom.new_size_chart.value
+  assign chart_2 = product.metafields.custom.new_size_chart_2.value
+  assign has_chart_1 = false
+  assign has_chart_2 = false
+
+  if chart_1 != blank and chart_1.block_1_value.value != blank
+    assign has_chart_1 = true
+  endif
+
+  if chart_2 != blank and chart_2.block_1_value.value != blank
+    assign has_chart_2 = true
+  endif
+
+  assign title_id_1 = 'sg-title-' | append: block.id
+  assign title_id_2 = title_id_1 | append: '-2'
+  assign dialog_title_id = title_id_1
+  assign eyebrow_2 = blank
+
+  unless has_chart_1
+    assign dialog_title_id = title_id_2
+    assign eyebrow_2 = block.settings.eyebrow
+  endunless
+%}
+
+{% if has_chart_1 or has_chart_2 %}
+
+<div
+  id="size-guide-{{ block.id }}"
+  class="size-guide"
+  data-size-guide
+  style="
+    --sg-bg: {{ block.settings.background }};
+    --sg-text: {{ block.settings.text_color }};
+    --sg-accent: {{ block.settings.accent_color }};
+    --sg-width: {{ block.settings.popup_width }}px;
+    --sg-padding: {{ block.settings.padding }}px;
+    --sg-logo-width: {{ block.settings.logo_width }}px;
+    --sg-heading-size: {{ block.settings.heading_size }}px;
+    --sg-chart-gap: {{ block.settings.chart_gap }}px;
+  "
+  {{ block.shopify_attributes }}
+>
+  <!-- Trigger -->
+  <button
+    type="button"
+    class="sg-trigger"
+    aria-haspopup="dialog"
+    aria-expanded="false"
+    aria-controls="sg-modal-{{ block.id }}"
+  >
+    <span class="sg-trigger-icon">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M4 16 16 4l4 4L8 20H4v-4Z"/>
+        <path d="m13 7 4 4M10 10l2 2M7 13l2 2"/>
+      </svg>
+    </span>
+
+    <span>{{ block.settings.button_text | escape }}</span>
+
+    <svg class="sg-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M7 17 17 7M7 7h10v10"/>
+    </svg>
+  </button>
+
+  <!-- Popup -->
+  <div class="sg-overlay" hidden>
+    <div
+      class="sg-modal"
+      id="sg-modal-{{ block.id }}"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="{{ dialog_title_id }}"
+      tabindex="-1"
+    >
+      <!-- Close -->
+      <button
+        class="sg-close"
+        type="button"
+        aria-label="Close size guide"
+      >
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="m18 6-12 12M6 6l12 12"/>
+        </svg>
+      </button>
+
+      <div class="sg-inner">
+
+        <!-- Header -->
+        <header class="sg-header">
+
+          <!-- Logo -->
+          {% if block.settings.logo != blank %}
+            <div class="sg-brand">
+              {{
+                block.settings.logo
+                | image_url: width: 600
+                | image_tag:
+                  class: 'sg-logo',
+                  widths: '100, 150, 200, 300, 400, 500, 600',
+                  loading: 'lazy',
+                  alt: block.settings.brand_text
+              }}
+            </div>
+          {% elsif block.settings.show_brand_text %}
+            <div class="sg-brand">
+              <span class="sg-brand-line"></span>
+              <span>{{ block.settings.brand_text | escape }}</span>
+            </div>
+          {% endif %}
+
+        </header>
+
+        <!-- Charts -->
+        {% if has_chart_1 %}
+          {% render 'size-chart-table',
+            size_chart: chart_1,
+            title_id: title_id_1,
+            eyebrow: block.settings.eyebrow,
+            table_label: block.settings.table_label,
+            unit_label: block.settings.unit_label
+          %}
+        {% endif %}
+
+        {% if has_chart_2 %}
+          {% render 'size-chart-table',
+            size_chart: chart_2,
+            title_id: title_id_2,
+            eyebrow: eyebrow_2,
+            table_label: block.settings.table_label,
+            unit_label: block.settings.unit_label
+          %}
+        {% endif %}
+
+        <!-- Measurement Note -->
+        {% if block.settings.show_note %}
+          <div class="sg-note">
+
+            <div class="sg-note-icon">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 11v5M12 8h.01"/>
+              </svg>
+            </div>
+
+            <div class="sg-note-content">
+              <strong>
+                {{ block.settings.note_heading | escape }}
+              </strong>
+
+              <p>
+                {{ block.settings.note_text | escape }}
+              </p>
+            </div>
+
+          </div>
+        {% endif %}
+
+        <!-- Footer -->
+        <footer class="sg-footer">
+          <span>{{ block.settings.footer_text | escape }}</span>
+
+          <span class="sg-footer-brand">
+            {{ block.settings.brand_text | escape }}
+          </span>
+        </footer>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  #size-guide-{{ block.id }} {
+    display: block;
+    width: 100%;
+    color: var(--sg-text);
+    font-family: inherit;
+    margin-block: 8px;
+  }
+
+  #size-guide-{{ block.id }} *,
+  #size-guide-{{ block.id }} *::before,
+  #size-guide-{{ block.id }} *::after {
+    box-sizing: border-box;
+  }
+
+  /* Trigger */
+
+  #size-guide-{{ block.id }} .sg-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity .2s ease;
+  }
+
+  #size-guide-{{ block.id }} .sg-trigger:hover {
+    opacity: .65;
+  }
+
+  #size-guide-{{ block.id }} .sg-trigger-icon {
+    display: grid;
+    place-items: center;
+  }
+
+  #size-guide-{{ block.id }} .sg-trigger-icon svg {
+    width: 17px;
+    height: 17px;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  #size-guide-{{ block.id }} .sg-arrow {
+    width: 13px;
+    height: 13px;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    transition: transform .25s ease;
+  }
+
+  #size-guide-{{ block.id }} .sg-trigger:hover .sg-arrow {
+    transform: translate(2px, -2px);
+  }
+
+  /* Overlay */
+
+  #size-guide-{{ block.id }} .sg-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, .65);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    opacity: 0;
+    transition: opacity .3s ease;
+  }
+
+  #size-guide-{{ block.id }} .sg-overlay[hidden] {
+    display: none;
+  }
+
+  #size-guide-{{ block.id }} .sg-overlay.sg-visible {
+    opacity: 1;
+  }
+
+  /* Modal */
+
+  #size-guide-{{ block.id }} .sg-modal {
+    position: relative;
+    width: 100%;
+    max-width: min(var(--sg-width), 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--sg-bg);
+    color: var(--sg-text);
+    border-radius: 4px;
+    transform: translateY(22px) scale(.99);
+    transition: transform .35s cubic-bezier(.2,.7,.2,1);
+    scrollbar-width: thin;
+  }
+
+  #size-guide-{{ block.id }} .sg-visible .sg-modal {
+    transform: translateY(0) scale(1);
+  }
+
+  #size-guide-{{ block.id }} .sg-inner {
+    padding: var(--sg-padding);
+  }
+
+  /* Close Button */
+
+  #size-guide-{{ block.id }} .sg-close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    z-index: 3;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(0,0,0,.15);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--sg-text);
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease;
+  }
+
+  #size-guide-{{ block.id }} .sg-close:hover {
+    background: var(--sg-text);
+    color: var(--sg-bg);
+  }
+
+  #size-guide-{{ block.id }} .sg-close svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    stroke-width: 1.6;
+  }
+
+  /* Brand / Logo */
+
+  #size-guide-{{ block.id }} .sg-brand {
+    display: flex;
+    align-items: center;
+    min-height: 35px;
+    margin-bottom: 38px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  #size-guide-{{ block.id }} .sg-logo {
+    display: block;
+    width: var(--sg-logo-width);
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+    object-position: left center;
+  }
+
+  #size-guide-{{ block.id }} .sg-brand-line {
+    width: 22px;
+    height: 2px;
+    margin-right: 9px;
+    background: var(--sg-accent);
+  }
+
+  /* Space between two charts */
+
+  #size-guide-{{ block.id }} .sg-chart + .sg-chart {
+    margin-top: var(--sg-chart-gap);
+    padding-top: var(--sg-chart-gap);
+    border-top: 1px solid rgba(0,0,0,.12);
+  }
+
+  /* Heading */
+
+  #size-guide-{{ block.id }} .sg-title-wrap {
+    padding: 0 0 35px;
+    text-align: left;
+  }
+
+  #size-guide-{{ block.id }} .sg-eyebrow {
+    display: block;
+    margin-bottom: 12px;
+    color: var(--sg-accent);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  #size-guide-{{ block.id }} .sg-title-wrap h2 {
+    margin: 0;
+    color: var(--sg-text);
+    font-size: var(--sg-heading-size);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -.045em;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  /* Table Heading */
+
+  #size-guide-{{ block.id }} .sg-heading-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+  }
+
+  #size-guide-{{ block.id }} .sg-unit {
+    padding: 6px 10px;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+
+  /* Table */
+
+  #size-guide-{{ block.id }} .sg-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid rgba(0,0,0,.12);
+    scrollbar-width: thin;
+    scrollbar-color: var(--sg-accent) transparent;
+  }
+
+  #size-guide-{{ block.id }} .sg-table {
+    width: 100%;
+    min-width: 550px;
+    border-collapse: collapse;
+    text-align: center;
+    font-size: 13px;
+  }
+
+  #size-guide-{{ block.id }} .sg-table th {
+    padding: 17px 12px;
+    background: var(--sg-text);
+    color: var(--sg-bg);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .4px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  #size-guide-{{ block.id }} .sg-table td {
+    padding: 17px 12px;
+    border-bottom: 1px solid rgba(0,0,0,.09);
+    color: var(--sg-text);
+    white-space: nowrap;
+    transition: background .2s ease;
+  }
+
+  #size-guide-{{ block.id }} .sg-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  #size-guide-{{ block.id }} .sg-table tbody tr:hover td {
+    background: rgba(0,0,0,.045);
+  }
+
+  #size-guide-{{ block.id }} .sg-table .sg-size-cell {
+    background: rgba(0,0,0,.035);
+  }
+
+  #size-guide-{{ block.id }} .sg-size-cell strong {
+    font-weight: 800;
+  }
+
+  /* Note */
+
+  #size-guide-{{ block.id }} .sg-note {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-top: 22px;
+    padding: 16px;
+    background: rgba(0,0,0,.045);
+    border-left: 3px solid var(--sg-accent);
+  }
+
+  #size-guide-{{ block.id }} .sg-note-icon {
+    flex: 0 0 auto;
+  }
+
+  #size-guide-{{ block.id }} .sg-note-icon svg {
+    width: 19px;
+    height: 19px;
+    stroke: currentColor;
+    stroke-width: 1.6;
+  }
+
+  #size-guide-{{ block.id }} .sg-note strong {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 12px;
+  }
+
+  #size-guide-{{ block.id }} .sg-note p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.6;
+    opacity: .65;
+  }
+
+  /* Footer */
+
+  #size-guide-{{ block.id }} .sg-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 24px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(0,0,0,.12);
+    font-size: 9px;
+    letter-spacing: 1px;
+    opacity: .55;
+  }
+
+  #size-guide-{{ block.id }} .sg-footer-brand {
+    font-weight: 800;
+  }
+
+  /* Mobile */
+
+  @media screen and (max-width: 600px) {
+    #size-guide-{{ block.id }} .sg-overlay {
+      padding: 10px;
+    }
+
+    #size-guide-{{ block.id }} .sg-modal {
+      max-height: 94vh;
+    }
+
+    #size-guide-{{ block.id }} .sg-inner {
+      padding: 18px 13px;
+    }
+
+    #size-guide-{{ block.id }} .sg-close {
+      top: 12px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+    }
+
+    #size-guide-{{ block.id }} .sg-brand {
+      margin-bottom: 30px;
+    }
+
+    #size-guide-{{ block.id }} .sg-title-wrap {
+      padding-bottom: 25px;
+    }
+
+    #size-guide-{{ block.id }} .sg-table th,
+    #size-guide-{{ block.id }} .sg-table td {
+      padding: 13px 10px;
+      font-size: 11px;
+    }
+  }
+
+  /* Reduced Motion */
+
+  @media (prefers-reduced-motion: reduce) {
+    #size-guide-{{ block.id }} *,
+    #size-guide-{{ block.id }} *::before,
+    #size-guide-{{ block.id }} *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const root = document.getElementById('size-guide-{{ block.id }}');
+
+    if (!root || root.dataset.initialized === 'true') return;
+
+    root.dataset.initialized = 'true';
+
+    const trigger = root.querySelector('.sg-trigger');
+    const overlay = root.querySelector('.sg-overlay');
+    const dialog = root.querySelector('.sg-modal');
+    const close = root.querySelector('.sg-close');
+
+    if (!trigger || !overlay || !dialog || !close) return;
+
+    let previousFocus = null;
+    let previousOverflow = '';
+
+    const focusableSelector = [
+      'a[href]',
+      'button:not([disabled])',
+      'input:not([disabled])',
+      'select:not([disabled])',
+      'textarea:not([disabled])',
+      '[tabindex]:not([tabindex="-1"])'
+    ].join(',');
+
+    function openModal() {
+      previousFocus = document.activeElement;
+      previousOverflow = document.body.style.overflow;
+
+      overlay.hidden = false;
+      document.body.style.overflow = 'hidden';
+
+      trigger.setAttribute('aria-expanded', 'true');
+
+      requestAnimationFrame(() => {
+        overlay.classList.add('sg-visible');
+        close.focus();
+      });
+    }
+
+    function closeModal() {
+      if (overlay.hidden) return;
+
+      overlay.classList.remove('sg-visible');
+
+      trigger.setAttribute('aria-expanded', 'false');
+
+      document.body.style.overflow = previousOverflow;
+
+      window.setTimeout(() => {
+        overlay.hidden = true;
+
+        if (previousFocus && previousFocus.isConnected) {
+          previousFocus.focus();
+        }
+      }, 350);
+    }
+
+    trigger.addEventListener('click', openModal);
+
+    close.addEventListener('click', closeModal);
+
+    overlay.addEventListener('click', event => {
+      if (event.target === overlay) {
+        closeModal();
+      }
+    });
+
+    dialog.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeModal();
+        return;
+      }
+
+      if (event.key === 'Tab') {
+        const focusable = Array.from(
+          dialog.querySelectorAll(focusableSelector)
+        ).filter(element => element.offsetParent !== null);
+
+        if (!focusable.length) {
+          event.preventDefault();
+          dialog.focus();
+          return;
+        }
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (
+          !event.shiftKey &&
+          document.activeElement === last
+        ) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    });
+  })();
+</script>
+
+{% endif %}
+
+{% schema %}
+{
+  "name": "Size guide",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Button settings"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "Size guide"
+    },
+    {
+      "type": "header",
+      "content": "Logo settings"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Popup logo"
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "label": "Logo width",
+      "min": 50,
+      "max": 300,
+      "step": 10,
+      "unit": "px",
+      "default": 140
+    },
+    {
+      "type": "checkbox",
+      "id": "show_brand_text",
+      "label": "Show brand text when no logo is uploaded",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "brand_text",
+      "label": "Brand text",
+      "default": "BOLDSTRIDE"
+    },
+    {
+      "type": "header",
+      "content": "Heading settings"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Small heading above chart",
+      "default": "FIND YOUR PERFECT FIT"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Chart heading size",
+      "min": 20,
+      "max": 56,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Table settings"
+    },
+    {
+      "type": "text",
+      "id": "table_label",
+      "label": "Table label",
+      "default": "GARMENT MEASUREMENTS"
+    },
+    {
+      "type": "text",
+      "id": "unit_label",
+      "label": "Measurement unit",
+      "default": "INCHES"
+    },
+    {
+      "type": "range",
+      "id": "chart_gap",
+      "label": "Space between two charts",
+      "info": "Used when a product has both size charts.",
+      "min": 12,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 36
+    },
+    {
+      "type": "header",
+      "content": "Measurement note"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_note",
+      "label": "Show measurement note",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "note_heading",
+      "label": "Note heading",
+      "default": "FIT TIP"
+    },
+    {
+      "type": "textarea",
+      "id": "note_text",
+      "label": "Note description",
+      "default": "Compare these measurements with a similar garment you already own for the best fit."
+    },
+    {
+      "type": "text",
+      "id": "footer_text",
+      "label": "Footer text",
+      "default": "Choose your size with confidence."
+    },
+    {
+      "type": "header",
+      "content": "Popup layout"
+    },
+    {
+      "type": "range",
+      "id": "popup_width",
+      "label": "Popup maximum width",
+      "min": 500,
+      "max": 1200,
+      "step": 50,
+      "unit": "px",
+      "default": 950
+    },
+    {
+      "type": "range",
+      "id": "padding",
+      "label": "Popup padding",
+      "min": 12,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "default": 36
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Popup background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent color",
+      "default": "#B69A65"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Size guide"
+    }
+  ]
+}
+{% endschema %}

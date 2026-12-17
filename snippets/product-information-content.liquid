@@ -152,7 +152,7 @@
   }
 
   /* Mobile styles */
-  @media screen and (max-width: 749px) {
+  @media screen and (max-width: 991px) {
     .product-information__media {
       grid-column: 1 / -1;
     }
@@ -163,7 +163,7 @@
   }
 
   /* Desktop styles */
-  @media screen and (min-width: 750px) {
+  @media screen and (min-width: 992px) {
     .product-information__grid {
       grid-column: 2;
     }
@@ -216,11 +216,21 @@
       &.product-information__grid--half,
       &.product-information__grid--half:has(.media-gallery--extend) {
         grid-column: 1 / -1;
+        /* Media column is 1.3x the details column */
+        --media-ratio: 1.3;
         grid-template-columns:
-          var(--full-page-grid-margin) calc(var(--full-page-grid-central-column-width) / 2) calc(
-            var(--full-page-grid-central-column-width) / 2
-          )
+          var(--full-page-grid-margin)
+          calc(var(--full-page-grid-central-column-width) * var(--media-ratio) / (var(--media-ratio) + 1))
+          calc(var(--full-page-grid-central-column-width) / (var(--media-ratio) + 1))
           var(--full-page-grid-margin);
+
+        &.product-information--media-right {
+          grid-template-columns:
+            var(--full-page-grid-margin)
+            calc(var(--full-page-grid-central-column-width) / (var(--media-ratio) + 1))
+            calc(var(--full-page-grid-central-column-width) * var(--media-ratio) / (var(--media-ratio) + 1))
+            var(--full-page-grid-margin);
+        }
 
         &.product-information--media-left {
           .product-information__media {
@@ -332,7 +342,7 @@
 
   /* If the header is sticky, make the sticky product media stick underneath the header on desktop, like the product details.
      Media that is limited to the screen height already leaves room for the header, so it keeps its size when the header becomes active. */
-  @media screen and (min-width: 750px) {
+  @media screen and (min-width: 992px) {
     #header-group:has(> .header-section > #header-component[data-sticky-state='active'])
       ~ *
       .product-information__media

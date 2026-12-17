@@ -1,0 +1,886 @@
+{%- comment -%}
+  Section contract.
+  Bold Stride About page gallery: optional header and images (blocks, each with
+  an optional caption and link). Desktop: bento grid. Mobile: a row that
+  scrolls sideways. Any image opens a full-screen lightbox
+  (assets/bold-stride-about-gallery.js).
+  @example
+  <!-- templates/page.about-us.json, image gallery -->
+{%- endcomment -%}
+
+{%- liquid
+  assign s = section.settings
+  assign count = section.blocks.size
+  assign first_image = section.blocks.first.settings.image
+-%}
+
+{% render 'bold-stride-about-styles' %}
+
+<script
+  src="{{ 'bold-stride-about-gallery.js' | asset_url }}"
+  type="module"
+></script>
+
+<div
+  class="bsa bsag"
+  style="
+    --bsa-bg: {{ s.background_color }};
+    --bsa-eyebrow: {{ s.c_eyebrow }};
+    --bsa-heading: {{ s.c_heading }};
+    --bsa-accent: {{ s.c_accent }};
+    --bsa-text: {{ s.c_text }};
+    --bsa-pt: {{ s.padding_top }}px;
+    --bsa-pb: {{ s.padding_bottom }}px;
+    --bsa-pt-mobile: {{ s.padding_top_mobile }}px;
+    --bsa-pb-mobile: {{ s.padding_bottom_mobile }}px;
+    --bsag-height: {{ s.height }}px;
+    --bsag-height-mobile: {{ s.height_mobile }}px;
+    --bsag-caption: {{ s.c_caption }};
+  "
+>
+  <div class="section section--page-width">
+    <div class="bsag__inner">
+      {% render 'bold-stride-about-heading', s: s, align: 'center' %}
+
+      {%- if count > 0 -%}
+        <about-gallery-component class="bsag__gallery">
+          <ul class="bsag__grid bsag__grid--{{ count }} list-unstyled" role="list">
+            {%- for block in section.blocks -%}
+              {%- liquid
+                assign b = block.settings
+                if forloop.first
+                  assign sizes = '(min-width: 750px) 50vw, 80vw'
+                else
+                  assign sizes = '(min-width: 990px) 25vw, (min-width: 750px) 50vw, 80vw'
+                endif
+              -%}
+              <li
+                class="bsag__item bsa-reveal"
+                {{ block.shopify_attributes }}
+              >
+                <button
+                  type="button"
+                  class="bsag__open"
+                  ref="openers[]"
+                  on:click="/open"
+                  aria-haspopup="dialog"
+                  aria-label="{{ 'actions.open_image_in_full_screen' | t }}{% if b.caption != blank %}: {{ b.caption | escape }}{% endif %}"
+                  {% if b.image != blank %}
+                    data-src="{{ b.image | image_url: width: 2400 }}"
+                    data-srcset="{{ b.image | image_url: width: 1200 }} 1200w, {{ b.image | image_url: width: 1800 }} 1800w, {{ b.image | image_url: width: 2400 }} 2400w"
+                    data-alt="{{ b.image.alt | escape }}"
+                    data-width="{{ b.image.width }}"
+                    data-height="{{ b.image.height }}"
+                  {% endif %}
+                  data-caption="{{ b.caption | escape }}"
+                  data-link="{{ b.link }}"
+                >
+                  <span class="bsag__media">
+                    {%- if b.image != blank -%}
+                      {{
+                        b.image
+                        | image_url: width: 1600
+                        | image_tag:
+                          loading: 'lazy',
+                          sizes: sizes,
+                          widths: '400, 600, 800, 1000, 1200, 1600',
+                          alt: b.image.alt
+                      }}
+                    {%- else -%}
+                      {{ 'lifestyle-1' | placeholder_svg_tag: 'bsa-placeholder' }}
+                    {%- endif -%}
+                  </span>
+                  {%- if b.caption != blank -%}
+                    <span class="bsag__caption {{ s.t_caption }}">{{ b.caption | escape }}</span>
+                  {%- endif -%}
+                  <span
+                    class="bsag__zoom"
+                    aria-hidden="true"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                  </span>
+                </button>
+              </li>
+            {%- endfor -%}
+          </ul>
+
+          <dialog
+            class="bsag__lightbox"
+            ref="dialog"
+            aria-label="{{ 'actions.open_image_in_full_screen' | t }}"
+          >
+            <div class="bsag__lb-bar">
+              <span
+                class="bsag__lb-counter"
+                ref="counter"
+              ></span>
+              <button
+                type="button"
+                class="bsag__lb-btn"
+                on:click="/close"
+                aria-label="{{ 'actions.close' | t }}"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+
+            <figure class="bsag__lb-figure">
+              <img
+                class="bsag__lb-image"
+                ref="image"
+                alt=""
+                width="{{ first_image.width | default: 1200 }}"
+                height="{{ first_image.height | default: 1500 }}"
+                sizes="100vw"
+                decoding="async"
+              >
+              <figcaption class="bsag__lb-caption">
+                <span
+                  ref="caption"
+                  hidden
+                ></span>
+                <a
+                  class="bsag__lb-link"
+                  ref="link"
+                  href="#"
+                  hidden
+                >
+                  {{- s.link_label | escape -}}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+              </figcaption>
+            </figure>
+
+            {%- if count > 1 -%}
+              <button
+                type="button"
+                class="bsag__lb-btn bsag__lb-nav bsag__lb-nav--prev"
+                on:click="/previous"
+                aria-label="{{ 'content.pagination.previous' | t }}"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <button
+                type="button"
+                class="bsag__lb-btn bsag__lb-nav bsag__lb-nav--next"
+                on:click="/next"
+                aria-label="{{ 'content.pagination.next' | t }}"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            {%- endif -%}
+          </dialog>
+        </about-gallery-component>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .bsag__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+  }
+
+  .bsag__gallery {
+    display: block;
+  }
+
+  /* Mobile: swipeable row */
+  .bsag__grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 78%;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .bsag__grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .bsag__item {
+    min-width: 0;
+    height: var(--bsag-height-mobile);
+    scroll-snap-align: start;
+  }
+
+  .bsag__open {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: rgb(var(--color-foreground-rgb) / var(--opacity-5));
+    color: inherit;
+    cursor: zoom-in;
+  }
+
+  .bsag__open:focus-visible {
+    outline: var(--focus-outline-width, 2px) solid var(--bsa-accent);
+    outline-offset: 3px;
+  }
+
+  .bsag__media {
+    position: absolute;
+    inset: 0;
+  }
+
+  .bsag__media img,
+  .bsag__media svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .bsag__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.55), transparent 45%);
+    opacity: 0.8;
+    transition: opacity 0.4s ease;
+  }
+
+  .bsag__caption {
+    --color: var(--bsag-caption);
+    position: absolute;
+    z-index: 1;
+    inset: auto 0 0;
+    margin: 0;
+    padding: 18px 20px;
+    color: var(--bsag-caption);
+    text-align: start;
+    transition: transform 0.4s ease;
+  }
+
+  .bsag__zoom {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 14px;
+    inset-inline-end: 14px;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 4px;
+    background: rgb(255 255 255 / 0.92);
+    color: #1c1e21;
+    box-shadow: 0 8px 20px -8px rgb(0 0 0 / 0.4);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .bsag__zoom svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  @media (hover: hover) {
+    .bsag__zoom {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+
+    .bsag__open:hover .bsag__media img {
+      transform: scale(1.06);
+    }
+
+    .bsag__open:hover .bsag__media::after {
+      opacity: 1;
+    }
+
+    .bsag__open:hover .bsag__caption {
+      transform: translateY(-4px);
+    }
+
+    .bsag__open:is(:hover, :focus-visible) .bsag__zoom {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Desktop: bento grid, the first image is the hero tile */
+  @media screen and (min-width: 750px) {
+    .bsag__inner {
+      gap: 44px;
+    }
+
+    .bsag__grid {
+      grid-auto-flow: row dense;
+      grid-auto-columns: auto;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-rows: calc((var(--bsag-height) - 16px) / 2);
+      gap: 16px;
+      overflow: visible;
+    }
+
+    .bsag__item {
+      height: auto;
+    }
+
+    .bsag__grid--1 .bsag__item {
+      grid-column: 1 / -1;
+      grid-row: span 2;
+    }
+
+    .bsag__grid--2 .bsag__item {
+      grid-column: span 2;
+      grid-row: span 2;
+    }
+
+    .bsag__grid--3 .bsag__item,
+    .bsag__grid--4 .bsag__item:nth-child(2) {
+      grid-column: span 2;
+    }
+
+    .bsag__grid--3 .bsag__item:first-child,
+    .bsag__grid--4 .bsag__item:first-child,
+    .bsag__grid--5 .bsag__item:first-child {
+      grid-column: span 2;
+      grid-row: span 2;
+    }
+
+    .bsag__grid--6 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* Lightbox */
+  .bsag__lightbox {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    overflow: hidden;
+  }
+
+  .bsag__lightbox[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    animation: bsag-fade 0.3s ease;
+  }
+
+  .bsag__lightbox::backdrop {
+    background: rgb(12 13 15 / 0.94);
+    backdrop-filter: blur(6px);
+  }
+
+  .bsag__lb-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+  }
+
+  .bsag__lb-counter {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    opacity: 0.75;
+  }
+
+  .bsag__lb-figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    min-height: 0;
+    margin: 0;
+    padding: 0 16px 24px;
+  }
+
+  .bsag__lb-image {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: calc(100% - 48px);
+    min-height: 0;
+    object-fit: contain;
+    border-radius: 4px;
+    opacity: 0;
+    transform: scale(0.98);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+
+  .bsag__lightbox.is-loaded .bsag__lb-image {
+    opacity: 1;
+    transform: none;
+  }
+
+  .bsag__lb-caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 16px;
+    min-height: 20px;
+    font-size: 0.875rem;
+    text-align: center;
+  }
+
+  .bsag__lb-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--bsa-accent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .bsag__lb-link[hidden] {
+    display: none;
+  }
+
+  .bsag__lb-link svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .bsag__lb-btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 4px;
+    background: rgb(255 255 255 / 0.08);
+    color: #fff;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .bsag__lb-btn:hover {
+    border-color: var(--bsa-accent);
+    background: var(--bsa-accent);
+  }
+
+  .bsag__lb-btn:focus-visible {
+    outline: 2px solid var(--bsa-accent);
+    outline-offset: 2px;
+  }
+
+  .bsag__lb-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .bsag__lb-nav {
+    position: fixed;
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+  }
+
+  .bsag__lb-nav--prev {
+    inset-inline-start: 16px;
+  }
+
+  .bsag__lb-nav--next {
+    inset-inline-end: 16px;
+  }
+
+  [dir='rtl'] .bsag__lb-nav svg {
+    transform: scaleX(-1);
+  }
+
+  @media screen and (max-width: 749px) {
+    .bsag__lb-nav {
+      inset-block: auto 20px;
+      transform: none;
+    }
+
+    .bsag__lb-figure {
+      padding-block-end: 84px;
+    }
+  }
+
+  @media screen and (min-width: 750px) {
+    .bsag__lb-figure {
+      padding: 0 88px 32px;
+    }
+  }
+
+  @keyframes bsag-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bsag__media img,
+    .bsag__media::after,
+    .bsag__caption,
+    .bsag__zoom,
+    .bsag__lb-image {
+      transition: none;
+    }
+
+    .bsag__lightbox[open] {
+      animation: none;
+    }
+
+    .bsag__open:hover .bsag__media img,
+    .bsag__open:hover .bsag__caption {
+      transform: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "About gallery",
+  "tag": "section",
+  "class": "bold-stride-about-gallery",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Eyebrow"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text",
+      "info": "Leave empty to hide."
+    },
+    {
+      "type": "select",
+      "id": "t_eyebrow",
+      "label": "Eyebrow typography preset",
+      "options": [
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "h5",
+          "label": "t:options.h5"
+        },
+        {
+          "value": "h6",
+          "label": "t:options.h6"
+        }
+      ],
+      "default": "h6",
+      "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "color",
+      "id": "c_eyebrow",
+      "label": "Eyebrow color",
+      "default": "{{ settings.color_palette.color3 }}"
+    },
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Make words italic to show them in the accent color."
+    },
+    {
+      "type": "select",
+      "id": "t_heading",
+      "label": "Heading typography preset",
+      "options": [
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "h5",
+          "label": "t:options.h5"
+        },
+        {
+          "value": "h6",
+          "label": "t:options.h6"
+        }
+      ],
+      "default": "h2",
+      "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "color",
+      "id": "c_heading",
+      "label": "Heading color",
+      "default": "{{ settings.color_palette.foreground }}"
+    },
+    {
+      "type": "color",
+      "id": "c_accent",
+      "label": "Accent color",
+      "default": "{{ settings.color_palette.color3 }}"
+    },
+    {
+      "type": "header",
+      "content": "Text"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "select",
+      "id": "t_text",
+      "label": "Text typography preset",
+      "options": [
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "h5",
+          "label": "t:options.h5"
+        },
+        {
+          "value": "h6",
+          "label": "t:options.h6"
+        }
+      ],
+      "default": "paragraph",
+      "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "color",
+      "id": "c_text",
+      "label": "Text color",
+      "default": "#4A4D52"
+    },
+    {
+      "type": "header",
+      "content": "Images"
+    },
+    {
+      "type": "range",
+      "id": "height",
+      "label": "Image height (desktop)",
+      "min": 240,
+      "max": 800,
+      "step": 20,
+      "unit": "px",
+      "default": 520
+    },
+    {
+      "type": "range",
+      "id": "height_mobile",
+      "label": "Image height (mobile)",
+      "min": 200,
+      "max": 600,
+      "step": 20,
+      "unit": "px",
+      "default": 400
+    },
+    {
+      "type": "select",
+      "id": "t_caption",
+      "label": "Caption typography preset",
+      "options": [
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "h5",
+          "label": "t:options.h5"
+        },
+        {
+          "value": "h6",
+          "label": "t:options.h6"
+        }
+      ],
+      "default": "h6",
+      "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "color",
+      "id": "c_caption",
+      "label": "Caption color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Lightbox link text",
+      "default": "View",
+      "info": "Shown in the full-screen view for images that have a link."
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Section background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding (desktop)",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding (desktop)",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top padding (mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom padding (mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 52
+    }
+  ],
+  "blocks": [
+    {
+      "type": "image",
+      "name": "Image",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Caption",
+          "info": "Optional."
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link",
+          "info": "Optional."
+        }
+      ]
+    }
+  ],
+  "max_blocks": 5,
+  "presets": [
+    {
+      "name": "About gallery",
+      "blocks": [
+        {
+          "type": "image"
+        },
+        {
+          "type": "image"
+        },
+        {
+          "type": "image"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

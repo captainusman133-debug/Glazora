@@ -1,0 +1,75 @@
+{%- doc -%}
+  Turns a color name (e.g. "Acid Green", "Navy Blue", "Off White") into a CSS
+  background value for a filter swatch. Echoes only the value, so wrap it in
+  a capture and strip it.
+
+  Lookup order:
+  1. Merchant overrides from the Filters block ("Name: #hex", one per line)
+  2. Full name in the built-in color list
+  3. Each word of the name, last word first ("Dusty Rose" -> "rose")
+  4. Multi / print names get a multi-color swatch, anything else a neutral grey
+
+  @param {string} name - The color name
+  @param {string} [overrides] - Textarea value with "Name: #hex" lines
+
+  @example
+  {% capture bg %}{% render 'bs-color-swatch-value', name: value.label, overrides: color_map %}{% endcapture %}
+{%- enddoc -%}
+
+{%- liquid
+  assign key = name | downcase | replace: '_', ' ' | replace: '-', ' ' | strip
+  assign result = ''
+
+  if overrides != blank
+    assign lines = overrides | newline_to_br | split: '<br />'
+    for line in lines
+      assign parts = line | split: ':'
+      if parts.size >= 2
+        assign k = parts[0] | downcase | replace: '_', ' ' | replace: '-', ' ' | strip
+        if k == key
+          assign result = parts[1] | strip
+          break
+        endif
+      endif
+    endfor
+  endif
+
+  if result == blank
+    assign palette = 'black:#111111|jet black:#0a0a0a|white:#ffffff|off white:#f4f1ea|ivory:#f6f1e4|cream:#f1e6cf|beige:#dfcfb0|khaki:#c3b091|camel:#c19a6b|tan:#d2b48c|sand:#d8c3a5|stone:#b8ad9e|taupe:#8b7d6b|nude:#e3bc9a|skin:#e8c2a0|brown:#6b4423|dark brown:#4a2f1b|light brown:#a47551|chocolate:#5a3825|coffee:#6f4e37|mocha:#7b5b47|rust:#b7410e|maroon:#7a0019|burgundy:#800020|wine:#722f37|red:#c62828|crimson:#b0172a|cherry:#a4161a|pink:#f4a6c1|baby pink:#f8c8d8|light pink:#f8c8d8|hot pink:#ff4fa3|rose:#e7a1a6|blush:#f2c4c4|peach:#ffcba4|coral:#ff7f50|orange:#f57c00|mustard:#d4a017|yellow:#f6d32d|lemon:#fff176|gold:#c9a227|olive:#708238|olive green:#708238|army green:#4b5320|military green:#4b5320|acid green:#b0bf1a|apple green:#8db600|lime:#a4c639|lime green:#7cc242|mint:#98d7c2|mint green:#98d7c2|sage:#9caf88|sage green:#9caf88|pista:#b9d58c|pistachio:#b9d58c|green:#2e7d32|light green:#90c695|dark green:#1b4d2e|bottle green:#006a4e|forest green:#228b22|emerald:#2e8b57|teal:#008080|turquoise:#40c4c4|aqua:#6fd3d8|cyan:#00bcd4|sky:#87ceeb|sky blue:#87ceeb|light blue:#a7c7e7|baby blue:#bcd4e6|ice blue:#d6ecf3|powder blue:#b0d4e3|blue:#1e5aa8|royal blue:#2a52be|cobalt:#0047ab|cobalt blue:#0047ab|denim:#3b5b85|dark blue:#1a2f5a|navy:#1f2a44|navy blue:#1f2a44|midnight:#191970|petrol:#1f5f6b|indigo:#3f3d8f|purple:#6a1b9a|violet:#7f39fb|lavender:#c8b6e2|lilac:#c8a2c8|mauve:#b784a7|plum:#6e3b5c|magenta:#c2185b|fuchsia:#d81b84|grey:#8a8a8a|gray:#8a8a8a|light grey:#c8c8c8|light gray:#c8c8c8|dark grey:#4a4a4a|dark gray:#4a4a4a|heather grey:#a8a8a8|heather gray:#a8a8a8|ash:#b2b2b2|smoke:#9e9e9e|charcoal:#36454f|slate:#5f6b7a|graphite:#41424c|silver:#c0c0c0|copper:#b87333|bronze:#8c6a3f|metallic:#b0b0b0'
+    assign pairs = palette | split: '|'
+
+    for pair in pairs
+      assign kv = pair | split: ':'
+      if kv[0] == key
+        assign result = kv[1]
+        break
+      endif
+    endfor
+
+    if result == blank
+      assign words = key | split: ' ' | reverse
+      for word in words
+        for pair in pairs
+          assign kv = pair | split: ':'
+          if kv[0] == word
+            assign result = kv[1]
+            break
+          endif
+        endfor
+        if result != blank
+          break
+        endif
+      endfor
+    endif
+  endif
+
+  if result == blank
+    if key contains 'multi' or key contains 'print' or key contains 'mix' or key contains 'rainbow'
+      assign result = 'conic-gradient(#e53935, #fbc02d, #43a047, #1e88e5, #8e24aa, #e53935)'
+    else
+      assign result = '#cfcfcf'
+    endif
+  endif
+
+  echo result
+-%}

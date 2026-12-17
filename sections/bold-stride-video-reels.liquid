@@ -1,0 +1,820 @@
+{%- comment -%}
+  Bold Stride video reels — customer / UGC videos in a horizontal slider.
+  Each block = one video, with an optional linked product card and caption over the video, and a review card below it.
+  Videos autoplay muted when in view (optional); tap to play/pause, button to unmute.
+{%- endcomment -%}
+
+{%- liquid
+  assign sid = section.id
+  assign s = section.settings
+-%}
+
+{% style %}
+  .bsv-{{ sid }} {
+    --bsv-gap: {{ s.card_gap }}px;
+    --bsv-cols: {{ s.cards_desktop }};
+    background: {{ s.background_color }};
+    padding-block: {{ s.padding_top_mobile }}px {{ s.padding_bottom_mobile }}px;
+  }
+  /* ---------- Track ---------- */
+  .bsv-{{ sid }} .bsv__track {
+    display: flex;
+    gap: var(--bsv-gap);
+    margin: 0;
+    padding: 4px 0 6px;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .bsv-{{ sid }} .bsv__track::-webkit-scrollbar { display: none; }
+
+  .bsv-{{ sid }} .bsv__item {
+    flex: 0 0 {{ s.card_width_mobile }}%;
+    min-width: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    container-type: inline-size;
+    --bsv-paragraph-size: var(--font-paragraph--size);
+    --bsv-h5-size: var(--font-h5--size);
+  }
+
+  .bsv-{{ sid }} .bsv__media {
+    position: relative;
+    aspect-ratio: {{ s.aspect_ratio }};
+    border-radius: 4px;
+    overflow: hidden;
+    background: #111;
+    isolation: isolate;
+    transition: box-shadow .35s ease, transform .35s ease;
+  }
+  .bsv-{{ sid }} .bsv__media video {
+    transition: transform .6s ease;
+  }
+
+  /* ---------- Nav: dots + arrows ---------- */
+  .bsv-{{ sid }} .bsv__nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 18px;
+  }
+  .bsv-{{ sid }} .bsv__nav[hidden] { display: none; }
+  .bsv-{{ sid }} .bsv__dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .bsv-{{ sid }} .bsv__dot {
+    display: block;
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: color-mix(in srgb, {{ s.nav_color }} 22%, transparent);
+    cursor: pointer;
+    transition: width .35s ease, background .35s ease;
+  }
+  .bsv-{{ sid }} .bsv__dot[aria-current="true"] {
+    width: 24px;
+    background: {{ s.nav_color }};
+  }
+  .bsv-{{ sid }} .bsv__arrows { display: none; gap: 8px; }
+  .bsv-{{ sid }} .bsv__arrow {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid {{ s.arrow_border_color }};
+    border-radius: 4px;
+    background: {{ s.arrow_background }};
+    color: {{ s.nav_color }};
+    cursor: pointer;
+    transition: background .25s ease, color .25s ease, border-color .25s ease;
+  }
+  .bsv-{{ sid }} .bsv__arrow svg { width: 16px; height: 16px; }
+  .bsv-{{ sid }} button:focus-visible {
+    outline: 2px solid {{ s.nav_color }};
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    .bsv-{{ sid }} .bsv__media:hover {
+      box-shadow: 0 18px 32px -24px rgb(0 0 0 / .45);
+    }
+    .bsv-{{ sid }} .bsv__media:hover video { transform: scale(1.03); }
+    .bsv-{{ sid }} .bsv__arrow:hover {
+      background: {{ s.nav_color }};
+      border-color: {{ s.nav_color }};
+      color: {{ s.arrow_background }};
+    }
+  }
+  .bsv-{{ sid }} .bsv__media video,
+  .bsv-{{ sid }} .bsv__media img,
+  .bsv-{{ sid }} .bsv__media .bsv__placeholder {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .bsv-{{ sid }} .bsv__placeholder { background: #e5e5e5; fill: #b5b5b5; }
+
+  /* Tap area + centre play icon */
+  .bsv-{{ sid }} .bsv__toggle {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .bsv-{{ sid }} .bsv__play-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 4px;
+    background: rgb(0 0 0 / .45);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity .25s ease, transform .25s ease;
+  }
+  .bsv-{{ sid }} .bsv__play-icon svg { width: 22px; height: 22px; }
+  .bsv-{{ sid }} .bsv__media.is-playing .bsv__play-icon { opacity: 0; transform: scale(.85); }
+
+  /* Mute button */
+  .bsv-{{ sid }} .bsv__mute {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: rgb(0 0 0 / .45);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    cursor: pointer;
+  }
+  .bsv-{{ sid }} .bsv__mute svg { width: 16px; height: 16px; }
+  .bsv-{{ sid }} .bsv__mute .bsv__icon-on { display: none; }
+  .bsv-{{ sid }} .bsv__media.is-unmuted .bsv__icon-on { display: block; }
+  .bsv-{{ sid }} .bsv__media.is-unmuted .bsv__icon-off { display: none; }
+
+  /* Caption + progress */
+  .bsv-{{ sid }} .bsv__overlay {
+    position: absolute;
+    inset: auto 0 0 0;
+    z-index: 1;
+    padding: 40px 12px 12px;
+    background: linear-gradient(to top, rgb(0 0 0 / .6), transparent);
+    pointer-events: none;
+  }
+  .bsv-{{ sid }} .bsv__caption {
+    margin: 0 0 10px;
+    color: {{ s.caption_color }};
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bsv-{{ sid }} .bsv__progress {
+    height: 3px;
+    border-radius: 4px;
+    background: rgb(255 255 255 / .3);
+    overflow: hidden;
+  }
+  .bsv-{{ sid }} .bsv__progress-bar {
+    height: 100%;
+    width: 100%;
+    background: {{ s.progress_color }};
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  /* Review card (below the video) */
+  .bsv-{{ sid }} .bsv__review {
+    /* Keeps the body-size presets compact inside the card */
+    --font-paragraph--size: min(0.875rem, var(--bsv-paragraph-size));
+    --font-h5--size: min(0.875rem, var(--bsv-h5-size));
+    flex: 1 0 auto;
+    margin: 0;
+    padding: 12px;
+    border: 1px solid {{ s.product_border_color }};
+    border-radius: 4px;
+    background: color-mix(in srgb, {{ s.review_background }} {{ s.review_opacity }}%, transparent);
+    text-align: start;
+  }
+  .bsv-{{ sid }} .bsv__review-name {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0;
+    color: {{ s.review_name_color }};
+  }
+  .bsv-{{ sid }} .bsv__review-name > span:first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bsv-{{ sid }} .bsv__review-badge {
+    display: flex;
+    flex: none;
+    color: {{ s.review_badge_color }};
+  }
+  .bsv-{{ sid }} .bsv__review-badge svg { width: 16px; height: 16px; }
+  .bsv-{{ sid }} .bsv__review-date { margin: 3px 0 0; color: {{ s.review_date_color }}; }
+  .bsv-{{ sid }} .bsv__review-stars {
+    display: flex;
+    gap: 2px;
+    margin-top: 8px;
+    color: {{ s.review_star_color }};
+  }
+  .bsv-{{ sid }} .bsv__review-stars svg { width: 15px; height: 15px; fill: currentColor; }
+  .bsv-{{ sid }} .bsv__review-stars .is-empty { opacity: .25; }
+  .bsv-{{ sid }} .bsv__review-text {
+    display: -webkit-box;
+    margin: 8px 0 0;
+    color: {{ s.review_text_color }};
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: {{ s.review_lines }};
+  }
+  .bsv-{{ sid }} .bsv__review > :first-child { margin-top: 0; }
+
+  @container (max-width: 234px) {
+    .bsv-{{ sid }} .bsv__review {
+      --font-paragraph--size: min(0.75rem, var(--bsv-paragraph-size));
+      --font-h5--size: min(0.8125rem, var(--bsv-h5-size));
+      --font-h6--size: 0.625rem;
+      padding: 8px;
+    }
+    .bsv-{{ sid }} .bsv__review-stars { margin-top: 5px; }
+    .bsv-{{ sid }} .bsv__review-stars svg { width: 12px; height: 12px; }
+    .bsv-{{ sid }} .bsv__review-text { margin-top: 5px; }
+  }
+
+  /* Linked product card (floats over the video; stays clickable) */
+  .bsv-{{ sid }} .bsv__product {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding: 8px;
+    border: 1px solid {{ s.product_border_color }};
+    border-radius: 4px;
+    background: {{ s.product_background }};
+    text-decoration: none;
+    pointer-events: auto;
+    transition: border-color .2s ease;
+  }
+  .bsv-{{ sid }} .bsv__product:hover { border-color: {{ s.product_title_color }}; }
+  .bsv-{{ sid }} .bsv__product-img {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #f2f2f2;
+  }
+  .bsv-{{ sid }} .bsv__product-img img { position: static; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .bsv-{{ sid }} .bsv__product-info { min-width: 0; flex: 1; }
+  .bsv-{{ sid }} .bsv__product-title {
+    margin: 0;
+    color: {{ s.product_title_color }};
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bsv-{{ sid }} .bsv__product-price { margin: 2px 0 0; color: {{ s.price_color }}; }
+  .bsv-{{ sid }} .bsv__product-price s { color: {{ s.compare_price_color }}; margin-inline-start: 6px; }
+  .bsv-{{ sid }} .bsv__product-rating {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 3px 0 0;
+    color: {{ s.product_title_color }};
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+  .bsv-{{ sid }} .bsv__product-rating svg { flex: none; width: 13px; height: 13px; color: {{ s.review_star_color }}; }
+  .bsv-{{ sid }} .bsv__product-rating strong { font-weight: 600; }
+  .bsv-{{ sid }} .bsv__product-arrow { flex-shrink: 0; color: {{ s.product_title_color }}; width: 16px; height: 16px; }
+  @container (max-width: 234px) {
+    .bsv-{{ sid }} .bsv__product {
+      --font-paragraph--size: min(0.75rem, var(--bsv-paragraph-size));
+      --font-h5--size: min(0.8125rem, var(--bsv-h5-size));
+      gap: 8px;
+      padding: 6px;
+    }
+    .bsv-{{ sid }} .bsv__product-img { width: 36px; height: 36px; }
+    .bsv-{{ sid }} .bsv__product-arrow { display: none; }
+  }
+
+  @media (min-width: 750px) {
+    .bsv-{{ sid }} {
+      padding-block: {{ s.padding_top }}px {{ s.padding_bottom }}px;
+    }
+    .bsv-{{ sid }} .bsv__item {
+      flex-basis: calc((100% - var(--bsv-gap) * (var(--bsv-cols) - 1)) / var(--bsv-cols));
+    }
+    .bsv-{{ sid }} .bsv__nav { justify-content: space-between; margin-top: 24px; }
+    .bsv-{{ sid }} .bsv__arrows { display: flex; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bsv-{{ sid }} .bsv__track { scroll-behavior: auto; }
+    .bsv-{{ sid }} *, .bsv-{{ sid }} *::before { transition: none !important; }
+  }
+{% endstyle %}
+
+<bs-video-reels
+  class="bsv-{{ sid }}"
+  data-autoplay="{{ s.autoplay }}"
+>
+  <div class="section section--{{ s.section_width }}">
+    <ul class="bsv__track" role="list" aria-label="Customer videos" tabindex="0">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign b = block.settings
+          assign p = b.product
+          assign has_review = false
+          if b.review_name != blank or b.review_text != blank
+            assign has_review = true
+          endif
+        -%}
+        {%- capture product_card -%}
+          {%- if p != blank -%}
+            <a class="bsv__product" href="{{ p.url }}">
+              {%- if p.featured_image -%}
+                <span class="bsv__product-img">
+                  {{ p.featured_image | image_url: width: 120 | image_tag: loading: 'lazy', alt: p.title | escape }}
+                </span>
+              {%- endif -%}
+               <div class="bsv__product-info">
+                <p class="bsv__product-title {{ s.product_title_preset }}">{{ p.title }}</p>
+                <p class="bsv__product-price {{ s.price_preset }}">
+                  {{ p.price | money }}
+                  {%- if p.compare_at_price > p.price -%}
+                    <s>{{ p.compare_at_price | money }}</s>
+                  {%- endif -%}
+                </p>
+                {%- liquid
+                  assign p_rating = p.metafields.reviews.rating.value.rating
+                  assign p_rating_count = p.metafields.reviews.rating_count.value | default: 0
+                -%}
+                {%- if s.show_product_rating and p_rating != blank and p_rating_count > 0 -%}
+                  {%- assign p_rating_rounded = p_rating | round: 1 -%}
+                  <p class="bsv__product-rating">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.7 6.3.9-4.5 4.4 1.1 6.2L12 17.1 6.3 20l1.1-6.2L2.9 9.4l6.3-.9z"/></svg>
+                    <span class="visually-hidden">{{ 'accessibility.rating' | t: rating: p_rating_rounded }}</span>
+                    <strong aria-hidden="true">{{ p_rating_rounded }}</strong>
+                    <span>({{ p_rating_count }})</span>
+                  </p>
+                {%- endif -%}
+              </div>
+              <svg class="bsv__product-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+            </a>
+          {%- endif -%}
+        {%- endcapture -%}
+        {%- capture review_card -%}
+          {%- if has_review -%}
+            <figure class="bsv__review">
+              {%- if b.review_name != blank -%}
+                <figcaption class="bsv__review-name {{ s.review_name_preset }}">
+                  <span>{{ b.review_name | escape }}</span>
+                  {%- if b.review_verified -%}
+                    <span class="bsv__review-badge" role="img" aria-label="{{ 'accessibility.verified_buyer' | t }}">
+                      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5l2.4 1.8 3-.2 1 2.8 2.4 1.8-.9 2.9.9 2.9-2.4 1.8-1 2.8-3-.2L12 22.5l-2.4-1.8-3 .2-1-2.8-2.4-1.8.9-2.9-.9-2.9 2.4-1.8 1-2.8 3 .2zm-1.4 14.1l6-6-1.4-1.4-4.6 4.6-2.2-2.2-1.4 1.4z"/></svg>
+                    </span>
+                  {%- endif -%}
+                </figcaption>
+              {%- endif -%}
+              {%- if b.review_date != blank -%}
+                <p class="bsv__review-date {{ s.review_date_preset }}">{{ b.review_date | escape }}</p>
+              {%- endif -%}
+              {%- if b.review_rating > 0 -%}
+                <div class="bsv__review-stars" role="img" aria-label="{{ 'accessibility.review_rating' | t: rating: b.review_rating }}">
+                  {%- for i in (1..5) -%}
+                    <svg viewBox="0 0 24 24" aria-hidden="true"{% if i > b.review_rating %} class="is-empty"{% endif %}><path d="M12 2.8l2.8 5.7 6.3.9-4.5 4.4 1.1 6.2L12 17.1 6.3 20l1.1-6.2L2.9 9.4l6.3-.9z"/></svg>
+                  {%- endfor -%}
+                </div>
+              {%- endif -%}
+              {%- if b.review_text != blank -%}
+                <blockquote class="bsv__review-text {{ s.review_text_preset }}">{{ b.review_text | escape | newline_to_br }}</blockquote>
+              {%- endif -%}
+            </figure>
+          {%- endif -%}
+        {%- endcapture -%}
+        <li class="bsv__item" {{ block.shopify_attributes }}>
+          <div class="bsv__media">
+            {%- if b.video != blank -%}
+              {{
+                b.video
+                | video_tag:
+                  image_size: '720x',
+                  muted: true,
+                  loop: true,
+                  playsinline: true,
+                  preload: 'metadata'
+              }}
+              <button type="button" class="bsv__toggle" aria-label="Play or pause video">
+                <span class="bsv__play-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.6-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/></svg>
+                </span>
+              </button>
+              <button type="button" class="bsv__mute" aria-label="Toggle sound">
+                <svg class="bsv__icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/></svg>
+                <svg class="bsv__icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
+              </button>
+              <div class="bsv__overlay">
+                {{- product_card -}}
+                {%- if b.caption != blank -%}
+                  <p class="bsv__caption {{ s.caption_preset }}">{{ b.caption }}</p>
+                {%- endif -%}
+                <div class="bsv__progress"><div class="bsv__progress-bar"></div></div>
+              </div>
+            {%- else -%}
+              {{ 'lifestyle-1' | placeholder_svg_tag: 'bsv__placeholder' }}
+              {%- if b.caption != blank or p != blank -%}
+                <div class="bsv__overlay">
+                  {{- product_card -}}
+                  {%- if b.caption != blank -%}
+                    <p class="bsv__caption {{ s.caption_preset }}">{{ b.caption }}</p>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+            {%- endif -%}
+          </div>
+
+          {{- review_card -}}
+        </li>
+      {%- endfor -%}
+    </ul>
+
+    <div class="bsv__nav" hidden>
+      <ul class="bsv__dots" role="list"></ul>
+      <div class="bsv__arrows">
+        <button type="button" class="bsv__arrow" data-dir="-1" aria-label="Previous video">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        </button>
+        <button type="button" class="bsv__arrow" data-dir="1" aria-label="Next video">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</bs-video-reels>
+
+<script>
+  if (!customElements.get('bs-video-reels')) {
+    customElements.define('bs-video-reels', class extends HTMLElement {
+      connectedCallback() {
+        this.track = this.querySelector('.bsv__track');
+        this.slides = [...this.track.children];
+        this.nav = this.querySelector('.bsv__nav');
+        this.dotsWrap = this.querySelector('.bsv__dots');
+        this.reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        this.autoplay = this.dataset.autoplay === 'true';
+        this.cards = [...this.querySelectorAll('.bsv__media')].filter((m) => m.querySelector('video'));
+        this.pages = 1;
+        this.current = 0;
+
+        this.cards.forEach((card) => this.setupCard(card));
+
+        this.querySelectorAll('.bsv__arrow').forEach((btn) =>
+          btn.addEventListener('click', () => this.goTo(this.current + Number(btn.dataset.dir)))
+        );
+        this.onScroll = () => this.sync();
+        this.track.addEventListener('scroll', this.onScroll, { passive: true });
+        this.onResize = () => {
+          clearTimeout(this.resizeTimer);
+          this.resizeTimer = setTimeout(() => this.build(), 150);
+        };
+        window.addEventListener('resize', this.onResize);
+        this.build();
+
+        if (this.autoplay && 'IntersectionObserver' in window) {
+          this.observer = new IntersectionObserver(
+            (entries) =>
+              entries.forEach((entry) => {
+                const video = entry.target.querySelector('video');
+                if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
+                  if (!entry.target.dataset.userPaused) video.play().catch(() => {});
+                } else {
+                  video.pause();
+                }
+              }),
+            { threshold: [0, 0.6] }
+          );
+          this.cards.forEach((card) => this.observer.observe(card));
+        }
+      }
+
+      disconnectedCallback() {
+        this.observer?.disconnect();
+        this.track?.removeEventListener('scroll', this.onScroll);
+        window.removeEventListener('resize', this.onResize);
+      }
+
+      step() {
+        if (this.slides.length < 2) return this.track.clientWidth;
+        return Math.abs(this.slides[1].offsetLeft - this.slides[0].offsetLeft);
+      }
+
+      perView() {
+        // floor (+ small tolerance) so a peeking card on mobile still gets its own dot
+        return Math.max(1, Math.floor(this.track.clientWidth / this.step() + 0.1));
+      }
+
+      goTo(i) {
+        this.current = (i + this.pages) % this.pages;
+        const rtl = getComputedStyle(this).direction === 'rtl';
+        this.track.scrollTo({
+          left: this.current * this.step() * (rtl ? -1 : 1),
+          behavior: this.reduce ? 'auto' : 'smooth',
+        });
+        this.paint();
+      }
+
+      paint() {
+        [...this.dotsWrap.children].forEach((li, d) =>
+          li.firstChild.setAttribute('aria-current', d === this.current ? 'true' : 'false')
+        );
+      }
+
+      build() {
+        this.pages = Math.max(1, this.slides.length - this.perView() + 1);
+        this.nav.hidden = this.pages < 2;
+        this.dotsWrap.innerHTML = '';
+        for (let i = 0; i < this.pages; i++) {
+          const li = document.createElement('li');
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'bsv__dot';
+          btn.setAttribute('aria-label', `Go to video ${i + 1}`);
+          btn.addEventListener('click', () => this.goTo(i));
+          li.appendChild(btn);
+          this.dotsWrap.appendChild(li);
+        }
+        this.current = Math.min(this.current, this.pages - 1);
+        this.paint();
+      }
+
+      sync() {
+        if (this.raf) return;
+        this.raf = requestAnimationFrame(() => {
+          this.raf = null;
+          const pos = Math.abs(this.track.scrollLeft);
+          let i = Math.round(pos / this.step());
+          if (pos + this.track.clientWidth >= this.track.scrollWidth - 2) i = this.pages - 1;
+          i = Math.min(i, this.pages - 1);
+          if (i !== this.current) {
+            this.current = i;
+            this.paint();
+          }
+        });
+      }
+
+      setupCard(card) {
+        const video = card.querySelector('video');
+        const bar = card.querySelector('.bsv__progress-bar');
+        video.muted = true;
+        video.removeAttribute('controls');
+
+        video.addEventListener('play', () => card.classList.add('is-playing'));
+        video.addEventListener('pause', () => card.classList.remove('is-playing'));
+        video.addEventListener('timeupdate', () => {
+          if (bar && video.duration) bar.style.transform = `scaleX(${video.currentTime / video.duration})`;
+        });
+
+        card.querySelector('.bsv__toggle').addEventListener('click', () => {
+          if (video.paused) {
+            delete card.dataset.userPaused;
+            video.play().catch(() => {});
+          } else {
+            card.dataset.userPaused = 'true';
+            video.pause();
+          }
+        });
+
+        card.querySelector('.bsv__mute').addEventListener('click', () => {
+          const unmute = video.muted;
+          // Only one video plays with sound at a time
+          this.cards.forEach((other) => {
+            if (other === card) return;
+            other.querySelector('video').muted = true;
+            other.classList.remove('is-unmuted');
+          });
+          video.muted = !unmute;
+          card.classList.toggle('is-unmuted', unmute);
+          if (unmute && video.paused) {
+            delete card.dataset.userPaused;
+            video.play().catch(() => {});
+          }
+        });
+      }
+
+    });
+  }
+</script>
+
+{% schema %}
+{
+  "name": "Bold Stride video reels",
+  "tag": "section",
+  "class": "bold-stride-video-reels",
+  "max_blocks": 16,
+  "settings": [
+    { "type": "header", "content": "Video" },
+    { "type": "checkbox", "id": "autoplay", "label": "Autoplay muted when in view", "default": true },
+    {
+      "type": "select", "id": "aspect_ratio", "label": "Video shape",
+      "options": [
+        { "value": "6 / 9", "label": "Portrait 6:9" },
+        { "value": "4 / 5", "label": "Portrait 4:5" },
+        { "value": "1 / 1", "label": "Square" }
+      ],
+      "default": "6 / 9"
+    },
+    {
+      "type": "select", "id": "caption_preset", "label": "Caption preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "paragraph", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "caption_color", "label": "Caption color", "default": "#FFFFFF" },
+    { "type": "color", "id": "progress_color", "label": "Progress bar color", "default": "#FFFFFF" },
+
+    { "type": "header", "content": "Review card" },
+    { "type": "paragraph", "content": "Add each review inside its Video block. The card shows below the video once a name or review text is filled in." },
+    {
+      "type": "select", "id": "review_name_preset", "label": "Buyer name preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h5", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "review_name_color", "label": "Buyer name color", "default": "#1C1E21" },
+    { "type": "color", "id": "review_badge_color", "label": "Verified icon color", "default": "#2E9E5B" },
+    {
+      "type": "select", "id": "review_date_preset", "label": "Review date preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h6", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "review_date_color", "label": "Review date color", "default": "#6B6E73" },
+    { "type": "color", "id": "review_star_color", "label": "Stars color", "default": "#B08429" },
+    {
+      "type": "select", "id": "review_text_preset", "label": "Review text preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "paragraph", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "review_text_color", "label": "Review text color", "default": "#1C1E21" },
+    { "type": "range", "id": "review_lines", "label": "Review text lines", "min": 2, "max": 8, "step": 1, "default": 4, "info": "Longer reviews end with an ellipsis." },
+    { "type": "color", "id": "review_background", "label": "Review card background", "default": "#FFFFFF" },
+    { "type": "range", "id": "review_opacity", "label": "Review card background opacity", "min": 50, "max": 100, "step": 2, "unit": "%", "default": 92 },
+
+    { "type": "header", "content": "Product card" },
+    { "type": "checkbox", "id": "show_product_rating", "label": "Show product rating", "default": true, "info": "Uses real ratings from your reviews app. Hidden when a product has no reviews." },
+    {
+      "type": "select", "id": "product_title_preset", "label": "Product title preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "paragraph", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "product_title_color", "label": "Product title color", "default": "#1C1E21" },
+    {
+      "type": "select", "id": "price_preset", "label": "Price preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "paragraph", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "price_color", "label": "Price color", "default": "#E02B27" },
+    { "type": "color", "id": "compare_price_color", "label": "Compare-at price color", "default": "#7A7D82" },
+    { "type": "color", "id": "product_background", "label": "Card background", "default": "#FFFFFF" },
+    { "type": "color", "id": "product_border_color", "label": "Card border", "default": "#E6E6E6" },
+
+    { "type": "header", "content": "Slider navigation" },
+    { "type": "paragraph", "content": "Dots show on all screens. Arrows show on desktop only." },
+    { "type": "color", "id": "nav_color", "label": "Dots & arrows color", "default": "#1C1E21" },
+    { "type": "color", "id": "arrow_background", "label": "Arrow background", "default": "#FFFFFF" },
+    { "type": "color", "id": "arrow_border_color", "label": "Arrow border", "default": "#E6E6E6" },
+
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "cards_desktop", "label": "Videos per row (desktop)", "min": 2, "max": 6, "step": 1, "default": 4 },
+    { "type": "range", "id": "card_width_mobile", "label": "Video width (mobile)", "min": 40, "max": 90, "step": 2, "unit": "%", "default": 62 },
+    { "type": "range", "id": "card_gap", "label": "Gap between videos", "min": 0, "max": 32, "step": 2, "unit": "px", "default": 12 },
+    { "type": "color", "id": "background_color", "label": "Section background", "default": "#FFFFFF" },
+    {
+      "type": "select", "id": "section_width", "label": "Width",
+      "options": [
+        { "value": "page-width", "label": "Page" },
+        { "value": "full-width", "label": "Full" }
+      ],
+      "default": "page-width"
+    },
+    { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "min": 0, "max": 100, "step": 2, "unit": "px", "default": 48 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "min": 0, "max": 100, "step": 2, "unit": "px", "default": 48 },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 100, "step": 2, "unit": "px", "default": 32 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 100, "step": 2, "unit": "px", "default": 32 }
+  ],
+  "blocks": [
+    {
+      "type": "video",
+      "name": "Video",
+      "settings": [
+        { "type": "video", "id": "video", "label": "Video", "info": "Upload a vertical MP4 for best results." },
+        { "type": "text", "id": "caption", "label": "Caption", "info": "e.g. customer name or @handle" },
+        { "type": "product", "id": "product", "label": "Linked product", "info": "Shows a shop-this card over the video." },
+        { "type": "header", "content": "Review card" },
+        { "type": "text", "id": "review_name", "label": "Buyer name" },
+        { "type": "checkbox", "id": "review_verified", "label": "Verified buyer", "default": true, "info": "Shows a checkmark beside the buyer name." },
+        { "type": "text", "id": "review_date", "label": "Review date", "placeholder": "12 Oct 2026" },
+        { "type": "range", "id": "review_rating", "label": "Star rating", "min": 0, "max": 5, "step": 1, "default": 5, "info": "0 hides the stars." },
+        { "type": "textarea", "id": "review_text", "label": "Review text" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Bold Stride video reels",
+      "blocks": [
+        { "type": "video" },
+        { "type": "video" },
+        { "type": "video" },
+        { "type": "video" }
+      ]
+    }
+  ]
+}
+{% endschema %}

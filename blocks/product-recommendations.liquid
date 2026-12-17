@@ -204,6 +204,9 @@
   }
 {% endstylesheet %}
 
+{%- assign carousel_icon_scope = '#shopify-section-' | append: section.id -%}
+{% render 'carousel-icon-colors', settings: block.settings, scope: carousel_icon_scope %}
+
 {% schema %}
 {
   "name": "t:names.product_recommendations",
@@ -354,6 +357,8 @@
       "default": "none",
       "visible_if": "{{ block.settings.icons_style != 'none' and block.settings.layout_type == 'carousel' or block.settings.carousel_on_mobile == true }}"
     },
+    {"type": "color", "id": "icons_color", "label": "Icon color", "visible_if": "{{ block.settings.icons_style != 'none' and block.settings.layout_type == 'carousel' or block.settings.carousel_on_mobile == true }}"},
+    {"type": "color", "id": "icons_background_color", "label": "Icon background color", "visible_if": "{{ block.settings.icons_style != 'none' and block.settings.layout_type == 'carousel' or block.settings.carousel_on_mobile == true }}"},
     {
       "type": "header",
       "content": "t:content.layout"
@@ -376,7 +381,7 @@
       "max": 32,
       "step": 1,
       "unit": "px",
-      "default": 0
+      "default": 4
     },
     {
       "type": "color",
@@ -435,7 +440,7 @@
       "category": "t:categories.product",
       "settings": {
         "recommendation_type": "related",
-        "border_radius": 0,
+        "border_radius": 4,
         "padding-inline-start": 0,
         "padding-inline-end": 0
       },
@@ -450,7 +455,7 @@
           "type": "_product-card",
           "static": true,
           "settings": {
-            "product_card_gap": 4
+            "product_card_gap": 6
           },
           "blocks": {
             "product-card-gallery": {
@@ -460,7 +465,7 @@
                 "border": "none",
                 "border_width": 1,
                 "border_opacity": 100,
-                "border_radius": 0,
+                "border_radius": 4,
                 "padding-block-start": 0,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
@@ -483,7 +488,7 @@
                 "wrap": "pretty",
                 "background": false,
                 "background_color": "#00000026",
-                "corner_radius": 0,
+                "corner_radius": 4,
                 "padding-block-start": 4,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
@@ -512,10 +517,16 @@
               }
             }
           },
-          "block_order": ["product-card-gallery", "product_title", "price"]
+          "block_order": [
+            "product-card-gallery",
+            "product_title",
+            "price"
+          ]
         }
       },
-      "block_order": ["heading"]
+      "block_order": [
+        "heading"
+      ]
     }
   ]
 }

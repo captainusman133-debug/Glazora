@@ -55,6 +55,12 @@
       {%- else -%}
         --font-size: {{ settings.font_size }};
       {%- endif -%}
+      {%- comment -%} Always set the mobile size so nested blocks don't inherit a parent's value {%- endcomment -%}
+      {%- if settings.font_size_mobile != blank -%}
+        --font-size-mobile: {{ settings.font_size_mobile }};
+      {%- else -%}
+        --font-size-mobile: var(--font-size);
+      {%- endif -%}
     {%- endif -%}
     {%- if settings.weight != blank -%}
       --font-weight: {{ settings.weight }};

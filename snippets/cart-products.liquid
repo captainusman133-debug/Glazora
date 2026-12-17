@@ -374,6 +374,7 @@
                     >
                       {{- 'icon-delete.svg' | inline_asset_content -}}
                       <span class="visually-hidden">{{ 'accessibility.remove' | t }}</span>
+                      <span class="cart-items__remove-text" aria-hidden="true">{{ 'accessibility.remove' | t }}</span>
                     </button>
                   </div>
                 </td>
@@ -410,7 +411,23 @@
                   role="cell"
                   headers="productTotal"
                 >
-                  <text-component value="{{ price | strip_html }}"
+                  {%- liquid
+                    assign line_compare = item.original_line_price
+                    if item.variant.compare_at_price > item.original_price
+                      assign line_compare = item.variant.compare_at_price | times: item.quantity
+                    endif
+                    if settings.currency_code_enabled_cart_items
+                      assign line_compare_money = line_compare | money_with_currency
+                    else
+                      assign line_compare_money = line_compare | money
+                    endif
+                  -%}
+                  {%- if line_compare > item.final_line_price -%}
+                    <s class="cart-items__price-compare"><bdi>{{ line_compare_money }}</bdi></s>
+                  {%- endif -%}
+                  <text-component
+                    value="{{ price | strip_html }}"
+                    {% if line_compare > item.final_line_price %}class="cart-items__price-final--sale"{% endif %}
                     ><bdi>{{ price }}</bdi></text-component
                   >
                   {%- if item.unit_price_measurement -%}
@@ -657,6 +674,8 @@
 
   .cart-items__variant {
     display: inline;
+    border: 1px solid #ddd;
+    padding: 4px 10px;
   }
 
   .cart-items__variant dt,
@@ -691,6 +710,12 @@
     display: inline-flex;
     font-size: var(--font-size--sm);
     height: auto;
+  }
+
+  /* Text label only used by the cart drawer design */
+  .cart-items__remove-text,
+  .cart-items__price-compare {
+    display: none;
   }
 
   .cart-items__remove {

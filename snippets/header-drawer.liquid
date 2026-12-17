@@ -5,6 +5,7 @@
   @param {string} [class] - Additional classes to add to the drawer
   @param {string} [data_header_drawer_type] - The type of header drawer to render
   @param {object} [block] - The block that can be used to provide settings
+  @param {string} [product_sources] - Output of the `_mega-menu-products` blocks, used to pick the product cards
   @param {object} [section] - The section that can be used to provide settings
 
   @example
@@ -17,6 +18,7 @@
   assign block_settings = block.settings
   assign max_featured_items = 4
   assign image_border_radius = block_settings.image_border_radius
+  assign products_fallback_url = block_settings.products_fallback_collection.url
 
   if block_settings.menu_style == 'featured_collections'
     assign ratio = block_settings.featured_collections_aspect_ratio
@@ -179,6 +181,30 @@
                             </a>
                           </li>
                         {%- endfor -%}
+                        {%- if block_settings.menu_style == 'collection_products' -%}
+                          {%- if link.type == 'collection_link' or link.type == 'catalog_link' -%}
+                            <li class="menu-drawer__list-item">
+                              <a
+                                href="{{ link.url }}"
+                                class="menu-drawer__menu-item menu-drawer__menu-item--child menu-drawer__view-all"
+                                aria-label="{{ 'actions.view_all' | t }} {{ link.title | escape }}"
+                              >
+                                <span class="menu-drawer__menu-item-text">{{ 'actions.view_all' | t }}</span>
+                              </a>
+                            </li>
+                          {%- endif -%}
+                          <li class="menu-drawer__products">
+                            {%- capture products_source -%}
+                              {%- render 'mega-menu-source', link: link, product_sources: product_sources, fallback_url: products_fallback_url -%}
+                            {%- endcapture -%}
+                            {% render 'mega-menu-products',
+                              variant: 'drawer',
+                              source_url: products_source,
+                              fallback_url: products_fallback_url,
+                              label: link.title
+                            %}
+                          </li>
+                        {%- endif -%}
                       </ul>
                     </details>
                   {% endcapture %}
@@ -514,6 +540,27 @@
                             </li>
                           {%- endfor -%}
                         </ul>
+                        {%- comment -%} Promotional cards whose Menu handle matches this top-level link {%- endcomment -%}
+                        {% render 'mega-menu-cards',
+                          section: section,
+                          link: link,
+                          variant: 'drawer',
+                          image_border_radius: image_border_radius,
+                          animation_index: linklist.links.size
+                        %}
+                        {%- if block_settings.menu_style == 'collection_products' -%}
+                          <div class="menu-drawer__products menu-drawer__products--submenu">
+                            {%- capture products_source -%}
+                              {%- render 'mega-menu-source', link: link, product_sources: product_sources, fallback_url: products_fallback_url -%}
+                            {%- endcapture -%}
+                            {% render 'mega-menu-products',
+                              variant: 'drawer',
+                              source_url: products_source,
+                              fallback_url: products_fallback_url,
+                              label: link.title
+                            %}
+                          </div>
+                        {%- endif -%}
                         {% liquid
                           if eager_loading
                             if block_settings.menu_style == 'featured_collections'
@@ -785,6 +832,38 @@
 </header-drawer>
 
 {% stylesheet %}
+  .menu-drawer__products {
+    min-width: 0;
+    width: 100%;
+  }
+
+  /* Accordion menus: calmer headings and full-size tap targets */
+  .menu-drawer__list-item--deep .menu-drawer__menu-item--mainlist {
+    font-size: 1.125rem;
+    line-height: 1.3;
+    letter-spacing: 0.05em;
+  }
+
+  .menu-drawer__list-item--deep .menu-drawer__menu-item--child {
+    min-height: var(--minimum-touch-target);
+    letter-spacing: 0.04em;
+  }
+
+  /* Cards scroll out to the drawer edge */
+  .menu-drawer__list-item--deep .menu-drawer__products {
+    width: auto;
+    margin-inline-end: calc(var(--drawer-padding) * -1);
+  }
+
+  .menu-drawer__products--submenu {
+    padding-inline-start: var(--margin-xl);
+  }
+
+  .menu-drawer__view-all .menu-drawer__menu-item-text {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
   .icon-caret--forward svg {
     transform: rotate(-90deg);
   }
@@ -818,6 +897,12 @@
     margin: auto;
     width: var(--icon-size-xs);
     height: var(--icon-size-xs);
+  }
+
+  /* Hamburger (3 lines) — slightly larger than the other header icons */
+  .header__icon--summary .header-drawer-icon--open {
+    width: 19px;
+    height: 19px;
   }
 
   .menu-drawer__featured-content {
@@ -1231,6 +1316,9 @@
     height: fit-content;
     color: inherit;
     padding: var(--padding-lg);
+    border-color: transparent;
+    background-color: transparent;
+    box-shadow: none;
   }
 
   /* Match the specificity of the base [dir='rtl'] .close-button safe-area rule so

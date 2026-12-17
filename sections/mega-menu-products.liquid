@@ -1,0 +1,59 @@
+{% comment %}
+  Section contract.
+  Supplies the product cards of the dynamic mega menu. It shows nothing on the page itself.
+  assets/mega-menu-products.js requests it through the Section Rendering API on a collection URL,
+  and it answers with the first products of that collection in the theme's own `_product-card` block.
+  `section.index` is blank only in Section Rendering API requests, so page loads never pay for the cards.
+  Keep the section above the Header section: header.js treats a section after a transparent header as visible content.
+  @example
+  GET /collections/men?section_id=sections--123__mega_menu_products
+{% endcomment %}
+
+{% if section.index == blank and collection.products_count > 0 %}
+  <ul
+    class="mega-menu-products__list"
+    role="list"
+    style="--mega-menu-products-gap: {{ section.settings.columns_gap_horizontal }}px;"
+    data-mega-menu-products-list
+  >
+    {% for product in collection.products limit: 4 %}
+      <li class="mega-menu-products__item resource-list__item">
+        {% content_for 'block',
+          type: '_product-card',
+          id: 'product-card',
+          closest.product: product,
+          product_view_context: 'dialog'
+        %}
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+{% stylesheet %}
+  .mega-menu-products-section {
+    display: none;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.mega_menu_products",
+  "class": "mega-menu-products-section",
+  "limit": 1,
+  "enabled_on": {
+    "groups": ["header"]
+  },
+  "settings": [
+    {
+      "type": "range",
+      "id": "columns_gap_horizontal",
+      "label": "t:settings.horizontal_gap",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    }
+  ]
+}
+{% endschema %}

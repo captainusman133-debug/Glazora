@@ -1,0 +1,66 @@
+{%- doc -%}
+  Outputs scoped custom colors (normal + hover) for a button using the
+  `button-custom` style class. Blank colors fall back to the theme's primary
+  button colors; blank hover colors are calculated automatically.
+
+  Expected settings (with prefix): {prefix}style, {prefix}custom_bg, {prefix}custom_text,
+  {prefix}custom_border, {prefix}custom_hover_bg, {prefix}custom_hover_text, {prefix}custom_hover_border
+
+  @param {object} button_settings - block.settings or section.settings
+  @param {string} prefix - setting id prefix, e.g. 'primary_' or 'button_2_'
+  @param {string} scope - unique class name on the button element
+
+  @example
+  {% render 'bs-button-colors', button_settings: block.settings, prefix: 'primary_', scope: 'bs-btn-abc-1' %}
+{%- enddoc -%}
+
+{%- assign style_key = prefix | append: 'style' -%}
+{%- if button_settings[style_key] == 'button-custom' -%}
+{%- liquid
+  assign k = prefix | append: 'custom_bg'
+  assign bg = button_settings[k] | default: settings.palette_primary_button_background
+  assign k = prefix | append: 'custom_text'
+  assign text = button_settings[k] | default: settings.palette_primary_button_text
+  assign k = prefix | append: 'custom_border'
+  assign border = button_settings[k] | default: settings.palette_primary_button_border
+
+  assign k = prefix | append: 'custom_hover_bg'
+  assign hover_bg = button_settings[k]
+  assign k = prefix | append: 'custom_hover_text'
+  assign hover_text = button_settings[k]
+  assign k = prefix | append: 'custom_hover_border'
+  assign hover_border = button_settings[k]
+
+  if bg.alpha == 0
+    assign focus_color = text
+  else
+    assign focus_color = bg
+  endif
+-%}
+
+{%- capture hover_resolved -%}
+  {% render 'resolve-custom-hover',
+    base_bg: bg,
+    base_text: text,
+    base_border: border,
+    hover_bg: hover_bg,
+    hover_text: hover_text,
+    hover_border: hover_border
+  %}
+{%- endcapture -%}
+{%- assign hover_parts = hover_resolved | strip | split: '||' -%}
+
+{% style %}
+  .{{ scope }}.button-custom {
+    --button-background-color: rgb({{ bg.rgba }});
+    --button-color: rgb({{ text.rgba }});
+    --button-border-color: rgb({{ border.rgba }});
+    --button-focus-outline-color: rgb({{ focus_color.rgb }});
+  }
+  .{{ scope }}.button-custom:hover {
+    --button-background-color: {{ hover_parts[0] }};
+    --button-color: {{ hover_parts[1] }};
+    --button-border-color: {{ hover_parts[2] }};
+  }
+{% endstyle %}
+{%- endif -%}

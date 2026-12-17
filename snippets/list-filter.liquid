@@ -8,9 +8,11 @@
   @param {boolean} [should_render_clear] - Whether to render the clear button
   @param {boolean} [show_swatch_label] - Whether to show the swatch label
   @param {boolean} [in_drawer] - Whether the filter is in a drawer
+  @param {string} [color_map] - Bold Stride: "Name: #hex" lines to override color swatches
 {%- enddoc -%}
 
 {% render 'variant-picker-styles' %}
+{% render 'bs-filter-styles' %}
 
 {% liquid
   assign is_swatch = false
@@ -23,6 +25,20 @@
   assign is_image = false
   if filter.presentation == 'image'
     assign is_image = true
+  endif
+
+  # Bold Stride: color filters without Shopify swatches get name-based swatches,
+  # size filters are shown as chips.
+  assign bs_label = filter.label | downcase
+  assign is_color_name = false
+  if is_swatch == false and is_image == false and filter.type != 'boolean'
+    if bs_label contains 'color' or bs_label contains 'colour' or bs_label contains 'rang'
+      assign is_color_name = true
+    endif
+  endif
+  assign is_size = false
+  if bs_label contains 'size'
+    assign is_size = true
   endif
 %}
 
@@ -124,6 +140,9 @@
           if is_swatch
             assign inital_visible_values = 22
           endif
+          if is_color_name
+            assign inital_visible_values = 12
+          endif
           if is_image
             assign inital_visible_values = 6
           endif
@@ -154,7 +173,11 @@
             endif
           endfor
 
-          if filter.type == 'boolean'
+          if is_size
+            assign should_use_pills = true
+          endif
+
+          if filter.type == 'boolean' or is_color_name
             assign should_use_pills = false
           endif
         %}
@@ -191,7 +214,7 @@
           %}
           <ul
             id="filters-list-{{ sectionId }}-{{ filter.param_name | escape | replace: '.', '-' }}"
-            class="facets__inputs-list{% if should_use_pills %} facets__inputs-list--grid{% endif %} list-unstyled{% if is_swatch %} facets__inputs-list--swatches{% if show_swatch_label %} facets__inputs-list--swatches-grid{% endif %}{% endif %}{% if is_image %} facets__inputs-list--images{% endif %}"
+            class="facets__inputs-list{% if should_use_pills %} facets__inputs-list--grid{% if is_size %} bs-size-chips{% endif %}{% endif %}{% if is_color_name %} bs-color-list{% endif %} list-unstyled{% if is_swatch %} facets__inputs-list--swatches{% if show_swatch_label %} facets__inputs-list--swatches-grid{% endif %}{% endif %}{% if is_image %} facets__inputs-list--images{% endif %}"
             {% if is_swatch %}
               style="--swatch-columns: {{ swatch_columns }};"
             {% endif %}
@@ -326,6 +349,39 @@
                       </label>
                     </label>
                   </fieldset>
+                {% elsif is_color_name %}
+                  {%- capture bs_swatch_bg -%}
+                    {%- render 'bs-color-swatch-value', name: value.label, overrides: color_map -%}
+                  {%- endcapture -%}
+                  <div class="bs-color-chip{% if is_disabled %} bs-color-chip--disabled{% endif %}">
+                    <input
+                      type="checkbox"
+                      name="{{ value.param_name }}"
+                      value="{{ value.value }}"
+                      id="{{ input_id }}"
+                      class="bs-color-chip__input"
+                      data-label="{% render 'bs-size-label', label: value.label, filter_label: filter.label %}"
+                      {% if value.active %}
+                        checked
+                      {% endif %}
+                      {% if is_disabled %}
+                        disabled
+                      {% endif %}
+                      ref="facetInputs[]"
+                      on:pointerenter="/prefetchPage"
+                      on:pointerleave="/cancelPrefetchPage"
+                      on:pointerdown="/prefetchPageImmediate"
+                    >
+                    <label class="bs-color-chip__label" for="{{ input_id }}">
+                      <span
+                        class="bs-color-chip__dot"
+                        style="--bs-swatch: {{ bs_swatch_bg | strip }};"
+                        aria-hidden="true"
+                      ></span>
+                      <span class="bs-color-chip__name">{{ value.label }}</span>
+                      <span class="bs-facet-count" aria-hidden="true">{{ value.count }}</span>
+                    </label>
+                  </div>
                 {% else %}
                   {% if should_use_pills %}
                     <div
@@ -353,7 +409,7 @@
                         for="{{ input_id }}"
                         tabindex="0"
                       >
-                        {{- value.label }}
+                        {%- render 'bs-size-label', label: value.label, filter_label: filter.label -%}
                         {% if is_disabled %}
                           <svg
                             aria-hidden="true"
@@ -378,6 +434,9 @@
                       inputRef: 'facetInputs[]',
                       events: 'on:pointerenter="/prefetchPage" on:pointerleave="/cancelPrefetchPage" on:pointerdown="/prefetchPageImmediate"'
                     %}
+                    {% if filter.type != 'boolean' %}
+                      <span class="bs-facet-count" aria-hidden="true">{{ value.count }}</span>
+                    {% endif %}
                   {% endif %}
                 {% endif %}
               </li>

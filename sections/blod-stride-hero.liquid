@@ -1,0 +1,4110 @@
+{%- comment -%}
+  Bold Stride Hero — block-based section for Shopify Horizon
+  Place in: /sections/bold-stride-hero.liquid
+  Mobile: image mosaic on top, content below. Desktop (990px+): content left, mosaic right.
+{%- endcomment -%}
+
+{%- liquid
+  assign sid = section.id
+-%}
+
+{% style %}
+  .bs-hero-{{ sid }} {
+    --bs-bg: {{ section.settings.bg_color }};
+    --bs-text: {{ section.settings.text_color }};
+    --bs-muted: {{ section.settings.muted_color }};
+    --bs-accent: {{ section.settings.accent_color }};
+    --bs-dark: {{ section.settings.dark_color }};
+    --bs-gap: {{ section.settings.tile_gap }}px;
+    --bs-mobile-ratio: {{ section.settings.mobile_ratio }};
+    background: var(--bs-bg);
+    color: var(--bs-text);
+    font-family: var(--font-body--family, inherit);
+    overflow: hidden;
+  }
+
+  .bs-hero-{{ sid }} .bs-hero__inner {
+    display: grid;
+    grid-template-columns: 1fr;
+    max-width: {{ section.settings.max_width }}px;
+    margin-inline: auto;
+  }
+
+  /* ---------- Media mosaic ---------- */
+  .bs-hero-{{ sid }} .bs-hero__media {
+    order: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: var(--bs-gap);
+    padding: var(--bs-gap);
+    aspect-ratio: var(--bs-mobile-ratio);
+    background: #000;
+    border-radius: unset;
+    overflow: hidden;
+  }
+
+  .bs-hero-{{ sid }} .bs-tile {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    min-height: 0;
+    color: inherit;
+    text-decoration: none;
+    background: #1c1c1f;
+  }
+
+  .bs-hero-{{ sid }} .bs-tile:first-child {
+    grid-row: 1 / span 2;
+  }
+
+  .bs-hero-{{ sid }} .bs-tile__img,
+  .bs-hero-{{ sid }} .bs-tile svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+  }
+
+  @media (hover: hover) {
+    .bs-hero-{{ sid }} a.bs-tile:hover .bs-tile__img {
+      transform: scale(1.04);
+    }
+  }
+
+  .bs-hero-{{ sid }} .bs-tile__label {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50% );
+    bottom: 10px;
+    width: calc(100% - 20px);
+    padding: 0.75rem 1rem;
+    background: rgba(246, 244, 240, 0.95);
+    color: var(--bs-dark);
+    border-radius: 4px;
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .bs-hero-{{ sid }} .bs-tile__title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    white-space: nowrap;
+    color: var(--bs-color, var(--bs-dark));
+  }
+
+  .bs-hero-{{ sid }} .bs-heading p {
+    margin: 0;
+  }
+
+  .bs-hero-{{ sid }} .bs-tile__arrow {
+    font-size: 0.7rem;
+    flex: none;
+  }
+
+  .bs-hero-{{ sid }} .bs-tile__sub {
+    margin: 0;
+    color: var(--bs-color, var(--bs-accent));
+  }
+
+  /* ---------- Slanted shape ---------- */
+  .bs-hero-{{ sid }}.bs-hero--slanted {
+    --bs-s: calc({{ section.settings.slant }}px * 0.55);
+    --bs-sy: calc(var(--bs-s) * 0.45);
+  }
+
+  .bs-hero-{{ sid }}.bs-hero--slanted .bs-hero__media {
+    position: relative;
+    isolation: isolate;
+    background: transparent;
+    overflow: visible;
+    padding: 1.25rem 1rem;
+  }
+
+  {%- if section.settings.show_backdrop -%}
+  .bs-hero-{{ sid }}.bs-hero--slanted .bs-hero__media::before {
+    content: '';
+    position: absolute;
+    inset: 4% 3% 4% 10%;
+    z-index: -1;
+    background: {{ section.settings.backdrop_color }};
+    border-radius: 4px;
+    transform: rotate(-4deg);
+  }
+  {%- endif -%}
+
+  .bs-hero-{{ sid }}.bs-hero--slanted .bs-tile {
+    border-radius: 4px;
+  }
+
+  .bs-hero-{{ sid }}.bs-hero--slanted .bs-tile:nth-child(1) {
+    clip-path: polygon(0 0, 100% 0, calc(100% - var(--bs-s)) 100%, 0 100%);
+  }
+
+  .bs-hero-{{ sid }}.bs-hero--slanted .bs-tile:nth-child(2) {
+    margin-left: calc(var(--bs-s) * -1);
+    clip-path: polygon(var(--bs-s) 0, 100% 0, 100% calc(100% - var(--bs-sy)), calc(var(--bs-s) / 2) 100%);
+  }
+
+  .bs-hero-{{ sid }}.bs-hero--slanted .bs-tile:nth-child(3) {
+    margin-left: calc(var(--bs-s) * -1);
+    margin-top: calc(var(--bs-sy) * -1);
+    clip-path: polygon(calc(var(--bs-s) / 2) var(--bs-sy), 100% 0, 100% 100%, 0 100%);
+  }
+
+  .bs-hero-{{ sid }}.bs-hero--slanted .bs-tile:nth-child(n + 2) .bs-tile__label {
+    left: auto;
+    right: 10px;
+    transform: none;
+    width: calc(100% - var(--bs-s) - 20px);
+  }
+
+  .bs-hero-{{ sid }}.bs-hero--slanted .bs-tile:nth-child(2) .bs-tile__label {
+    bottom: calc(var(--bs-sy) + 10px);
+  }
+
+  .bs-hero-{{ sid }}.bs-hero--slanted .bs-tile:nth-child(1) .bs-tile__label {
+    left: 10px;
+    transform: none;
+    width: calc(100% - var(--bs-s) - 20px);
+  }
+
+  @media (min-width: 990px) {
+    .bs-hero-{{ sid }}.bs-hero--slanted {
+      --bs-s: {{ section.settings.slant }}px;
+    }
+
+    .bs-hero-{{ sid }}.bs-hero--slanted .bs-hero__media {
+      padding: 2rem 1.5rem;
+    }
+
+    .bs-hero-{{ sid }}.bs-hero--slanted .bs-tile:nth-child(n + 2) .bs-tile__label,
+    .bs-hero-{{ sid }}.bs-hero--slanted .bs-tile:nth-child(1) .bs-tile__label {
+      transform: none;
+    }
+  }
+
+  /* ---------- Editorial (modern) shape ---------- */
+  .bs-hero-{{ sid }}.bs-hero--editorial {
+    --bs-off: 7%;
+    --bs-egap: 10px;
+  }
+
+  .bs-hero-{{ sid }}.bs-hero--editorial .bs-hero__media {
+    position: relative;
+    isolation: isolate;
+    background: transparent;
+    overflow: visible;
+    gap: var(--bs-egap);
+    padding: 18px 14px 18px 18px;
+  }
+
+  {%- if section.settings.show_frame -%}
+  .bs-hero-{{ sid }}.bs-hero--editorial .bs-hero__media::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: 4px;
+    left: 4px;
+    width: 46%;
+    height: 82%;
+    border: 1.5px solid var(--bs-accent);
+    border-radius: 4px;
+  }
+  {%- endif -%}
+
+  {%- if section.settings.show_dots -%}
+  .bs-hero-{{ sid }}.bs-hero--editorial .bs-hero__media::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    right: 0;
+    bottom: 0;
+    width: 38%;
+    height: 30%;
+    background-image: radial-gradient(var(--bs-accent) 1.4px, transparent 1.6px);
+    background-size: 14px 14px;
+    opacity: 0.55;
+  }
+  {%- endif -%}
+
+  .bs-hero-{{ sid }}.bs-hero--editorial .bs-tile {
+    border-radius: 4px;
+    box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.45);
+    transition: transform 0.45s ease, box-shadow 0.45s ease;
+  }
+
+  .bs-hero-{{ sid }}.bs-hero--editorial .bs-tile:nth-child(1) {
+    margin-bottom: var(--bs-off);
+  }
+
+  .bs-hero-{{ sid }}.bs-hero--editorial .bs-tile:nth-child(2) {
+    margin-top: var(--bs-off);
+  }
+
+  @media (hover: hover) {
+    .bs-hero-{{ sid }}.bs-hero--editorial a.bs-tile:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 26px 50px -20px rgba(0, 0, 0, 0.5);
+    }
+  }
+
+  .bs-hero-{{ sid }}.bs-hero--editorial .bs-tile__label {
+    background: rgba(255, 255, 255, 0.72);
+    -webkit-backdrop-filter: blur(12px) saturate(1.4);
+    backdrop-filter: blur(12px) saturate(1.4);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+  }
+
+  @media (min-width: 990px) {
+    .bs-hero-{{ sid }}.bs-hero--editorial {
+      --bs-off: 9%;
+      --bs-egap: 16px;
+    }
+
+    .bs-hero-{{ sid }}.bs-hero--editorial .bs-hero__media {
+      padding: 28px 20px 28px 28px;
+    }
+
+    .bs-hero-{{ sid }}.bs-hero--editorial .bs-hero__media::before {
+      top: 6px;
+      left: 6px;
+    }
+  }
+
+  /* ---------- Content ---------- */
+  .bs-hero-{{ sid }} .bs-hero__content {
+    order: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 2.4rem 1rem {{ section.settings.padding_bottom_mobile }}px;
+  }
+
+  .bs-hero-{{ sid }} .bs-eyebrow {
+    margin: 0 0 1.25rem;
+    color: var(--bs-color, var(--bs-accent));
+  }
+
+  .bs-hero-{{ sid }} .bs-heading {
+    margin: 0 0 1.5rem;
+    color: var(--bs-color, var(--bs-text));
+  }
+
+  .bs-hero-{{ sid }} .bs-heading p {
+    color: inherit;
+  }
+
+  .bs-hero-{{ sid }} .bs-heading em,
+  .bs-hero-{{ sid }} .bs-heading i {
+    font-style: normal;
+    color: var(--bs-accent);
+  }
+
+  .bs-hero-{{ sid }} .bs-description {
+    margin: 0 0 2rem;
+    max-width: 34rem;
+    color: var(--bs-color, var(--bs-muted));
+  }
+
+  .bs-hero-{{ sid }} .bs-description p {
+    margin: 0;
+    color: inherit;
+  }
+
+  .bs-hero-{{ sid }} .bs-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 2.5rem;
+  }
+
+  .bs-hero-{{ sid }} .bs-buttons > a {
+    width: 100%;
+  }
+
+  .bs-hero-{{ sid }} .bs-stats {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .bs-hero-{{ sid }} .bs-stat__value {
+    display: block;
+    margin: 0;
+    color: var(--bs-color, var(--bs-text));
+  }
+
+  .bs-hero-{{ sid }} .bs-stat__label {
+    display: block;
+    margin: 0.5rem 0 0;
+    color: var(--bs-color, var(--bs-muted));
+  }
+
+  /* ---------- Custom typography ---------- */
+  .bs-hero-{{ sid }} .bs-custom,
+  .bs-hero-{{ sid }} .bs-custom > * {
+    font-family: var(--bs-ff);
+    font-weight: var(--bs-fw);
+    font-size: var(--bs-fs-mobile, var(--bs-fs));
+    line-height: var(--bs-lh);
+    letter-spacing: var(--bs-ls);
+    text-transform: var(--bs-tt);
+  }
+
+  @media (min-width: 750px) {
+    .bs-hero-{{ sid }} .bs-custom,
+    .bs-hero-{{ sid }} .bs-custom > * {
+      font-size: var(--bs-fs);
+    }
+  }
+
+  /* Mobile-only visibility helper */
+  @media (max-width: 989px) {
+    .bs-hero-{{ sid }} .bs-hide-mobile { display: none; }
+  }
+
+  /* ---------- Desktop ---------- */
+  @media (min-width: 990px) {
+    .bs-hero-{{ sid }} .bs-hero__inner {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      align-items: center;
+      gap: 3rem;
+      padding: {{ section.settings.padding_top_desktop }}px 2rem {{ section.settings.padding_bottom_desktop }}px;
+    }
+
+    .bs-hero-{{ sid }} .bs-hero__content {
+      order: 1;
+      padding: 0;
+      max-width: 550px;
+    }
+
+    .bs-hero-{{ sid }} .bs-hero__media {
+      order: 2;
+      aspect-ratio: var(--bs-desktop-ratio, 1 / 1);
+      grid-template-columns: 1.2fr 1fr;
+      border-radius: 4px;
+    }
+
+    .bs-hero-{{ sid }} .bs-buttons {
+      flex-direction: row;
+      gap: 16px;
+    }
+
+    .bs-hero-{{ sid }} .bs-buttons > a {
+      width: 100%;
+    }
+
+    .bs-hero-{{ sid }} .bs-stats {
+      justify-content: flex-start;
+      gap: 3rem;
+    }
+
+    .bs-hero-{{ sid }} .bs-tile__label {
+       padding: 1rem 1.25rem;
+      left: 50%;
+      right: unset;
+      transform: translateX(-50%);
+      bottom: 10px;
+   }
+  }
+{% endstyle %}
+
+<section class="bs-hero-{{ sid }} bs-hero--{{ section.settings.media_shape | default: 'editorial' }}" {{ section.shopify_attributes }}>
+  <div class="bs-hero__inner">
+
+    {%- comment -%} ===== IMAGE TILES ===== {%- endcomment -%}
+    <div class="bs-hero__media">
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'tile' -%}
+          {%- liquid
+            assign tag = 'div'
+            if block.settings.link != blank
+              assign tag = 'a'
+            endif
+          -%}
+          <{{ tag }}
+            class="bs-tile"
+            {% if tag == 'a' %}href="{{ block.settings.link }}"{% endif %}
+            {{ block.shopify_attributes }}
+          >
+            {%- if block.settings.image != blank -%}
+              {%- if forloop.first -%}
+                {%- assign tile_sizes = '(min-width: 990px) 28vw, 50vw' -%}
+                {{
+                  block.settings.image
+                  | image_url: width: 1400
+                  | image_tag:
+                    class: 'bs-tile__img',
+                    widths: '400, 600, 800, 1000, 1400',
+                    sizes: tile_sizes,
+                    loading: 'eager',
+                    fetchpriority: 'high'
+                }}
+              {%- else -%}
+                {{
+                  block.settings.image
+                  | image_url: width: 1000
+                  | image_tag:
+                    class: 'bs-tile__img',
+                    widths: '300, 500, 700, 1000',
+                    sizes: '(min-width: 990px) 24vw, 50vw',
+                    loading: 'eager'
+                }}
+              {%- endif -%}
+            {%- else -%}
+              {{ 'lifestyle-1' | placeholder_svg_tag }}
+            {%- endif -%}
+
+            {%- if block.settings.title != blank -%}
+              <span class="bs-tile__label">
+                <span {% render 'bs-hero-typography', settings: block.settings, prefix: 'title_', class: 'bs-tile__title' %}>
+                  {{ block.settings.title }}
+                  <span class="bs-tile__arrow" aria-hidden="true">→</span>
+                </span>
+                {%- if block.settings.subtitle != blank -%}
+                  <span {% render 'bs-hero-typography', settings: block.settings, prefix: 'subtitle_', class: 'bs-tile__sub' %}>{{ block.settings.subtitle }}</span>
+                {%- endif -%}
+              </span>
+            {%- endif -%}
+          </{{ tag }}>
+        {%- endif -%}
+      {%- endfor -%}
+
+    </div>
+
+    {%- comment -%} ===== CONTENT BLOCKS ===== {%- endcomment -%}
+    <div class="bs-hero__content">
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+
+          {%- when 'eyebrow' -%}
+            {%- if block.settings.text != blank -%}
+              <p {% render 'bs-hero-typography', settings: block.settings, prefix: '', class: 'bs-eyebrow' %} {{ block.shopify_attributes }}>{{ block.settings.text }}</p>
+            {%- endif -%}
+
+          {%- when 'heading' -%}
+            {%- if block.settings.text != blank -%}
+              <h1 {% render 'bs-hero-typography', settings: block.settings, prefix: '', class: 'bs-heading' %} {{ block.shopify_attributes }}>{{ block.settings.text }}</h1>
+            {%- endif -%}
+
+          {%- when 'description' -%}
+            {%- if block.settings.text != blank -%}
+              {%- liquid
+                assign desc_class = 'bs-description'
+                if block.settings.hide_on_mobile
+                  assign desc_class = desc_class | append: ' bs-hide-mobile'
+                endif
+              -%}
+              <div
+                {% render 'bs-hero-typography', settings: block.settings, prefix: '', class: desc_class %}
+                {{ block.shopify_attributes }}
+              >
+                {{ block.settings.text }}
+              </div>
+            {%- endif -%}
+
+          {%- when 'buttons' -%}
+            {%- assign btn_scope_1 = 'bs-btn-' | append: block.id | append: '-1' -%}
+            {%- assign btn_scope_2 = 'bs-btn-' | append: block.id | append: '-2' -%}
+            {% render 'bs-button-colors', button_settings: block.settings, prefix: 'primary_', scope: btn_scope_1 %}
+            {% render 'bs-button-colors', button_settings: block.settings, prefix: 'secondary_', scope: btn_scope_2 %}
+            <div class="bs-buttons" {{ block.shopify_attributes }}>
+              {%- if block.settings.primary_label != blank -%}
+                <a
+                  class="{{ block.settings.primary_style | default: 'button' }} {{ btn_scope_1 }}"
+                  href="{{ block.settings.primary_link | default: '#' }}"
+                >
+                  {{ block.settings.primary_label }}
+                </a>
+              {%- endif -%}
+              {%- if block.settings.secondary_label != blank -%}
+                <a
+                  class="{{ block.settings.secondary_style | default: 'button-secondary' }} {{ btn_scope_2 }}"
+                  href="{{ block.settings.secondary_link | default: '#' }}"
+                >
+                  {{ block.settings.secondary_label }}
+                </a>
+              {%- endif -%}
+            </div>
+
+          {%- when 'stats' -%}
+            <div class="bs-stats" {{ block.shopify_attributes }}>
+              {%- for i in (1..3) -%}
+                {%- liquid
+                  assign value_key = 'value_' | append: i
+                  assign label_key = 'label_' | append: i
+                  assign stat_value = block.settings[value_key]
+                  assign stat_label = block.settings[label_key]
+                -%}
+                {%- if stat_value != blank -%}
+                  <div class="bs-stat">
+                    <span {% render 'bs-hero-typography', settings: block.settings, prefix: 'value_', class: 'bs-stat__value' %}>{{ stat_value }}</span>
+                    <span {% render 'bs-hero-typography', settings: block.settings, prefix: 'label_', class: 'bs-stat__label' %}>{{ stat_label }}</span>
+                  </div>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Bold Stride Hero",
+  "tag": "div",
+  "class": "section-bold-stride-hero",
+  "max_blocks": 12,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Heading text",
+      "default": "#161616"
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Muted text",
+      "default": "#55555c"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent (eyebrow, “Bold”, sub labels)",
+      "default": "#a98250"
+    },
+    {
+      "type": "color",
+      "id": "dark_color",
+      "label": "Tile label text color",
+      "default": "#23232b"
+    },
+    {
+      "type": "header",
+      "content": "Image mosaic"
+    },
+    {
+      "type": "select",
+      "id": "media_shape",
+      "label": "Image shape",
+      "options": [
+        { "value": "editorial", "label": "Modern editorial" },
+        { "value": "slanted", "label": "Slanted" },
+        { "value": "grid", "label": "Straight grid" }
+      ],
+      "default": "editorial"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_frame",
+      "label": "Show accent frame",
+      "default": true,
+      "visible_if": "{{ section.settings.media_shape == 'editorial' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Show dot pattern",
+      "default": true,
+      "visible_if": "{{ section.settings.media_shape == 'editorial' }}"
+    },
+    {
+      "type": "range",
+      "id": "slant",
+      "label": "Slant amount",
+      "min": 20,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64,
+      "visible_if": "{{ section.settings.media_shape == 'slanted' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_backdrop",
+      "label": "Show tilted backdrop",
+      "default": true,
+      "visible_if": "{{ section.settings.media_shape == 'slanted' }}"
+    },
+    {
+      "type": "color",
+      "id": "backdrop_color",
+      "label": "Backdrop color",
+      "default": "#f1ebe2",
+      "visible_if": "{{ section.settings.media_shape == 'slanted' and section.settings.show_backdrop }}"
+    },
+    {
+      "type": "range",
+      "id": "tile_gap",
+      "label": "Gap between tiles",
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "unit": "px",
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "mobile_ratio",
+      "label": "Mobile mosaic ratio (width / height)",
+      "options": [
+        {
+          "value": "3 / 5",
+          "label": "Tall (3:5)"
+        },
+        {
+          "value": "5 / 8",
+          "label": "Default (5:8)"
+        },
+        {
+          "value": "2 / 3",
+          "label": "Medium (2:3)"
+        },
+        {
+          "value": "3 / 3.5",
+          "label": "Short (3:4)"
+        }
+      ],
+      "default": "5 / 8"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Max width",
+      "min": 1000,
+      "max": 2000,
+      "step": 50,
+      "unit": "px",
+      "default": 1600
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "label": "Desktop padding top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "label": "Desktop padding bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Mobile padding bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tile",
+      "name": "Image tile",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Streetwear Edit"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Sub label",
+          "default": "New arrivals"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "header",
+          "content": "t:content.typography"
+        },
+        {
+          "type": "header",
+          "content": "Title"
+        },
+        {
+          "type": "select",
+          "id": "title_type_preset",
+          "label": "Title preset",
+          "options": [
+            {
+              "value": "paragraph",
+              "label": "t:options.paragraph"
+            },
+            {
+              "value": "h1",
+              "label": "t:options.h1"
+            },
+            {
+              "value": "h2",
+              "label": "t:options.h2"
+            },
+            {
+              "value": "h3",
+              "label": "t:options.h3"
+            },
+            {
+              "value": "h4",
+              "label": "t:options.h4"
+            },
+            {
+              "value": "h5",
+              "label": "t:options.h5"
+            },
+            {
+              "value": "h6",
+              "label": "t:options.h6"
+            },
+            {
+              "value": "custom",
+              "label": "t:options.custom"
+            }
+          ],
+          "default": "custom",
+          "info": "t:info.edit_presets_in_theme_settings"
+        },
+        {
+          "type": "select",
+          "id": "title_font",
+          "label": "Title font",
+          "options": [
+            {
+              "value": "body",
+              "label": "t:options.body"
+            },
+            {
+              "value": "subheading",
+              "label": "t:options.subheading"
+            },
+            {
+              "value": "heading",
+              "label": "t:options.heading"
+            },
+            {
+              "value": "accent",
+              "label": "t:options.accent"
+            }
+          ],
+          "default": "heading",
+          "visible_if": "{{ block.settings.title_type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "title_font_weight",
+          "label": "Title weight",
+          "options": [
+            {
+              "value": "",
+              "label": "Font default"
+            },
+            {
+              "value": "300",
+              "label": "300"
+            },
+            {
+              "value": "400",
+              "label": "400"
+            },
+            {
+              "value": "500",
+              "label": "500"
+            },
+            {
+              "value": "600",
+              "label": "600"
+            },
+            {
+              "value": "700",
+              "label": "700"
+            },
+            {
+              "value": "800",
+              "label": "800"
+            },
+            {
+              "value": "900",
+              "label": "900"
+            }
+          ],
+          "default": "600",
+          "visible_if": "{{ block.settings.title_type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "title_font_size",
+          "label": "Title size",
+          "options": [
+            {
+              "value": "0.625rem",
+              "label": "10px"
+            },
+            {
+              "value": "0.6875rem",
+              "label": "11px"
+            },
+            {
+              "value": "0.75rem",
+              "label": "12px"
+            },
+            {
+              "value": "0.8125rem",
+              "label": "13px"
+            },
+            {
+              "value": "0.875rem",
+              "label": "14px"
+            },
+            {
+              "value": "0.9375rem",
+              "label": "15px"
+            },
+            {
+              "value": "1rem",
+              "label": "16px"
+            },
+            {
+              "value": "1.125rem",
+              "label": "18px"
+            },
+            {
+              "value": "1.25rem",
+              "label": "20px"
+            },
+            {
+              "value": "1.5rem",
+              "label": "24px"
+            },
+            {
+              "value": "1.75rem",
+              "label": "28px"
+            },
+            {
+              "value": "2rem",
+              "label": "32px"
+            },
+            {
+              "value": "2.25rem",
+              "label": "36px"
+            },
+            {
+              "value": "2.5rem",
+              "label": "40px"
+            },
+            {
+              "value": "2.75rem",
+              "label": "44px"
+            },
+            {
+              "value": "3rem",
+              "label": "48px"
+            },
+            {
+              "value": "3.5rem",
+              "label": "56px"
+            },
+            {
+              "value": "4rem",
+              "label": "64px"
+            },
+            {
+              "value": "4.5rem",
+              "label": "72px"
+            },
+            {
+              "value": "5rem",
+              "label": "80px"
+            },
+            {
+              "value": "5.5rem",
+              "label": "88px"
+            },
+            {
+              "value": "6rem",
+              "label": "96px"
+            }
+          ],
+          "default": "0.9375rem",
+          "visible_if": "{{ block.settings.title_type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "title_font_size_mobile",
+          "label": "Title mobile size",
+          "options": [
+            {
+              "value": "",
+              "label": "t:options.same_as_desktop"
+            },
+            {
+              "value": "0.625rem",
+              "label": "10px"
+            },
+            {
+              "value": "0.6875rem",
+              "label": "11px"
+            },
+            {
+              "value": "0.75rem",
+              "label": "12px"
+            },
+            {
+              "value": "0.8125rem",
+              "label": "13px"
+            },
+            {
+              "value": "0.875rem",
+              "label": "14px"
+            },
+            {
+              "value": "0.9375rem",
+              "label": "15px"
+            },
+            {
+              "value": "1rem",
+              "label": "16px"
+            },
+            {
+              "value": "1.125rem",
+              "label": "18px"
+            },
+            {
+              "value": "1.25rem",
+              "label": "20px"
+            },
+            {
+              "value": "1.5rem",
+              "label": "24px"
+            },
+            {
+              "value": "1.75rem",
+              "label": "28px"
+            },
+            {
+              "value": "2rem",
+              "label": "32px"
+            },
+            {
+              "value": "2.25rem",
+              "label": "36px"
+            },
+            {
+              "value": "2.5rem",
+              "label": "40px"
+            },
+            {
+              "value": "2.75rem",
+              "label": "44px"
+            },
+            {
+              "value": "3rem",
+              "label": "48px"
+            },
+            {
+              "value": "3.5rem",
+              "label": "56px"
+            },
+            {
+              "value": "4rem",
+              "label": "64px"
+            },
+            {
+              "value": "4.5rem",
+              "label": "72px"
+            },
+            {
+              "value": "5rem",
+              "label": "80px"
+            },
+            {
+              "value": "5.5rem",
+              "label": "88px"
+            },
+            {
+              "value": "6rem",
+              "label": "96px"
+            }
+          ],
+          "default": "0.8125rem",
+          "visible_if": "{{ block.settings.title_type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "title_line_height",
+          "label": "Title line height",
+          "options": [
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "1.05",
+              "label": "1.05"
+            },
+            {
+              "value": "1.1",
+              "label": "1.1"
+            },
+            {
+              "value": "1.2",
+              "label": "1.2"
+            },
+            {
+              "value": "1.3",
+              "label": "1.3"
+            },
+            {
+              "value": "1.4",
+              "label": "1.4"
+            },
+            {
+              "value": "1.5",
+              "label": "1.5"
+            },
+            {
+              "value": "1.6",
+              "label": "1.6"
+            },
+            {
+              "value": "1.7",
+              "label": "1.7"
+            },
+            {
+              "value": "1.8",
+              "label": "1.8"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            }
+          ],
+          "default": "1.2",
+          "visible_if": "{{ block.settings.title_type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "title_letter_spacing",
+          "label": "Title letter spacing",
+          "options": [
+            {
+              "value": "-0.04em",
+              "label": "-0.04 em"
+            },
+            {
+              "value": "-0.02em",
+              "label": "-0.02 em"
+            },
+            {
+              "value": "0",
+              "label": "Normal"
+            },
+            {
+              "value": "0.02em",
+              "label": "0.02 em"
+            },
+            {
+              "value": "0.04em",
+              "label": "0.04 em"
+            },
+            {
+              "value": "0.08em",
+              "label": "0.08 em"
+            },
+            {
+              "value": "0.12em",
+              "label": "0.12 em"
+            },
+            {
+              "value": "0.2em",
+              "label": "0.2 em"
+            }
+          ],
+          "default": "0.04em",
+          "visible_if": "{{ block.settings.title_type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "title_case",
+          "label": "Title case",
+          "options": [
+            {
+              "value": "none",
+              "label": "t:options.default"
+            },
+            {
+              "value": "uppercase",
+              "label": "t:options.uppercase"
+            },
+            {
+              "value": "capitalize",
+              "label": "Capitalize"
+            },
+            {
+              "value": "lowercase",
+              "label": "Lowercase"
+            }
+          ],
+          "default": "none",
+          "visible_if": "{{ block.settings.title_type_preset == 'custom' }}"
+        },
+        {
+          "type": "color",
+          "id": "title_text_color",
+          "label": "Title text color",
+          "info": "Leave empty to use the section color"
+        },
+        {
+          "type": "header",
+          "content": "Sub label"
+        },
+        {
+          "type": "select",
+          "id": "subtitle_type_preset",
+          "label": "Sub label preset",
+          "options": [
+            {
+              "value": "paragraph",
+              "label": "t:options.paragraph"
+            },
+            {
+              "value": "h1",
+              "label": "t:options.h1"
+            },
+            {
+              "value": "h2",
+              "label": "t:options.h2"
+            },
+            {
+              "value": "h3",
+              "label": "t:options.h3"
+            },
+            {
+              "value": "h4",
+              "label": "t:options.h4"
+            },
+            {
+              "value": "h5",
+              "label": "t:options.h5"
+            },
+            {
+              "value": "h6",
+              "label": "t:options.h6"
+            },
+            {
+              "value": "custom",
+              "label": "t:options.custom"
+            }
+          ],
+          "default": "custom",
+          "info": "t:info.edit_presets_in_theme_settings"
+        },
+        {
+          "type": "select",
+          "id": "subtitle_font",
+          "label": "Sub label font",
+          "options": [
+            {
+              "value": "body",
+              "label": "t:options.body"
+            },
+            {
+              "value": "subheading",
+              "label": "t:options.subheading"
+            },
+            {
+              "value": "heading",
+              "label": "t:options.heading"
+            },
+            {
+              "value": "accent",
+              "label": "t:options.accent"
+            }
+          ],
+          "default": "body",
+          "visible_if": "{{ block.settings.subtitle_type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "subtitle_font_weight",
+          "label": "Sub label weight",
+          "options": [
+            {
+              "value": "",
+              "label": "Font default"
+            },
+            {
+              "value": "300",
+              "label": "300"
+            },
+            {
+              "value": "400",
+              "label": "400"
+            },
+            {
+              "value": "500",
+              "label": "500"
+            },
+            {
+              "value": "600",
+              "label": "600"
+            },
+            {
+              "value": "700",
+              "label": "700"
+            },
+            {
+              "value": "800",
+              "label": "800"
+            },
+            {
+              "value": "900",
+              "label": "900"
+            }
+          ],
+          "default": "500",
+          "visible_if": "{{ block.settings.subtitle_type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "subtitle_font_size",
+          "label": "Sub label size",
+          "options": [
+            {
+              "value": "0.625rem",
+              "label": "10px"
+            },
+            {
+              "value": "0.6875rem",
+              "label": "11px"
+            },
+            {
+              "value": "0.75rem",
+              "label": "12px"
+            },
+            {
+              "value": "0.8125rem",
+              "label": "13px"
+            },
+            {
+              "value": "0.875rem",
+              "label": "14px"
+            },
+            {
+              "value": "0.9375rem",
+              "label": "15px"
+            },
+            {
+              "value": "1rem",
+              "label": "16px"
+            },
+            {
+              "value": "1.125rem",
+              "label": "18px"
+            },
+            {
+              "value": "1.25rem",
+              "label": "20px"
+            },
+            {
+              "value": "1.5rem",
+              "label": "24px"
+            },
+            {
+              "value": "1.75rem",
+              "label": "28px"
+            },
+            {
+              "value": "2rem",
+              "label": "32px"
+            },
+            {
+              "value": "2.25rem",
+              "label": "36px"
+            },
+            {
+              "value": "2.5rem",
+              "label": "40px"
+            },
+            {
+              "value": "2.75rem",
+              "label": "44px"
+            },
+            {
+              "value": "3rem",
+              "label": "48px"
+            },
+            {
+              "value": "3.5rem",
+              "label": "56px"
+            },
+            {
+              "value": "4rem",
+              "label": "64px"
+            },
+            {
+              "value": "4.5rem",
+              "label": "72px"
+            },
+            {
+              "value": "5rem",
+              "label": "80px"
+            },
+            {
+              "value": "5.5rem",
+              "label": "88px"
+            },
+            {
+              "value": "6rem",
+              "label": "96px"
+            }
+          ],
+          "default": "0.6875rem",
+          "visible_if": "{{ block.settings.subtitle_type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "subtitle_font_size_mobile",
+          "label": "Sub label mobile size",
+          "options": [
+            {
+              "value": "",
+              "label": "t:options.same_as_desktop"
+            },
+            {
+              "value": "0.625rem",
+              "label": "10px"
+            },
+            {
+              "value": "0.6875rem",
+              "label": "11px"
+            },
+            {
+              "value": "0.75rem",
+              "label": "12px"
+            },
+            {
+              "value": "0.8125rem",
+              "label": "13px"
+            },
+            {
+              "value": "0.875rem",
+              "label": "14px"
+            },
+            {
+              "value": "0.9375rem",
+              "label": "15px"
+            },
+            {
+              "value": "1rem",
+              "label": "16px"
+            },
+            {
+              "value": "1.125rem",
+              "label": "18px"
+            },
+            {
+              "value": "1.25rem",
+              "label": "20px"
+            },
+            {
+              "value": "1.5rem",
+              "label": "24px"
+            },
+            {
+              "value": "1.75rem",
+              "label": "28px"
+            },
+            {
+              "value": "2rem",
+              "label": "32px"
+            },
+            {
+              "value": "2.25rem",
+              "label": "36px"
+            },
+            {
+              "value": "2.5rem",
+              "label": "40px"
+            },
+            {
+              "value": "2.75rem",
+              "label": "44px"
+            },
+            {
+              "value": "3rem",
+              "label": "48px"
+            },
+            {
+              "value": "3.5rem",
+              "label": "56px"
+            },
+            {
+              "value": "4rem",
+              "label": "64px"
+            },
+            {
+              "value": "4.5rem",
+              "label": "72px"
+            },
+            {
+              "value": "5rem",
+              "label": "80px"
+            },
+            {
+              "value": "5.5rem",
+              "label": "88px"
+            },
+            {
+              "value": "6rem",
+              "label": "96px"
+            }
+          ],
+          "default": "0.625rem",
+          "visible_if": "{{ block.settings.subtitle_type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "subtitle_line_height",
+          "label": "Sub label line height",
+          "options": [
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "1.05",
+              "label": "1.05"
+            },
+            {
+              "value": "1.1",
+              "label": "1.1"
+            },
+            {
+              "value": "1.2",
+              "label": "1.2"
+            },
+            {
+              "value": "1.3",
+              "label": "1.3"
+            },
+            {
+              "value": "1.4",
+              "label": "1.4"
+            },
+            {
+              "value": "1.5",
+              "label": "1.5"
+            },
+            {
+              "value": "1.6",
+              "label": "1.6"
+            },
+            {
+              "value": "1.7",
+              "label": "1.7"
+            },
+            {
+              "value": "1.8",
+              "label": "1.8"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            }
+          ],
+          "default": "1.2",
+          "visible_if": "{{ block.settings.subtitle_type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "subtitle_letter_spacing",
+          "label": "Sub label letter spacing",
+          "options": [
+            {
+              "value": "-0.04em",
+              "label": "-0.04 em"
+            },
+            {
+              "value": "-0.02em",
+              "label": "-0.02 em"
+            },
+            {
+              "value": "0",
+              "label": "Normal"
+            },
+            {
+              "value": "0.02em",
+              "label": "0.02 em"
+            },
+            {
+              "value": "0.04em",
+              "label": "0.04 em"
+            },
+            {
+              "value": "0.08em",
+              "label": "0.08 em"
+            },
+            {
+              "value": "0.12em",
+              "label": "0.12 em"
+            },
+            {
+              "value": "0.2em",
+              "label": "0.2 em"
+            }
+          ],
+          "default": "0.08em",
+          "visible_if": "{{ block.settings.subtitle_type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "subtitle_case",
+          "label": "Sub label case",
+          "options": [
+            {
+              "value": "none",
+              "label": "t:options.default"
+            },
+            {
+              "value": "uppercase",
+              "label": "t:options.uppercase"
+            },
+            {
+              "value": "capitalize",
+              "label": "Capitalize"
+            },
+            {
+              "value": "lowercase",
+              "label": "Lowercase"
+            }
+          ],
+          "default": "uppercase",
+          "visible_if": "{{ block.settings.subtitle_type_preset == 'custom' }}"
+        },
+        {
+          "type": "color",
+          "id": "subtitle_text_color",
+          "label": "Sub label text color",
+          "info": "Leave empty to use the section color"
+        }
+      ]
+    },
+    {
+      "type": "eyebrow",
+      "name": "Eyebrow",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "SS26 Collection — Drop 04"
+        },
+        {
+          "type": "header",
+          "content": "t:content.typography"
+        },
+        {
+          "type": "select",
+          "id": "type_preset",
+          "label": "t:settings.preset",
+          "options": [
+            {
+              "value": "paragraph",
+              "label": "t:options.paragraph"
+            },
+            {
+              "value": "h1",
+              "label": "t:options.h1"
+            },
+            {
+              "value": "h2",
+              "label": "t:options.h2"
+            },
+            {
+              "value": "h3",
+              "label": "t:options.h3"
+            },
+            {
+              "value": "h4",
+              "label": "t:options.h4"
+            },
+            {
+              "value": "h5",
+              "label": "t:options.h5"
+            },
+            {
+              "value": "h6",
+              "label": "t:options.h6"
+            },
+            {
+              "value": "custom",
+              "label": "t:options.custom"
+            }
+          ],
+          "default": "custom",
+          "info": "t:info.edit_presets_in_theme_settings"
+        },
+        {
+          "type": "select",
+          "id": "font",
+          "label": "Font",
+          "options": [
+            {
+              "value": "body",
+              "label": "t:options.body"
+            },
+            {
+              "value": "subheading",
+              "label": "t:options.subheading"
+            },
+            {
+              "value": "heading",
+              "label": "t:options.heading"
+            },
+            {
+              "value": "accent",
+              "label": "t:options.accent"
+            }
+          ],
+          "default": "body",
+          "visible_if": "{{ block.settings.type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "font_weight",
+          "label": "Weight",
+          "options": [
+            {
+              "value": "",
+              "label": "Font default"
+            },
+            {
+              "value": "300",
+              "label": "300"
+            },
+            {
+              "value": "400",
+              "label": "400"
+            },
+            {
+              "value": "500",
+              "label": "500"
+            },
+            {
+              "value": "600",
+              "label": "600"
+            },
+            {
+              "value": "700",
+              "label": "700"
+            },
+            {
+              "value": "800",
+              "label": "800"
+            },
+            {
+              "value": "900",
+              "label": "900"
+            }
+          ],
+          "default": "700",
+          "visible_if": "{{ block.settings.type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "font_size",
+          "label": "Size",
+          "options": [
+            {
+              "value": "0.625rem",
+              "label": "10px"
+            },
+            {
+              "value": "0.6875rem",
+              "label": "11px"
+            },
+            {
+              "value": "0.75rem",
+              "label": "12px"
+            },
+            {
+              "value": "0.8125rem",
+              "label": "13px"
+            },
+            {
+              "value": "0.875rem",
+              "label": "14px"
+            },
+            {
+              "value": "0.9375rem",
+              "label": "15px"
+            },
+            {
+              "value": "1rem",
+              "label": "16px"
+            },
+            {
+              "value": "1.125rem",
+              "label": "18px"
+            },
+            {
+              "value": "1.25rem",
+              "label": "20px"
+            },
+            {
+              "value": "1.5rem",
+              "label": "24px"
+            },
+            {
+              "value": "1.75rem",
+              "label": "28px"
+            },
+            {
+              "value": "2rem",
+              "label": "32px"
+            },
+            {
+              "value": "2.25rem",
+              "label": "36px"
+            },
+            {
+              "value": "2.5rem",
+              "label": "40px"
+            },
+            {
+              "value": "2.75rem",
+              "label": "44px"
+            },
+            {
+              "value": "3rem",
+              "label": "48px"
+            },
+            {
+              "value": "3.5rem",
+              "label": "56px"
+            },
+            {
+              "value": "4rem",
+              "label": "64px"
+            },
+            {
+              "value": "4.5rem",
+              "label": "72px"
+            },
+            {
+              "value": "5rem",
+              "label": "80px"
+            },
+            {
+              "value": "5.5rem",
+              "label": "88px"
+            },
+            {
+              "value": "6rem",
+              "label": "96px"
+            }
+          ],
+          "default": "0.8125rem",
+          "visible_if": "{{ block.settings.type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "font_size_mobile",
+          "label": "Mobile size",
+          "options": [
+            {
+              "value": "",
+              "label": "t:options.same_as_desktop"
+            },
+            {
+              "value": "0.625rem",
+              "label": "10px"
+            },
+            {
+              "value": "0.6875rem",
+              "label": "11px"
+            },
+            {
+              "value": "0.75rem",
+              "label": "12px"
+            },
+            {
+              "value": "0.8125rem",
+              "label": "13px"
+            },
+            {
+              "value": "0.875rem",
+              "label": "14px"
+            },
+            {
+              "value": "0.9375rem",
+              "label": "15px"
+            },
+            {
+              "value": "1rem",
+              "label": "16px"
+            },
+            {
+              "value": "1.125rem",
+              "label": "18px"
+            },
+            {
+              "value": "1.25rem",
+              "label": "20px"
+            },
+            {
+              "value": "1.5rem",
+              "label": "24px"
+            },
+            {
+              "value": "1.75rem",
+              "label": "28px"
+            },
+            {
+              "value": "2rem",
+              "label": "32px"
+            },
+            {
+              "value": "2.25rem",
+              "label": "36px"
+            },
+            {
+              "value": "2.5rem",
+              "label": "40px"
+            },
+            {
+              "value": "2.75rem",
+              "label": "44px"
+            },
+            {
+              "value": "3rem",
+              "label": "48px"
+            },
+            {
+              "value": "3.5rem",
+              "label": "56px"
+            },
+            {
+              "value": "4rem",
+              "label": "64px"
+            },
+            {
+              "value": "4.5rem",
+              "label": "72px"
+            },
+            {
+              "value": "5rem",
+              "label": "80px"
+            },
+            {
+              "value": "5.5rem",
+              "label": "88px"
+            },
+            {
+              "value": "6rem",
+              "label": "96px"
+            }
+          ],
+          "default": "",
+          "visible_if": "{{ block.settings.type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "line_height",
+          "label": "Line height",
+          "options": [
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "1.05",
+              "label": "1.05"
+            },
+            {
+              "value": "1.1",
+              "label": "1.1"
+            },
+            {
+              "value": "1.2",
+              "label": "1.2"
+            },
+            {
+              "value": "1.3",
+              "label": "1.3"
+            },
+            {
+              "value": "1.4",
+              "label": "1.4"
+            },
+            {
+              "value": "1.5",
+              "label": "1.5"
+            },
+            {
+              "value": "1.6",
+              "label": "1.6"
+            },
+            {
+              "value": "1.7",
+              "label": "1.7"
+            },
+            {
+              "value": "1.8",
+              "label": "1.8"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            }
+          ],
+          "default": "1.4",
+          "visible_if": "{{ block.settings.type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "letter_spacing",
+          "label": "Letter spacing",
+          "options": [
+            {
+              "value": "-0.04em",
+              "label": "-0.04 em"
+            },
+            {
+              "value": "-0.02em",
+              "label": "-0.02 em"
+            },
+            {
+              "value": "0",
+              "label": "Normal"
+            },
+            {
+              "value": "0.02em",
+              "label": "0.02 em"
+            },
+            {
+              "value": "0.04em",
+              "label": "0.04 em"
+            },
+            {
+              "value": "0.08em",
+              "label": "0.08 em"
+            },
+            {
+              "value": "0.12em",
+              "label": "0.12 em"
+            },
+            {
+              "value": "0.2em",
+              "label": "0.2 em"
+            }
+          ],
+          "default": "0.2em",
+          "visible_if": "{{ block.settings.type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "case",
+          "label": "Case",
+          "options": [
+            {
+              "value": "none",
+              "label": "t:options.default"
+            },
+            {
+              "value": "uppercase",
+              "label": "t:options.uppercase"
+            },
+            {
+              "value": "capitalize",
+              "label": "Capitalize"
+            },
+            {
+              "value": "lowercase",
+              "label": "Lowercase"
+            }
+          ],
+          "default": "uppercase",
+          "visible_if": "{{ block.settings.type_preset == 'custom' }}"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text color",
+          "info": "Leave empty to use the section color"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "name": "Heading",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Heading (wrap a word in italic for the accent color)",
+          "default": "<p>Move loud. Wear <em>Bold</em>, own your stride.</p>"
+        },
+        {
+          "type": "header",
+          "content": "t:content.typography"
+        },
+        {
+          "type": "select",
+          "id": "type_preset",
+          "label": "t:settings.preset",
+          "options": [
+            {
+              "value": "paragraph",
+              "label": "t:options.paragraph"
+            },
+            {
+              "value": "h1",
+              "label": "t:options.h1"
+            },
+            {
+              "value": "h2",
+              "label": "t:options.h2"
+            },
+            {
+              "value": "h3",
+              "label": "t:options.h3"
+            },
+            {
+              "value": "h4",
+              "label": "t:options.h4"
+            },
+            {
+              "value": "h5",
+              "label": "t:options.h5"
+            },
+            {
+              "value": "h6",
+              "label": "t:options.h6"
+            },
+            {
+              "value": "custom",
+              "label": "t:options.custom"
+            }
+          ],
+          "default": "custom",
+          "info": "t:info.edit_presets_in_theme_settings"
+        },
+        {
+          "type": "select",
+          "id": "font",
+          "label": "Font",
+          "options": [
+            {
+              "value": "body",
+              "label": "t:options.body"
+            },
+            {
+              "value": "subheading",
+              "label": "t:options.subheading"
+            },
+            {
+              "value": "heading",
+              "label": "t:options.heading"
+            },
+            {
+              "value": "accent",
+              "label": "t:options.accent"
+            }
+          ],
+          "default": "heading",
+          "visible_if": "{{ block.settings.type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "font_weight",
+          "label": "Weight",
+          "options": [
+            {
+              "value": "",
+              "label": "Font default"
+            },
+            {
+              "value": "300",
+              "label": "300"
+            },
+            {
+              "value": "400",
+              "label": "400"
+            },
+            {
+              "value": "500",
+              "label": "500"
+            },
+            {
+              "value": "600",
+              "label": "600"
+            },
+            {
+              "value": "700",
+              "label": "700"
+            },
+            {
+              "value": "800",
+              "label": "800"
+            },
+            {
+              "value": "900",
+              "label": "900"
+            }
+          ],
+          "default": "700",
+          "visible_if": "{{ block.settings.type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "font_size",
+          "label": "Size",
+          "options": [
+            {
+              "value": "0.625rem",
+              "label": "10px"
+            },
+            {
+              "value": "0.6875rem",
+              "label": "11px"
+            },
+            {
+              "value": "0.75rem",
+              "label": "12px"
+            },
+            {
+              "value": "0.8125rem",
+              "label": "13px"
+            },
+            {
+              "value": "0.875rem",
+              "label": "14px"
+            },
+            {
+              "value": "0.9375rem",
+              "label": "15px"
+            },
+            {
+              "value": "1rem",
+              "label": "16px"
+            },
+            {
+              "value": "1.125rem",
+              "label": "18px"
+            },
+            {
+              "value": "1.25rem",
+              "label": "20px"
+            },
+            {
+              "value": "1.5rem",
+              "label": "24px"
+            },
+            {
+              "value": "1.75rem",
+              "label": "28px"
+            },
+            {
+              "value": "2rem",
+              "label": "32px"
+            },
+            {
+              "value": "2.25rem",
+              "label": "36px"
+            },
+            {
+              "value": "2.5rem",
+              "label": "40px"
+            },
+            {
+              "value": "2.75rem",
+              "label": "44px"
+            },
+            {
+              "value": "3rem",
+              "label": "48px"
+            },
+            {
+              "value": "3.5rem",
+              "label": "56px"
+            },
+            {
+              "value": "4rem",
+              "label": "64px"
+            },
+            {
+              "value": "4.5rem",
+              "label": "72px"
+            },
+            {
+              "value": "5rem",
+              "label": "80px"
+            },
+            {
+              "value": "5.5rem",
+              "label": "88px"
+            },
+            {
+              "value": "6rem",
+              "label": "96px"
+            }
+          ],
+          "default": "4.5rem",
+          "visible_if": "{{ block.settings.type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "font_size_mobile",
+          "label": "Mobile size",
+          "options": [
+            {
+              "value": "",
+              "label": "t:options.same_as_desktop"
+            },
+            {
+              "value": "0.625rem",
+              "label": "10px"
+            },
+            {
+              "value": "0.6875rem",
+              "label": "11px"
+            },
+            {
+              "value": "0.75rem",
+              "label": "12px"
+            },
+            {
+              "value": "0.8125rem",
+              "label": "13px"
+            },
+            {
+              "value": "0.875rem",
+              "label": "14px"
+            },
+            {
+              "value": "0.9375rem",
+              "label": "15px"
+            },
+            {
+              "value": "1rem",
+              "label": "16px"
+            },
+            {
+              "value": "1.125rem",
+              "label": "18px"
+            },
+            {
+              "value": "1.25rem",
+              "label": "20px"
+            },
+            {
+              "value": "1.5rem",
+              "label": "24px"
+            },
+            {
+              "value": "1.75rem",
+              "label": "28px"
+            },
+            {
+              "value": "2rem",
+              "label": "32px"
+            },
+            {
+              "value": "2.25rem",
+              "label": "36px"
+            },
+            {
+              "value": "2.5rem",
+              "label": "40px"
+            },
+            {
+              "value": "2.75rem",
+              "label": "44px"
+            },
+            {
+              "value": "3rem",
+              "label": "48px"
+            },
+            {
+              "value": "3.5rem",
+              "label": "56px"
+            },
+            {
+              "value": "4rem",
+              "label": "64px"
+            },
+            {
+              "value": "4.5rem",
+              "label": "72px"
+            },
+            {
+              "value": "5rem",
+              "label": "80px"
+            },
+            {
+              "value": "5.5rem",
+              "label": "88px"
+            },
+            {
+              "value": "6rem",
+              "label": "96px"
+            }
+          ],
+          "default": "2.5rem",
+          "visible_if": "{{ block.settings.type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "line_height",
+          "label": "Line height",
+          "options": [
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "1.05",
+              "label": "1.05"
+            },
+            {
+              "value": "1.1",
+              "label": "1.1"
+            },
+            {
+              "value": "1.2",
+              "label": "1.2"
+            },
+            {
+              "value": "1.3",
+              "label": "1.3"
+            },
+            {
+              "value": "1.4",
+              "label": "1.4"
+            },
+            {
+              "value": "1.5",
+              "label": "1.5"
+            },
+            {
+              "value": "1.6",
+              "label": "1.6"
+            },
+            {
+              "value": "1.7",
+              "label": "1.7"
+            },
+            {
+              "value": "1.8",
+              "label": "1.8"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            }
+          ],
+          "default": "1.05",
+          "visible_if": "{{ block.settings.type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "letter_spacing",
+          "label": "Letter spacing",
+          "options": [
+            {
+              "value": "-0.04em",
+              "label": "-0.04 em"
+            },
+            {
+              "value": "-0.02em",
+              "label": "-0.02 em"
+            },
+            {
+              "value": "0",
+              "label": "Normal"
+            },
+            {
+              "value": "0.02em",
+              "label": "0.02 em"
+            },
+            {
+              "value": "0.04em",
+              "label": "0.04 em"
+            },
+            {
+              "value": "0.08em",
+              "label": "0.08 em"
+            },
+            {
+              "value": "0.12em",
+              "label": "0.12 em"
+            },
+            {
+              "value": "0.2em",
+              "label": "0.2 em"
+            }
+          ],
+          "default": "-0.02em",
+          "visible_if": "{{ block.settings.type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "case",
+          "label": "Case",
+          "options": [
+            {
+              "value": "none",
+              "label": "t:options.default"
+            },
+            {
+              "value": "uppercase",
+              "label": "t:options.uppercase"
+            },
+            {
+              "value": "capitalize",
+              "label": "Capitalize"
+            },
+            {
+              "value": "lowercase",
+              "label": "Lowercase"
+            }
+          ],
+          "default": "none",
+          "visible_if": "{{ block.settings.type_preset == 'custom' }}"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text color",
+          "info": "Leave empty to use the section color"
+        }
+      ]
+    },
+    {
+      "type": "description",
+      "name": "Description",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Premium streetwear built for Pakistan's fastest-moving city kids — clean fits, heavyweight cotton, and details that hold up past the first wash.</p>"
+        },
+        {
+          "type": "checkbox",
+          "id": "hide_on_mobile",
+          "label": "Hide on mobile",
+          "default": true
+        },
+        {
+          "type": "header",
+          "content": "t:content.typography"
+        },
+        {
+          "type": "select",
+          "id": "type_preset",
+          "label": "t:settings.preset",
+          "options": [
+            {
+              "value": "paragraph",
+              "label": "t:options.paragraph"
+            },
+            {
+              "value": "h1",
+              "label": "t:options.h1"
+            },
+            {
+              "value": "h2",
+              "label": "t:options.h2"
+            },
+            {
+              "value": "h3",
+              "label": "t:options.h3"
+            },
+            {
+              "value": "h4",
+              "label": "t:options.h4"
+            },
+            {
+              "value": "h5",
+              "label": "t:options.h5"
+            },
+            {
+              "value": "h6",
+              "label": "t:options.h6"
+            },
+            {
+              "value": "custom",
+              "label": "t:options.custom"
+            }
+          ],
+          "default": "custom",
+          "info": "t:info.edit_presets_in_theme_settings"
+        },
+        {
+          "type": "select",
+          "id": "font",
+          "label": "Font",
+          "options": [
+            {
+              "value": "body",
+              "label": "t:options.body"
+            },
+            {
+              "value": "subheading",
+              "label": "t:options.subheading"
+            },
+            {
+              "value": "heading",
+              "label": "t:options.heading"
+            },
+            {
+              "value": "accent",
+              "label": "t:options.accent"
+            }
+          ],
+          "default": "body",
+          "visible_if": "{{ block.settings.type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "font_weight",
+          "label": "Weight",
+          "options": [
+            {
+              "value": "",
+              "label": "Font default"
+            },
+            {
+              "value": "300",
+              "label": "300"
+            },
+            {
+              "value": "400",
+              "label": "400"
+            },
+            {
+              "value": "500",
+              "label": "500"
+            },
+            {
+              "value": "600",
+              "label": "600"
+            },
+            {
+              "value": "700",
+              "label": "700"
+            },
+            {
+              "value": "800",
+              "label": "800"
+            },
+            {
+              "value": "900",
+              "label": "900"
+            }
+          ],
+          "default": "",
+          "visible_if": "{{ block.settings.type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "font_size",
+          "label": "Size",
+          "options": [
+            {
+              "value": "0.625rem",
+              "label": "10px"
+            },
+            {
+              "value": "0.6875rem",
+              "label": "11px"
+            },
+            {
+              "value": "0.75rem",
+              "label": "12px"
+            },
+            {
+              "value": "0.8125rem",
+              "label": "13px"
+            },
+            {
+              "value": "0.875rem",
+              "label": "14px"
+            },
+            {
+              "value": "0.9375rem",
+              "label": "15px"
+            },
+            {
+              "value": "1rem",
+              "label": "16px"
+            },
+            {
+              "value": "1.125rem",
+              "label": "18px"
+            },
+            {
+              "value": "1.25rem",
+              "label": "20px"
+            },
+            {
+              "value": "1.5rem",
+              "label": "24px"
+            },
+            {
+              "value": "1.75rem",
+              "label": "28px"
+            },
+            {
+              "value": "2rem",
+              "label": "32px"
+            },
+            {
+              "value": "2.25rem",
+              "label": "36px"
+            },
+            {
+              "value": "2.5rem",
+              "label": "40px"
+            },
+            {
+              "value": "2.75rem",
+              "label": "44px"
+            },
+            {
+              "value": "3rem",
+              "label": "48px"
+            },
+            {
+              "value": "3.5rem",
+              "label": "56px"
+            },
+            {
+              "value": "4rem",
+              "label": "64px"
+            },
+            {
+              "value": "4.5rem",
+              "label": "72px"
+            },
+            {
+              "value": "5rem",
+              "label": "80px"
+            },
+            {
+              "value": "5.5rem",
+              "label": "88px"
+            },
+            {
+              "value": "6rem",
+              "label": "96px"
+            }
+          ],
+          "default": "1rem",
+          "visible_if": "{{ block.settings.type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "font_size_mobile",
+          "label": "Mobile size",
+          "options": [
+            {
+              "value": "",
+              "label": "t:options.same_as_desktop"
+            },
+            {
+              "value": "0.625rem",
+              "label": "10px"
+            },
+            {
+              "value": "0.6875rem",
+              "label": "11px"
+            },
+            {
+              "value": "0.75rem",
+              "label": "12px"
+            },
+            {
+              "value": "0.8125rem",
+              "label": "13px"
+            },
+            {
+              "value": "0.875rem",
+              "label": "14px"
+            },
+            {
+              "value": "0.9375rem",
+              "label": "15px"
+            },
+            {
+              "value": "1rem",
+              "label": "16px"
+            },
+            {
+              "value": "1.125rem",
+              "label": "18px"
+            },
+            {
+              "value": "1.25rem",
+              "label": "20px"
+            },
+            {
+              "value": "1.5rem",
+              "label": "24px"
+            },
+            {
+              "value": "1.75rem",
+              "label": "28px"
+            },
+            {
+              "value": "2rem",
+              "label": "32px"
+            },
+            {
+              "value": "2.25rem",
+              "label": "36px"
+            },
+            {
+              "value": "2.5rem",
+              "label": "40px"
+            },
+            {
+              "value": "2.75rem",
+              "label": "44px"
+            },
+            {
+              "value": "3rem",
+              "label": "48px"
+            },
+            {
+              "value": "3.5rem",
+              "label": "56px"
+            },
+            {
+              "value": "4rem",
+              "label": "64px"
+            },
+            {
+              "value": "4.5rem",
+              "label": "72px"
+            },
+            {
+              "value": "5rem",
+              "label": "80px"
+            },
+            {
+              "value": "5.5rem",
+              "label": "88px"
+            },
+            {
+              "value": "6rem",
+              "label": "96px"
+            }
+          ],
+          "default": "",
+          "visible_if": "{{ block.settings.type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "line_height",
+          "label": "Line height",
+          "options": [
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "1.05",
+              "label": "1.05"
+            },
+            {
+              "value": "1.1",
+              "label": "1.1"
+            },
+            {
+              "value": "1.2",
+              "label": "1.2"
+            },
+            {
+              "value": "1.3",
+              "label": "1.3"
+            },
+            {
+              "value": "1.4",
+              "label": "1.4"
+            },
+            {
+              "value": "1.5",
+              "label": "1.5"
+            },
+            {
+              "value": "1.6",
+              "label": "1.6"
+            },
+            {
+              "value": "1.7",
+              "label": "1.7"
+            },
+            {
+              "value": "1.8",
+              "label": "1.8"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            }
+          ],
+          "default": "1.7",
+          "visible_if": "{{ block.settings.type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "letter_spacing",
+          "label": "Letter spacing",
+          "options": [
+            {
+              "value": "-0.04em",
+              "label": "-0.04 em"
+            },
+            {
+              "value": "-0.02em",
+              "label": "-0.02 em"
+            },
+            {
+              "value": "0",
+              "label": "Normal"
+            },
+            {
+              "value": "0.02em",
+              "label": "0.02 em"
+            },
+            {
+              "value": "0.04em",
+              "label": "0.04 em"
+            },
+            {
+              "value": "0.08em",
+              "label": "0.08 em"
+            },
+            {
+              "value": "0.12em",
+              "label": "0.12 em"
+            },
+            {
+              "value": "0.2em",
+              "label": "0.2 em"
+            }
+          ],
+          "default": "0",
+          "visible_if": "{{ block.settings.type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "case",
+          "label": "Case",
+          "options": [
+            {
+              "value": "none",
+              "label": "t:options.default"
+            },
+            {
+              "value": "uppercase",
+              "label": "t:options.uppercase"
+            },
+            {
+              "value": "capitalize",
+              "label": "Capitalize"
+            },
+            {
+              "value": "lowercase",
+              "label": "Lowercase"
+            }
+          ],
+          "default": "none",
+          "visible_if": "{{ block.settings.type_preset == 'custom' }}"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text color",
+          "info": "Leave empty to use the section color"
+        }
+      ]
+    },
+    {
+      "type": "buttons",
+      "name": "Buttons",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "primary_label",
+          "label": "Primary label",
+          "default": "Shop new arrivals"
+        },
+        {
+          "type": "url",
+          "id": "primary_link",
+          "label": "Primary link"
+        },
+        {
+          "type": "select",
+          "id": "primary_style",
+          "label": "Primary button style",
+          "options": [
+            {
+              "value": "button",
+              "label": "t:options.primary"
+            },
+            {
+              "value": "button-secondary",
+              "label": "t:options.secondary"
+            },
+            {
+              "value": "button-unstyled",
+              "label": "t:options.link"
+            },
+            {
+              "value": "button-custom",
+              "label": "t:options.custom"
+            }
+          ],
+          "default": "button",
+          "info": "t:info.edit_button_style_in_theme_settings"
+        },
+        {
+          "type": "color",
+          "id": "primary_custom_bg",
+          "label": "t:settings.background",
+          "alpha": true,
+          "visible_if": "{{ block.settings.primary_style == 'button-custom' }}",
+          "info": "Leave empty to use the theme's primary button color"
+        },
+        {
+          "type": "color",
+          "id": "primary_custom_text",
+          "label": "t:settings.text",
+          "alpha": true,
+          "visible_if": "{{ block.settings.primary_style == 'button-custom' }}"
+        },
+        {
+          "type": "color",
+          "id": "primary_custom_border",
+          "label": "t:settings.borders",
+          "alpha": true,
+          "visible_if": "{{ block.settings.primary_style == 'button-custom' }}"
+        },
+        {
+          "type": "color",
+          "id": "primary_custom_hover_bg",
+          "label": "t:settings.hover_background",
+          "alpha": true,
+          "visible_if": "{{ block.settings.primary_style == 'button-custom' }}",
+          "info": "Leave empty for automatic hover color"
+        },
+        {
+          "type": "color",
+          "id": "primary_custom_hover_text",
+          "label": "t:settings.hover_text",
+          "alpha": true,
+          "visible_if": "{{ block.settings.primary_style == 'button-custom' }}"
+        },
+        {
+          "type": "color",
+          "id": "primary_custom_hover_border",
+          "label": "t:settings.hover_borders",
+          "alpha": true,
+          "visible_if": "{{ block.settings.primary_style == 'button-custom' }}"
+        },
+        {
+          "type": "text",
+          "id": "secondary_label",
+          "label": "Secondary label",
+          "default": "Explore categories"
+        },
+        {
+          "type": "url",
+          "id": "secondary_link",
+          "label": "Secondary link"
+        },
+        {
+          "type": "select",
+          "id": "secondary_style",
+          "label": "Secondary button style",
+          "options": [
+            {
+              "value": "button",
+              "label": "t:options.primary"
+            },
+            {
+              "value": "button-secondary",
+              "label": "t:options.secondary"
+            },
+            {
+              "value": "button-unstyled",
+              "label": "t:options.link"
+            },
+            {
+              "value": "button-custom",
+              "label": "t:options.custom"
+            }
+          ],
+          "default": "button-secondary",
+          "info": "t:info.edit_button_style_in_theme_settings"
+        },
+        {
+          "type": "color",
+          "id": "secondary_custom_bg",
+          "label": "t:settings.background",
+          "alpha": true,
+          "visible_if": "{{ block.settings.secondary_style == 'button-custom' }}",
+          "info": "Leave empty to use the theme's primary button color"
+        },
+        {
+          "type": "color",
+          "id": "secondary_custom_text",
+          "label": "t:settings.text",
+          "alpha": true,
+          "visible_if": "{{ block.settings.secondary_style == 'button-custom' }}"
+        },
+        {
+          "type": "color",
+          "id": "secondary_custom_border",
+          "label": "t:settings.borders",
+          "alpha": true,
+          "visible_if": "{{ block.settings.secondary_style == 'button-custom' }}"
+        },
+        {
+          "type": "color",
+          "id": "secondary_custom_hover_bg",
+          "label": "t:settings.hover_background",
+          "alpha": true,
+          "visible_if": "{{ block.settings.secondary_style == 'button-custom' }}",
+          "info": "Leave empty for automatic hover color"
+        },
+        {
+          "type": "color",
+          "id": "secondary_custom_hover_text",
+          "label": "t:settings.hover_text",
+          "alpha": true,
+          "visible_if": "{{ block.settings.secondary_style == 'button-custom' }}"
+        },
+        {
+          "type": "color",
+          "id": "secondary_custom_hover_border",
+          "label": "t:settings.hover_borders",
+          "alpha": true,
+          "visible_if": "{{ block.settings.secondary_style == 'button-custom' }}"
+        }
+      ]
+    },
+    {
+      "type": "stats",
+      "name": "Stats",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "value_1",
+          "label": "Stat 1 value",
+          "default": "100K+"
+        },
+        {
+          "type": "text",
+          "id": "label_1",
+          "label": "Stat 1 label",
+          "default": "Happy Customers"
+        },
+        {
+          "type": "text",
+          "id": "value_2",
+          "label": "Stat 2 value",
+          "default": "250+"
+        },
+        {
+          "type": "text",
+          "id": "label_2",
+          "label": "Stat 2 label",
+          "default": "Products Live"
+        },
+        {
+          "type": "text",
+          "id": "value_3",
+          "label": "Stat 3 value",
+          "default": "4.8/5"
+        },
+        {
+          "type": "text",
+          "id": "label_3",
+          "label": "Stat 3 label",
+          "default": "Average Rating"
+        },
+        {
+          "type": "header",
+          "content": "t:content.typography"
+        },
+        {
+          "type": "header",
+          "content": "Value"
+        },
+        {
+          "type": "select",
+          "id": "value_type_preset",
+          "label": "Value preset",
+          "options": [
+            {
+              "value": "paragraph",
+              "label": "t:options.paragraph"
+            },
+            {
+              "value": "h1",
+              "label": "t:options.h1"
+            },
+            {
+              "value": "h2",
+              "label": "t:options.h2"
+            },
+            {
+              "value": "h3",
+              "label": "t:options.h3"
+            },
+            {
+              "value": "h4",
+              "label": "t:options.h4"
+            },
+            {
+              "value": "h5",
+              "label": "t:options.h5"
+            },
+            {
+              "value": "h6",
+              "label": "t:options.h6"
+            },
+            {
+              "value": "custom",
+              "label": "t:options.custom"
+            }
+          ],
+          "default": "custom",
+          "info": "t:info.edit_presets_in_theme_settings"
+        },
+        {
+          "type": "select",
+          "id": "value_font",
+          "label": "Value font",
+          "options": [
+            {
+              "value": "body",
+              "label": "t:options.body"
+            },
+            {
+              "value": "subheading",
+              "label": "t:options.subheading"
+            },
+            {
+              "value": "heading",
+              "label": "t:options.heading"
+            },
+            {
+              "value": "accent",
+              "label": "t:options.accent"
+            }
+          ],
+          "default": "heading",
+          "visible_if": "{{ block.settings.value_type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "value_font_weight",
+          "label": "Value weight",
+          "options": [
+            {
+              "value": "",
+              "label": "Font default"
+            },
+            {
+              "value": "300",
+              "label": "300"
+            },
+            {
+              "value": "400",
+              "label": "400"
+            },
+            {
+              "value": "500",
+              "label": "500"
+            },
+            {
+              "value": "600",
+              "label": "600"
+            },
+            {
+              "value": "700",
+              "label": "700"
+            },
+            {
+              "value": "800",
+              "label": "800"
+            },
+            {
+              "value": "900",
+              "label": "900"
+            }
+          ],
+          "default": "600",
+          "visible_if": "{{ block.settings.value_type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "value_font_size",
+          "label": "Value size",
+          "options": [
+            {
+              "value": "0.625rem",
+              "label": "10px"
+            },
+            {
+              "value": "0.6875rem",
+              "label": "11px"
+            },
+            {
+              "value": "0.75rem",
+              "label": "12px"
+            },
+            {
+              "value": "0.8125rem",
+              "label": "13px"
+            },
+            {
+              "value": "0.875rem",
+              "label": "14px"
+            },
+            {
+              "value": "0.9375rem",
+              "label": "15px"
+            },
+            {
+              "value": "1rem",
+              "label": "16px"
+            },
+            {
+              "value": "1.125rem",
+              "label": "18px"
+            },
+            {
+              "value": "1.25rem",
+              "label": "20px"
+            },
+            {
+              "value": "1.5rem",
+              "label": "24px"
+            },
+            {
+              "value": "1.75rem",
+              "label": "28px"
+            },
+            {
+              "value": "2rem",
+              "label": "32px"
+            },
+            {
+              "value": "2.25rem",
+              "label": "36px"
+            },
+            {
+              "value": "2.5rem",
+              "label": "40px"
+            },
+            {
+              "value": "2.75rem",
+              "label": "44px"
+            },
+            {
+              "value": "3rem",
+              "label": "48px"
+            },
+            {
+              "value": "3.5rem",
+              "label": "56px"
+            },
+            {
+              "value": "4rem",
+              "label": "64px"
+            },
+            {
+              "value": "4.5rem",
+              "label": "72px"
+            },
+            {
+              "value": "5rem",
+              "label": "80px"
+            },
+            {
+              "value": "5.5rem",
+              "label": "88px"
+            },
+            {
+              "value": "6rem",
+              "label": "96px"
+            }
+          ],
+          "default": "2.25rem",
+          "visible_if": "{{ block.settings.value_type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "value_font_size_mobile",
+          "label": "Value mobile size",
+          "options": [
+            {
+              "value": "",
+              "label": "t:options.same_as_desktop"
+            },
+            {
+              "value": "0.625rem",
+              "label": "10px"
+            },
+            {
+              "value": "0.6875rem",
+              "label": "11px"
+            },
+            {
+              "value": "0.75rem",
+              "label": "12px"
+            },
+            {
+              "value": "0.8125rem",
+              "label": "13px"
+            },
+            {
+              "value": "0.875rem",
+              "label": "14px"
+            },
+            {
+              "value": "0.9375rem",
+              "label": "15px"
+            },
+            {
+              "value": "1rem",
+              "label": "16px"
+            },
+            {
+              "value": "1.125rem",
+              "label": "18px"
+            },
+            {
+              "value": "1.25rem",
+              "label": "20px"
+            },
+            {
+              "value": "1.5rem",
+              "label": "24px"
+            },
+            {
+              "value": "1.75rem",
+              "label": "28px"
+            },
+            {
+              "value": "2rem",
+              "label": "32px"
+            },
+            {
+              "value": "2.25rem",
+              "label": "36px"
+            },
+            {
+              "value": "2.5rem",
+              "label": "40px"
+            },
+            {
+              "value": "2.75rem",
+              "label": "44px"
+            },
+            {
+              "value": "3rem",
+              "label": "48px"
+            },
+            {
+              "value": "3.5rem",
+              "label": "56px"
+            },
+            {
+              "value": "4rem",
+              "label": "64px"
+            },
+            {
+              "value": "4.5rem",
+              "label": "72px"
+            },
+            {
+              "value": "5rem",
+              "label": "80px"
+            },
+            {
+              "value": "5.5rem",
+              "label": "88px"
+            },
+            {
+              "value": "6rem",
+              "label": "96px"
+            }
+          ],
+          "default": "1.75rem",
+          "visible_if": "{{ block.settings.value_type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "value_line_height",
+          "label": "Value line height",
+          "options": [
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "1.05",
+              "label": "1.05"
+            },
+            {
+              "value": "1.1",
+              "label": "1.1"
+            },
+            {
+              "value": "1.2",
+              "label": "1.2"
+            },
+            {
+              "value": "1.3",
+              "label": "1.3"
+            },
+            {
+              "value": "1.4",
+              "label": "1.4"
+            },
+            {
+              "value": "1.5",
+              "label": "1.5"
+            },
+            {
+              "value": "1.6",
+              "label": "1.6"
+            },
+            {
+              "value": "1.7",
+              "label": "1.7"
+            },
+            {
+              "value": "1.8",
+              "label": "1.8"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            }
+          ],
+          "default": "1.1",
+          "visible_if": "{{ block.settings.value_type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "value_letter_spacing",
+          "label": "Value letter spacing",
+          "options": [
+            {
+              "value": "-0.04em",
+              "label": "-0.04 em"
+            },
+            {
+              "value": "-0.02em",
+              "label": "-0.02 em"
+            },
+            {
+              "value": "0",
+              "label": "Normal"
+            },
+            {
+              "value": "0.02em",
+              "label": "0.02 em"
+            },
+            {
+              "value": "0.04em",
+              "label": "0.04 em"
+            },
+            {
+              "value": "0.08em",
+              "label": "0.08 em"
+            },
+            {
+              "value": "0.12em",
+              "label": "0.12 em"
+            },
+            {
+              "value": "0.2em",
+              "label": "0.2 em"
+            }
+          ],
+          "default": "0",
+          "visible_if": "{{ block.settings.value_type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "value_case",
+          "label": "Value case",
+          "options": [
+            {
+              "value": "none",
+              "label": "t:options.default"
+            },
+            {
+              "value": "uppercase",
+              "label": "t:options.uppercase"
+            },
+            {
+              "value": "capitalize",
+              "label": "Capitalize"
+            },
+            {
+              "value": "lowercase",
+              "label": "Lowercase"
+            }
+          ],
+          "default": "none",
+          "visible_if": "{{ block.settings.value_type_preset == 'custom' }}"
+        },
+        {
+          "type": "color",
+          "id": "value_text_color",
+          "label": "Value text color",
+          "info": "Leave empty to use the section color"
+        },
+        {
+          "type": "header",
+          "content": "Label"
+        },
+        {
+          "type": "select",
+          "id": "label_type_preset",
+          "label": "Label preset",
+          "options": [
+            {
+              "value": "paragraph",
+              "label": "t:options.paragraph"
+            },
+            {
+              "value": "h1",
+              "label": "t:options.h1"
+            },
+            {
+              "value": "h2",
+              "label": "t:options.h2"
+            },
+            {
+              "value": "h3",
+              "label": "t:options.h3"
+            },
+            {
+              "value": "h4",
+              "label": "t:options.h4"
+            },
+            {
+              "value": "h5",
+              "label": "t:options.h5"
+            },
+            {
+              "value": "h6",
+              "label": "t:options.h6"
+            },
+            {
+              "value": "custom",
+              "label": "t:options.custom"
+            }
+          ],
+          "default": "custom",
+          "info": "t:info.edit_presets_in_theme_settings"
+        },
+        {
+          "type": "select",
+          "id": "label_font",
+          "label": "Label font",
+          "options": [
+            {
+              "value": "body",
+              "label": "t:options.body"
+            },
+            {
+              "value": "subheading",
+              "label": "t:options.subheading"
+            },
+            {
+              "value": "heading",
+              "label": "t:options.heading"
+            },
+            {
+              "value": "accent",
+              "label": "t:options.accent"
+            }
+          ],
+          "default": "body",
+          "visible_if": "{{ block.settings.label_type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "label_font_weight",
+          "label": "Label weight",
+          "options": [
+            {
+              "value": "",
+              "label": "Font default"
+            },
+            {
+              "value": "300",
+              "label": "300"
+            },
+            {
+              "value": "400",
+              "label": "400"
+            },
+            {
+              "value": "500",
+              "label": "500"
+            },
+            {
+              "value": "600",
+              "label": "600"
+            },
+            {
+              "value": "700",
+              "label": "700"
+            },
+            {
+              "value": "800",
+              "label": "800"
+            },
+            {
+              "value": "900",
+              "label": "900"
+            }
+          ],
+          "default": "",
+          "visible_if": "{{ block.settings.label_type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "label_font_size",
+          "label": "Label size",
+          "options": [
+            {
+              "value": "0.625rem",
+              "label": "10px"
+            },
+            {
+              "value": "0.6875rem",
+              "label": "11px"
+            },
+            {
+              "value": "0.75rem",
+              "label": "12px"
+            },
+            {
+              "value": "0.8125rem",
+              "label": "13px"
+            },
+            {
+              "value": "0.875rem",
+              "label": "14px"
+            },
+            {
+              "value": "0.9375rem",
+              "label": "15px"
+            },
+            {
+              "value": "1rem",
+              "label": "16px"
+            },
+            {
+              "value": "1.125rem",
+              "label": "18px"
+            },
+            {
+              "value": "1.25rem",
+              "label": "20px"
+            },
+            {
+              "value": "1.5rem",
+              "label": "24px"
+            },
+            {
+              "value": "1.75rem",
+              "label": "28px"
+            },
+            {
+              "value": "2rem",
+              "label": "32px"
+            },
+            {
+              "value": "2.25rem",
+              "label": "36px"
+            },
+            {
+              "value": "2.5rem",
+              "label": "40px"
+            },
+            {
+              "value": "2.75rem",
+              "label": "44px"
+            },
+            {
+              "value": "3rem",
+              "label": "48px"
+            },
+            {
+              "value": "3.5rem",
+              "label": "56px"
+            },
+            {
+              "value": "4rem",
+              "label": "64px"
+            },
+            {
+              "value": "4.5rem",
+              "label": "72px"
+            },
+            {
+              "value": "5rem",
+              "label": "80px"
+            },
+            {
+              "value": "5.5rem",
+              "label": "88px"
+            },
+            {
+              "value": "6rem",
+              "label": "96px"
+            }
+          ],
+          "default": "0.8125rem",
+          "visible_if": "{{ block.settings.label_type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "label_font_size_mobile",
+          "label": "Label mobile size",
+          "options": [
+            {
+              "value": "",
+              "label": "t:options.same_as_desktop"
+            },
+            {
+              "value": "0.625rem",
+              "label": "10px"
+            },
+            {
+              "value": "0.6875rem",
+              "label": "11px"
+            },
+            {
+              "value": "0.75rem",
+              "label": "12px"
+            },
+            {
+              "value": "0.8125rem",
+              "label": "13px"
+            },
+            {
+              "value": "0.875rem",
+              "label": "14px"
+            },
+            {
+              "value": "0.9375rem",
+              "label": "15px"
+            },
+            {
+              "value": "1rem",
+              "label": "16px"
+            },
+            {
+              "value": "1.125rem",
+              "label": "18px"
+            },
+            {
+              "value": "1.25rem",
+              "label": "20px"
+            },
+            {
+              "value": "1.5rem",
+              "label": "24px"
+            },
+            {
+              "value": "1.75rem",
+              "label": "28px"
+            },
+            {
+              "value": "2rem",
+              "label": "32px"
+            },
+            {
+              "value": "2.25rem",
+              "label": "36px"
+            },
+            {
+              "value": "2.5rem",
+              "label": "40px"
+            },
+            {
+              "value": "2.75rem",
+              "label": "44px"
+            },
+            {
+              "value": "3rem",
+              "label": "48px"
+            },
+            {
+              "value": "3.5rem",
+              "label": "56px"
+            },
+            {
+              "value": "4rem",
+              "label": "64px"
+            },
+            {
+              "value": "4.5rem",
+              "label": "72px"
+            },
+            {
+              "value": "5rem",
+              "label": "80px"
+            },
+            {
+              "value": "5.5rem",
+              "label": "88px"
+            },
+            {
+              "value": "6rem",
+              "label": "96px"
+            }
+          ],
+          "default": "0.875rem",
+          "visible_if": "{{ block.settings.label_type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "label_line_height",
+          "label": "Label line height",
+          "options": [
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "1.05",
+              "label": "1.05"
+            },
+            {
+              "value": "1.1",
+              "label": "1.1"
+            },
+            {
+              "value": "1.2",
+              "label": "1.2"
+            },
+            {
+              "value": "1.3",
+              "label": "1.3"
+            },
+            {
+              "value": "1.4",
+              "label": "1.4"
+            },
+            {
+              "value": "1.5",
+              "label": "1.5"
+            },
+            {
+              "value": "1.6",
+              "label": "1.6"
+            },
+            {
+              "value": "1.7",
+              "label": "1.7"
+            },
+            {
+              "value": "1.8",
+              "label": "1.8"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            }
+          ],
+          "default": "1.4",
+          "visible_if": "{{ block.settings.label_type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "label_letter_spacing",
+          "label": "Label letter spacing",
+          "options": [
+            {
+              "value": "-0.04em",
+              "label": "-0.04 em"
+            },
+            {
+              "value": "-0.02em",
+              "label": "-0.02 em"
+            },
+            {
+              "value": "0",
+              "label": "Normal"
+            },
+            {
+              "value": "0.02em",
+              "label": "0.02 em"
+            },
+            {
+              "value": "0.04em",
+              "label": "0.04 em"
+            },
+            {
+              "value": "0.08em",
+              "label": "0.08 em"
+            },
+            {
+              "value": "0.12em",
+              "label": "0.12 em"
+            },
+            {
+              "value": "0.2em",
+              "label": "0.2 em"
+            }
+          ],
+          "default": "0.04em",
+          "visible_if": "{{ block.settings.label_type_preset == 'custom' }}"
+        },
+        {
+          "type": "select",
+          "id": "label_case",
+          "label": "Label case",
+          "options": [
+            {
+              "value": "none",
+              "label": "t:options.default"
+            },
+            {
+              "value": "uppercase",
+              "label": "t:options.uppercase"
+            },
+            {
+              "value": "capitalize",
+              "label": "Capitalize"
+            },
+            {
+              "value": "lowercase",
+              "label": "Lowercase"
+            }
+          ],
+          "default": "none",
+          "visible_if": "{{ block.settings.label_type_preset == 'custom' }}"
+        },
+        {
+          "type": "color",
+          "id": "label_text_color",
+          "label": "Label text color",
+          "info": "Leave empty to use the section color"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Bold Stride Hero",
+      "blocks": [
+        {
+          "type": "tile",
+          "settings": {
+            "title": "Streetwear Edit",
+            "subtitle": "New arrivals"
+          }
+        },
+        {
+          "type": "tile",
+          "settings": {
+            "title": "Women’s Edit",
+            "subtitle": "Shop tops"
+          }
+        },
+        {
+          "type": "tile",
+          "settings": {
+            "title": "Men’s Bottoms",
+            "subtitle": "Shop now"
+          }
+        },
+        {
+          "type": "eyebrow"
+        },
+        {
+          "type": "heading"
+        },
+        {
+          "type": "description"
+        },
+        {
+          "type": "buttons"
+        },
+        {
+          "type": "stats"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

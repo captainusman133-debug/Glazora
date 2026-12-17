@@ -56,6 +56,8 @@ html[scroll-lock] {
   .page-wrapper {
     height: 100dvh;
     overflow-y: auto;
+    /* Bold Stride: reserve scrollbar space so content doesn't jump when a drawer locks scrolling */
+    scrollbar-gutter: stable;
     scroll-behavior: smooth;
     scrollbar-width: thin;
     scrollbar-color: rgb(var(--color-foreground-rgb) / var(--opacity-40)) var(--color-background);
@@ -414,6 +416,30 @@ p:empty {
   --section-min-height: 100svh;
 }
 
+/* Separate mobile height (Section → Size → Mobile height). !important beats the inline desktop value. */
+@media screen and (max-width: 749px) {
+  .section.section--mobile-height {
+    --section-min-height: var(--section-min-height-mobile) !important;
+  }
+
+  /* Horizontal layout that stacks on mobile (e.g. Split showcase cards):
+     apply the mobile height to EACH stacked item, not the whole section. */
+  .section.section--mobile-height:has(> .custom-section-content > .section-content-wrapper.layout-panel-flex--row.mobile-column) {
+    --section-min-height: auto !important;
+  }
+
+  .section.section--mobile-height .section-content-wrapper.layout-panel-flex--row.mobile-column > * {
+    min-height: var(--section-min-height-mobile);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* let the group's content fill the taller card so bottom-aligned text stays at the bottom */
+  .section.section--mobile-height .section-content-wrapper.layout-panel-flex--row.mobile-column > * > .group-block-content {
+    flex: 1 1 auto;
+  }
+}
+
 .section-content-wrapper.section-content-wrapper {
   min-height: calc(var(--section-min-height, 'auto') - var(--section-height-offset, 0px));
   position: relative;
@@ -759,6 +785,25 @@ h6,
   color: var(--color);
 }
 
+/* Product card price preset (Theme settings → Product cards → Price) */
+.card-price.card-price,
+.text-block.card-price > * {
+  font-family: var(--font-card-price--family);
+  font-style: var(--font-card-price--style);
+  font-weight: var(--font-card-price--weight);
+  font-size: var(--font-card-price--size);
+  line-height: var(--font-card-price--line-height);
+  letter-spacing: var(--font-card-price--letter-spacing);
+  text-transform: var(--font-card-price--case);
+  color: var(--color);
+}
+
+/* Sale price color */
+.price.price--sale,
+.price.price--sale bdi {
+  color: var(--color-sale-price);
+}
+
 @media screen and (max-width: 1200px) {
   input.h6.h6,
   textarea.h6.h6,
@@ -832,9 +877,10 @@ button.shopify-payment-button__button--unbranded {
   font-size: var(--font-paragraph--size);
   line-height: var(--font-paragraph--line-height);
   margin-block: 0;
-  transition: color var(--animation-speed) var(--animation-easing),
-    box-shadow var(--animation-speed) var(--animation-easing),
-    background-color var(--animation-speed) var(--animation-easing);
+  /* Bold Stride: same hover transition on primary, secondary and custom buttons.
+     box-shadow is kept because theme buttons draw their border with it. */
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease,
+    translate var(--hover-transition-duration) var(--animation-timing-hover);
   cursor: pointer;
   width: fit-content;
   box-shadow: inset 0 0 0 var(--button-border-width) var(--button-border-color);
@@ -847,6 +893,9 @@ button.shopify-payment-button__button--unbranded {
   font-style: var(--button-font-style-primary);
   font-weight: var(--button-font-weight-primary);
   text-transform: var(--button-text-case-primary);
+  font-size: var(--button-font-size-primary);
+  line-height: var(--button-line-height-primary);
+  letter-spacing: var(--button-letter-spacing-primary);
   border-radius: var(--style-border-radius-buttons-primary);
 }
 
@@ -859,6 +908,9 @@ button.shopify-payment-button__button--unbranded {
   font-style: var(--button-font-style-secondary);
   font-weight: var(--button-font-weight-secondary);
   text-transform: var(--button-text-case-secondary);
+  font-size: var(--button-font-size-secondary);
+  line-height: var(--button-line-height-secondary);
+  letter-spacing: var(--button-letter-spacing-secondary);
   border-radius: var(--style-border-radius-buttons-secondary);
 }
 
@@ -867,6 +919,9 @@ button.shopify-payment-button__button--unbranded {
   font-style: var(--button-font-style-primary);
   font-weight: var(--button-font-weight-primary);
   text-transform: var(--button-text-case-primary);
+  font-size: var(--button-font-size-primary);
+  line-height: var(--button-line-height-primary);
+  letter-spacing: var(--button-letter-spacing-primary);
 }
 
 textarea,
@@ -913,6 +968,24 @@ button.shopify-payment-button__button--unbranded:hover:not([disabled]) {
   --button-border-color: var(--color-primary-button-hover-border);
 }
 
+/* Bold Stride: gentle lift on hover for page and footer buttons. `translate` composes with any
+   existing transform, and icon or utility buttons stay still. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(#MainContent, footer)
+    :is(.button, .button-secondary, .button-custom):not(
+      .button-unstyled,
+      .close-button,
+      :disabled,
+      [aria-disabled='true']
+    ):hover {
+    translate: 0 -2px;
+  }
+
+  :is(#MainContent, footer) :is(.button, .button-secondary, .button-custom):active {
+    translate: none;
+  }
+}
+
 .button-secondary {
   --button-color: var(--color-secondary-button-text);
   --button-background-color: var(--color-secondary-button-background);
@@ -937,6 +1010,9 @@ button.shopify-payment-button__button--unbranded:hover:not([disabled]) {
   font-style: var(--button-font-style-primary);
   font-weight: var(--button-font-weight-primary);
   text-transform: var(--button-text-case-primary);
+  font-size: var(--button-font-size-primary);
+  line-height: var(--button-line-height-primary);
+  letter-spacing: var(--button-letter-spacing-primary);
   border-radius: var(--style-border-radius-buttons-primary);
   outline-color: var(--button-focus-outline-color, var(--button-background-color));
 }
@@ -969,6 +1045,8 @@ button.shopify-payment-button__button--unbranded:hover:not([disabled]) {
 /* Link-style buttons that also carry a button class keep the paragraph weight, not the button font weight */
 .button-unstyled:where(.button, .button-secondary, .button-custom) {
   font-weight: var(--font-paragraph--weight);
+  line-height: var(--font-paragraph--line-height);
+  letter-spacing: normal;
 }
 
 .button-unstyled:hover {
@@ -1164,6 +1242,10 @@ summary:hover {
 .custom-font-size,
 .custom-font-size > * {
   font-size: var(--font-size);
+
+  @media screen and (max-width: 749px) {
+    font-size: var(--font-size-mobile, var(--font-size));
+  }
 }
 
 .custom-font-weight,
@@ -1362,8 +1444,82 @@ summary:hover {
   }
 }
 
+/* Built-in Shopify policies (/policies/...) — full width, title band, H3 headings.
+   Matches sections/bold-stride-policy-page.liquid */
 .shopify-policy__container {
-  padding-block: var(--padding-xl);
+  /* stylelint-disable-next-line declaration-no-important */
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 0 80px !important;
+  background: #f7f7f5;
+}
+
+.shopify-policy__title {
+  position: relative;
+  padding: 88px max(40px, calc((100% - var(--normal-page-width, 1200px)) / 2));
+  background-color: #1c1e21;
+  text-align: center;
+}
+
+.shopify-policy__title h1 {
+  margin: 0;
+  color: #fff;
+}
+
+.shopify-policy__title h1::before {
+  content: 'Store policies';
+  display: block;
+  margin-block-end: 12px;
+  font-family: var(--font-h6--family);
+  font-size: var(--font-h6--size);
+  font-weight: var(--font-h6--weight);
+  letter-spacing: var(--font-h6--letter-spacing);
+  text-transform: var(--font-h6--case);
+  color: #c9a063;
+}
+
+.shopify-policy__body {
+  margin: 56px max(40px, calc((100% - var(--normal-page-width, 1200px)) / 2)) 0;
+  padding: 48px;
+  background: #fff;
+  border: 1px solid #e6e6e6;
+  border-radius: 4px;
+  color: #4a4d52;
+}
+
+.shopify-policy__body :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-h3--family);
+  font-style: var(--font-h3--style);
+  font-weight: var(--font-h3--weight);
+  font-size: var(--font-h3--size);
+  line-height: var(--font-h3--line-height);
+  letter-spacing: var(--font-h3--letter-spacing);
+  text-transform: var(--font-h3--case);
+  color: #1c1e21;
+  margin-block: 36px 12px;
+}
+
+.shopify-policy__body .rte > :first-child {
+  margin-block-start: 0;
+}
+
+.shopify-policy__body a {
+  color: #a67c3d;
+}
+
+@media screen and (max-width: 749px) {
+  .shopify-policy__container {
+    padding-block-end: 48px !important;
+  }
+
+  .shopify-policy__title {
+    padding: 52px 16px;
+  }
+
+  .shopify-policy__body {
+    margin: 28px 16px 0;
+    padding: 24px 20px;
+  }
 }
 
 /* Radio buttons and checkboxes - shared base styles */

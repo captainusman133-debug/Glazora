@@ -1,0 +1,298 @@
+{%- comment -%}
+  Bold Stride location — large Google map with a floating info card
+  (eyebrow, heading, text, "Get directions" button). Contact details live in
+  the contact cards above, so they are not repeated here.
+  Desktop: card floats over the map. Mobile: card sits under the map.
+{%- endcomment -%}
+
+{%- liquid
+  assign sid = section.id
+  assign s = section.settings
+  assign map_query = s.map_query | default: s.address | strip_html | strip
+  assign map_q = map_query | url_encode
+  assign directions_url = 'https://www.google.com/maps/dir/?api=1&destination=' | append: map_q
+
+  case s.card_position
+    when 'right'
+      assign card_inline = 'inset-inline-end: 40px;'
+    when 'center'
+      assign card_inline = 'inset-inline-start: 50%;'
+    else
+      assign card_inline = 'inset-inline-start: 40px;'
+  endcase
+-%}
+
+{% render 'button-custom-styles', block_settings: s, block_id: sid %}
+
+{% style %}
+  .bsl-{{ sid }} {
+    background: {{ s.background_color }};
+    padding-block: {{ s.padding_top_mobile }}px {{ s.padding_bottom_mobile }}px;
+  }
+  .bsl-{{ sid }} .bsl__wrap {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid {{ s.card_border }};
+    border-radius: 4px;
+    background: {{ s.panel_bg }};
+  }
+  .bsl-{{ sid }} .bsl__map {
+    position: relative;
+    height: {{ s.map_height_mobile }}px;
+    background: {{ s.card_border }};
+  }
+  .bsl-{{ sid }} .bsl__map iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    {%- if s.map_grayscale %}
+      filter: grayscale(1) contrast(1.05);
+    {%- endif %}
+  }
+
+  .bsl-{{ sid }} .bsl__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 28px 20px;
+    background: {{ s.panel_bg }};
+  }
+  .bsl-{{ sid }} .bsl__card > * { margin: 0; }
+  .bsl-{{ sid }} .bsl__eyebrow { color: {{ s.c_eyebrow }}; }
+  .bsl-{{ sid }} .bsl__heading { color: {{ s.c_heading }}; }
+  .bsl-{{ sid }} .bsl__text { color: {{ s.c_text }}; }
+  .bsl-{{ sid }} .bsl__text > * { margin: 0; color: inherit; }
+  .bsl-{{ sid }} .bsl__pin {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-block: 12px;
+    border-block: 1px solid {{ s.card_border }};
+    color: {{ s.c_pin }};
+  }
+  .bsl-{{ sid }} .bsl__pin-icon {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    background: {{ s.icon_bg }};
+    color: {{ s.icon_color }};
+  }
+  .bsl-{{ sid }} .bsl__pin-icon svg { width: 18px; height: 18px; }
+  .bsl-{{ sid }} .bsl__btn {
+    margin-block-start: 4px;
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  @media screen and (min-width: 750px) {
+    .bsl-{{ sid }} { padding-block: {{ s.padding_top }}px {{ s.padding_bottom }}px; }
+    .bsl-{{ sid }} .bsl__map { height: {{ s.map_height }}px; }
+    .bsl-{{ sid }} .bsl__card {
+      position: absolute;
+      top: 50%;
+      {{ card_inline }}
+      {%- if s.card_position == 'center' %}
+        transform: translate(-50%, -50%);
+      {%- else %}
+        transform: translateY(-50%);
+      {%- endif %}
+      z-index: 1;
+      width: min({{ s.card_width }}px, calc(100% - 80px));
+      padding: 36px;
+      border: 1px solid {{ s.card_border }};
+      border-radius: 4px;
+      box-shadow: 0 12px 32px rgb(0 0 0 / 0.12);
+    }
+    .bsl-{{ sid }} .bsl__btn { width: auto; align-self: flex-start; }
+  }
+{% endstyle %}
+
+<div class="bsl-{{ sid }}">
+  <div class="section section--page-width">
+    <div class="bsl__wrap">
+      {%- if map_query != blank -%}
+        <div class="bsl__map">
+          <iframe
+            src="https://maps.google.com/maps?q={{ map_q }}&z={{ s.map_zoom }}&output=embed"
+            title="{{ s.heading | default: 'Store location' | escape }}"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen
+          ></iframe>
+        </div>
+      {%- endif -%}
+
+      <div class="bsl__card">
+        {%- if s.eyebrow != blank -%}
+          <p class="bsl__eyebrow {{ s.t_eyebrow }}">{{ s.eyebrow }}</p>
+        {%- endif -%}
+        {%- if s.heading != blank -%}
+          <h2 class="bsl__heading {{ s.t_heading }}">{{ s.heading }}</h2>
+        {%- endif -%}
+        {%- if s.text != blank -%}
+          <div class="bsl__text {{ s.t_text }}">{{ s.text }}</div>
+        {%- endif -%}
+        {%- if s.pin_text != blank -%}
+          <p class="bsl__pin {{ s.t_pin }}">
+            <span class="bsl__pin-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </span>
+            <span>{{ s.pin_text }}</span>
+          </p>
+        {%- endif -%}
+        {%- if s.label != blank and map_query != blank -%}
+          <a
+            class="bsl__btn {{ s.style_class }} {{ s.style_class }}--{{ sid }}"
+            href="{{ directions_url }}"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {{- s.label -}}
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Location",
+  "tag": "section",
+  "class": "bold-stride-location",
+  "settings": [
+    { "type": "header", "content": "Map" },
+    { "type": "text", "id": "address", "label": "Map address", "default": "Ghouri, VIP, Service Rd E, Town, Islamabad 44000, Pakistan", "info": "Used for the map pin and directions. Not shown as text." },
+    { "type": "text", "id": "map_query", "label": "Exact map location", "info": "Optional. Coordinates (e.g. 33.6198,73.1086) or a Google place name. Overrides the address for a precise pin." },
+    { "type": "range", "id": "map_zoom", "label": "Zoom", "min": 5, "max": 20, "step": 1, "default": 15 },
+    { "type": "checkbox", "id": "map_grayscale", "label": "Grayscale map", "default": false },
+    { "type": "range", "id": "map_height", "label": "Map height (desktop)", "min": 300, "max": 800, "step": 10, "unit": "px", "default": 520 },
+    { "type": "range", "id": "map_height_mobile", "label": "Map height (mobile)", "min": 200, "max": 600, "step": 10, "unit": "px", "default": 300 },
+
+    { "type": "header", "content": "Card" },
+    {
+      "type": "select", "id": "card_position", "label": "Card position (desktop)",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    { "type": "range", "id": "card_width", "label": "Card width (desktop)", "min": 300, "max": 560, "step": 10, "unit": "px", "default": 420 },
+
+    { "type": "header", "content": "Eyebrow" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow text", "default": "Our location", "info": "Leave empty to hide." },
+    {
+      "type": "select", "id": "t_eyebrow", "label": "Eyebrow typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h6", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_eyebrow", "label": "Eyebrow color", "default": "#C9A063" },
+
+    { "type": "header", "content": "Heading" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Visit Bold Stride" },
+    {
+      "type": "select", "id": "t_heading", "label": "Heading typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h3", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_heading", "label": "Heading color", "default": "#1C1E21" },
+
+    { "type": "header", "content": "Text" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Based in Islamabad and delivering across Pakistan. Need to pick up an order or meet our team? Use the map to find us.</p>" },
+    {
+      "type": "select", "id": "t_text", "label": "Text typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "paragraph", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_text", "label": "Text color", "default": "#4A4D52" },
+
+    { "type": "header", "content": "Location tag" },
+    { "type": "text", "id": "pin_text", "label": "Location tag text", "default": "Ghauri Town, Islamabad", "info": "Short area name with a pin icon. Leave empty to hide." },
+    {
+      "type": "select", "id": "t_pin", "label": "Location tag typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h6", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_pin", "label": "Location tag color", "default": "#1C1E21" },
+    { "type": "color", "id": "icon_bg", "label": "Icon background", "default": "#C9A063" },
+    { "type": "color", "id": "icon_color", "label": "Icon color", "default": "#FFFFFF" },
+
+    { "type": "header", "content": "Button" },
+    { "type": "text", "id": "label", "label": "t:settings.label", "default": "Get directions", "info": "Opens Google Maps directions. Leave empty to hide." },
+    {
+      "type": "select", "id": "style_class", "label": "t:settings.style",
+      "options": [
+        { "value": "button", "label": "t:options.primary" },
+        { "value": "button-secondary", "label": "t:options.secondary" },
+        { "value": "button-unstyled", "label": "t:options.link" },
+        { "value": "button-custom", "label": "t:options.custom" }
+      ],
+      "default": "button-custom",
+      "info": "t:info.edit_button_style_in_theme_settings"
+    },
+    { "type": "color", "id": "custom_button_background", "label": "t:settings.background", "default": "#C9A063", "alpha": true, "visible_if": "{{ section.settings.style_class == 'button-custom' }}" },
+    { "type": "color", "id": "custom_button_text", "label": "t:settings.text", "default": "#FFFFFF", "alpha": true, "visible_if": "{{ section.settings.style_class == 'button-custom' }}" },
+    { "type": "color", "id": "custom_button_border", "label": "t:settings.borders", "default": "#C9A063", "alpha": true, "visible_if": "{{ section.settings.style_class == 'button-custom' }}" },
+    { "type": "color", "id": "custom_button_hover_background", "label": "t:settings.hover_background", "default": "#26282E", "alpha": true, "info": "Leave empty for automatic hover color", "visible_if": "{{ section.settings.style_class == 'button-custom' }}" },
+    { "type": "color", "id": "custom_button_hover_text", "label": "t:settings.hover_text", "default": "#FFFFFF", "alpha": true, "info": "Leave empty for automatic hover color", "visible_if": "{{ section.settings.style_class == 'button-custom' }}" },
+    { "type": "color", "id": "custom_button_hover_border", "label": "t:settings.hover_borders", "default": "#26282E", "alpha": true, "info": "Leave empty for automatic hover color", "visible_if": "{{ section.settings.style_class == 'button-custom' }}" },
+    { "type": "color", "id": "link_text_color", "label": "t:settings.link_text_color", "default": "#1C1E21", "visible_if": "{{ section.settings.style_class == 'button-unstyled' }}" },
+
+    { "type": "header", "content": "Section" },
+    { "type": "color", "id": "background_color", "label": "Section background", "default": "#F7F7F5" },
+    { "type": "color", "id": "panel_bg", "label": "Card background", "default": "#FFFFFF" },
+    { "type": "color", "id": "card_border", "label": "Border color", "default": "#E4E4E4" },
+    { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 64 },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 40 }
+  ],
+  "presets": [
+    { "name": "Location" }
+  ]
+}
+{% endschema %}

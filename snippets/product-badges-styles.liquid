@@ -11,6 +11,15 @@
 
     position: absolute;
     z-index: var(--layer-flat);
+    display: flex;
+    /* flex-direction: column; */
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--gap-2xs, 4px);
+  }
+
+  .product-badges--top-right {
+    align-items: flex-end;
   }
 
   .product-badges--bottom-left {

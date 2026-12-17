@@ -21,7 +21,7 @@
 
 <div class="section-background color-custom-{{ section_id }}"></div>
 <div
-  class="section section--{{ section.settings.section_width }} color-custom-{{ section_id }}"
+  class="section section--{{ section.settings.section_width }} color-custom-{{ section_id }}{% if section.settings.section_height_mobile != blank %} section--mobile-height{% endif %}"
   data-testid="ui-test-section"
 
   {% if request.visual_preview_mode %}
@@ -40,6 +40,19 @@
     {% if section.settings.section_height != '' %}
      --section-preview-height: 600px;
      {% endif %}
+
+    {%- liquid
+      assign mh = section.settings.section_height_mobile
+      if mh == 'custom'
+        echo '--section-min-height-mobile: ' | append: section.settings.section_height_mobile_custom | append: 'svh;'
+      elsif mh == 'full-screen'
+        echo '--section-min-height-mobile: 100svh;'
+      elsif mh == 'auto'
+        echo '--section-min-height-mobile: auto;'
+      elsif mh != blank
+        echo '--section-min-height-mobile: var(--section-height-' | append: mh | append: ');'
+      endif
+    -%}
   "
 >
   <div class="custom-section-background">

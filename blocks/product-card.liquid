@@ -197,7 +197,7 @@
       "max": 32,
       "step": 1,
       "unit": "px",
-      "default": 0
+      "default": 4
     },
     {
       "type": "header",
@@ -249,7 +249,7 @@
       "name": "t:names.product_card",
       "category": "t:categories.product",
       "settings": {
-        "product_card_gap": 4
+        "product_card_gap": 6
       },
       "blocks": {
         "product-card-gallery": {
@@ -259,7 +259,7 @@
             "border": "none",
             "border_width": 1,
             "border_opacity": 100,
-            "border_radius": 0,
+            "border_radius": 4,
             "padding-block-start": 0,
             "padding-block-end": 0,
             "padding-inline-start": 0,
@@ -282,7 +282,7 @@
             "wrap": "pretty",
             "background": false,
             "background_color": "#00000026",
-            "corner_radius": 0,
+            "corner_radius": 4,
             "padding-block-start": 4,
             "padding-block-end": 0,
             "padding-inline-start": 0,
@@ -311,7 +311,11 @@
           }
         }
       },
-      "block_order": ["product-card-gallery", "product_title", "price"]
+      "block_order": [
+        "product-card-gallery",
+        "product_title",
+        "price"
+      ]
     }
   ]
 }

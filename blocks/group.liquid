@@ -4,12 +4,59 @@
   {% content_for 'blocks' %}
 {% endcapture %}
 
+{%- liquid
+  assign mobile_align = block.settings.alignment_mobile
+  assign mobile_gap = block.settings.custom_gap_mobile
+  assign mobile_class = ''
+  if mobile_align != blank or mobile_gap
+    assign mobile_class = 'group-block--mobile-' | append: block.id
+  endif
+-%}
+
+{%- if mobile_class != blank -%}
+  <style>
+    @media screen and (max-width: 749px) {
+      {%- if mobile_align != blank %}
+        {%- liquid
+          case mobile_align
+            when 'center'
+              assign mobile_text_align = 'center'
+            when 'flex-end'
+              assign mobile_text_align = 'end'
+            else
+              assign mobile_text_align = 'start'
+          endcase
+        -%}
+        .{{ mobile_class }} > .group-block-content {
+          --horizontal-alignment: {{ mobile_align }} !important;
+        }
+        .{{ mobile_class }} > .group-block-content > .text-block {
+          --text-align-default: {{ mobile_text_align }} !important;
+        }
+        .{{ mobile_class }} > .group-block-content.layout-panel-flex--column,
+        .{{ mobile_class }} > .group-block-content.mobile-column {
+          align-items: {{ mobile_align }} !important;
+        }
+        .{{ mobile_class }} > .group-block-content.layout-panel-flex--row:not(.mobile-column) {
+          justify-content: {{ mobile_align }} !important;
+        }
+      {%- endif -%}
+      {%- if mobile_gap %}
+        .{{ mobile_class }} > .group-block-content {
+          gap: {{ block.settings.gap_mobile }}px !important;
+        }
+      {%- endif %}
+    }
+  </style>
+{%- endif -%}
+
 {% render 'group',
   children: children,
   settings: block.settings,
   shopify_attributes: block.shopify_attributes,
   background_color: block.settings.background_color,
-  block_id: block.id
+  block_id: block.id,
+  class: mobile_class
 %}
 
 {% schema %}
@@ -163,6 +210,51 @@
       "step": 1,
       "unit": "px",
       "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Mobile layout"
+    },
+    {
+      "type": "select",
+      "id": "alignment_mobile",
+      "label": "t:settings.alignment_mobile",
+      "options": [
+        {
+          "value": "",
+          "label": "t:options.same_as_desktop"
+        },
+        {
+          "value": "flex-start",
+          "label": "t:options.direction_start"
+        },
+        {
+          "value": "center",
+          "label": "t:options.direction_center"
+        },
+        {
+          "value": "flex-end",
+          "label": "t:options.direction_end"
+        }
+      ],
+      "default": ""
+    },
+    {
+      "type": "checkbox",
+      "id": "custom_gap_mobile",
+      "label": "Custom mobile gap",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "gap_mobile",
+      "label": "Mobile gap",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 12,
+      "visible_if": "{{ block.settings.custom_gap_mobile }}"
     },
     {
       "type": "header",
@@ -442,7 +534,7 @@
       "max": 100,
       "step": 1,
       "unit": "px",
-      "default": 0
+      "default": 4
     },
     {
       "type": "header",

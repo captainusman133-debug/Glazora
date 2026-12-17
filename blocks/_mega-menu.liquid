@@ -1,0 +1,854 @@
+{% doc %}
+  A custom mega menu panel: an optional sidebar (heading, linklist, button)
+  next to a grid of up to 6 tiles (image, title, description, optional tag).
+
+  `_header-menu.liquid` renders this block under the top-level link whose
+  title matches the `handle` setting, and reads `data-trigger-mode` (which
+  must stay directly after `menu-handle`) to decide hover vs click opening.
+
+  @example
+  {% render mega_block %}
+{% enddoc %}
+
+{% liquid
+  assign sidebar_heading = block.settings.sidebar_heading
+  assign sidebar_menu = block.settings.sidebar_menu
+  assign sidebar_button_text = block.settings.sidebar_button_text
+
+  assign show_sidebar = false
+  if sidebar_heading != blank or sidebar_menu != blank or sidebar_button_text != blank
+    assign show_sidebar = true
+  endif
+
+  assign sidebar_heading_weight = block.settings.sidebar_heading_weight
+  if sidebar_heading_weight == blank
+    assign sidebar_heading_weight = 'var(--font-' | append: block.settings.sidebar_heading_font | append: '--weight)'
+  endif
+
+  assign sidebar_menu_weight = block.settings.sidebar_menu_weight
+  if sidebar_menu_weight == blank
+    assign sidebar_menu_weight = 'var(--font-' | append: block.settings.sidebar_menu_font | append: '--weight)'
+  endif
+
+  assign sidebar_button_weight = block.settings.sidebar_button_weight
+  if sidebar_button_weight == blank
+    assign sidebar_button_weight = 'var(--font-' | append: block.settings.sidebar_button_font | append: '--weight)'
+  endif
+
+  assign button_bg = block.settings.sidebar_button_background_color | default: settings.color_palette.foreground
+  assign button_text = block.settings.sidebar_button_text_color | default: settings.color_palette.background
+  assign button_border = block.settings.sidebar_button_border_color | default: button_bg
+
+  assign mobile_menu = block.settings.mobile_menu
+  assign mobile_menu_weight = block.settings.mobile_menu_weight
+  if mobile_menu_weight == blank
+    assign mobile_menu_weight = 'var(--font-' | append: block.settings.mobile_menu_font | append: '--weight)'
+  endif
+  assign mobile_button_text = block.settings.mobile_button_text | default: sidebar_button_text
+  assign mobile_button_link = block.settings.mobile_button_link | default: block.settings.sidebar_button_link | default: '#'
+%}
+
+{% capture hover_resolved %}
+  {% render 'resolve-custom-hover',
+    base_bg: button_bg,
+    base_border: button_border,
+    base_text: button_text,
+    hover_bg: block.settings.sidebar_button_background_hover_color,
+    hover_text: block.settings.sidebar_button_text_hover_color,
+    hover_border: block.settings.sidebar_button_border_hover_color
+  %}
+{% endcapture %}
+{% assign hover_parts = hover_resolved | strip | split: '||' %}
+{% assign button_hover_bg = hover_parts[0] %}
+{% assign button_hover_text = hover_parts[1] %}
+{% assign button_hover_border = hover_parts[2] %}
+
+<div
+  class="mega-menu-panel mega__menu"
+  menu-handle="{{ block.settings.handle | strip | downcase }}" data-trigger-mode="{{ block.settings.trigger_mode | default: 'hover' }}"
+  {{ block.shopify_attributes }}
+>
+  {% if show_sidebar %}
+    <div
+      class="mega-menu-sidebar mega-menu-sidebar--{{ block.id }}"
+      style="
+        --mega-menu-sidebar-heading-font-family: var(--font-{{ block.settings.sidebar_heading_font }}--family);
+        --mega-menu-sidebar-heading-font-weight: {{ sidebar_heading_weight }};
+        --mega-menu-sidebar-heading-font-size: {{ block.settings.sidebar_heading_size }};
+        --mega-menu-sidebar-heading-text-case: {{ block.settings.sidebar_heading_case }};
+        {% if block.settings.sidebar_heading_color != blank %}
+          --mega-menu-sidebar-heading-color: {{ block.settings.sidebar_heading_color }};
+        {% endif %}
+        --mega-menu-sidebar-link-font-family: var(--font-{{ block.settings.sidebar_menu_font }}--family);
+        --mega-menu-sidebar-link-font-weight: {{ sidebar_menu_weight }};
+        --mega-menu-sidebar-link-font-size: {{ block.settings.sidebar_menu_size }};
+        --mega-menu-sidebar-link-text-case: {{ block.settings.sidebar_menu_case }};
+        {% if block.settings.sidebar_menu_color != blank %}
+          --mega-menu-sidebar-link-color: {{ block.settings.sidebar_menu_color }};
+        {% endif %}
+        --mega-menu-sidebar-button-font-family: var(--font-{{ block.settings.sidebar_button_font }}--family);
+        --mega-menu-sidebar-button-font-weight: {{ sidebar_button_weight }};
+        --mega-menu-sidebar-button-font-size: {{ block.settings.sidebar_button_size }};
+        --mega-menu-sidebar-button-text-case: {{ block.settings.sidebar_button_case }};
+        --mega-menu-sidebar-button-bg: rgb({{ button_bg.rgba }});
+        --mega-menu-sidebar-button-color: rgb({{ button_text.rgba }});
+        --mega-menu-sidebar-button-border: rgb({{ button_border.rgba }});
+      "
+    >
+      {% if sidebar_heading != blank %}
+        <p class="mega-menu-sidebar__heading">{{ sidebar_heading }}</p>
+      {% endif %}
+
+      {% if sidebar_menu != blank %}
+        <ul class="mega-menu-sidebar__list list-unstyled">
+          {% for link in sidebar_menu.links %}
+            <li>
+              <a
+                href="{{ link.url }}"
+                class="mega-menu-sidebar__link"
+              >
+                {{- link.title -}}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      {% if sidebar_button_text != blank %}
+        <a
+          href="{{ block.settings.sidebar_button_link | default: '#' }}"
+          class="mega-menu-sidebar__button"
+        >
+          <span>{{ sidebar_button_text }}</span>
+          <svg
+            viewBox="0 0 20 20"
+            xmlns="http://www.w3.org/2000/svg"
+            focusable="false"
+            aria-hidden="true"
+            class="mega-menu-sidebar__button-icon"
+          >
+            {% render 'icon', icon: 'arrow' %}
+          </svg>
+        </a>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <div class="mega-menu-tiles-wrap">
+    {% if block.settings.tiles_heading != blank %}
+      <p
+        class="mega-menu-sidebar__heading"
+        style="
+          --mega-menu-sidebar-heading-font-family: var(--font-{{ block.settings.sidebar_heading_font }}--family);
+          --mega-menu-sidebar-heading-font-weight: {{ sidebar_heading_weight }};
+          --mega-menu-sidebar-heading-font-size: {{ block.settings.sidebar_heading_size }};
+          --mega-menu-sidebar-heading-text-case: {{ block.settings.sidebar_heading_case }};
+          {% if block.settings.sidebar_heading_color != blank %}
+            --mega-menu-sidebar-heading-color: {{ block.settings.sidebar_heading_color }};
+          {% endif %}
+        "
+      >{{ block.settings.tiles_heading }}</p>
+    {% endif %}
+    <div class="mega-menu-tiles">
+      {% for tile_block in block.blocks limit: 6 %}
+        {% render tile_block %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{%- comment -%}
+  Mobile drawer version: the same tiles, then the mobile linklist, then a
+  button pinned to the bottom of the drawer. Always rendered next to the
+  desktop panel; each context hides the version it doesn't use.
+{%- endcomment -%}
+<div
+  class="mega-menu-mobile mega-menu-mobile--{{ block.id }}"
+  style="
+    --mega-menu-sidebar-button-font-family: var(--font-{{ block.settings.sidebar_button_font }}--family);
+    --mega-menu-sidebar-button-font-weight: {{ sidebar_button_weight }};
+    --mega-menu-sidebar-button-bg: rgb({{ button_bg.rgba }});
+    --mega-menu-sidebar-button-color: rgb({{ button_text.rgba }});
+    --mega-menu-sidebar-button-border: rgb({{ button_border.rgba }});
+  "
+>
+  {% if block.blocks.size > 0 %}
+    <div class="mega-menu-mobile__tiles">
+      {% for tile_block in block.blocks limit: 6 %}
+        {% render tile_block %}
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if mobile_menu != blank %}
+    <ul
+      class="mega-menu-mobile__links list-unstyled"
+      style="
+        --mega-menu-mobile-link-font-family: var(--font-{{ block.settings.mobile_menu_font }}--family);
+        --mega-menu-mobile-link-font-weight: {{ mobile_menu_weight }};
+        --mega-menu-mobile-link-font-size: {{ block.settings.mobile_menu_size }};
+        --mega-menu-mobile-link-text-case: {{ block.settings.mobile_menu_case }};
+        {% if block.settings.mobile_menu_color != blank %}
+          --mega-menu-mobile-link-color: {{ block.settings.mobile_menu_color }};
+        {% endif %}
+      "
+    >
+      {% for link in mobile_menu.links %}
+        <li>
+          <a
+            href="{{ link.url }}"
+            class="mega-menu-mobile__link"
+            {% if link.current %}
+              aria-current="page"
+            {% endif %}
+          >
+            <span>{{- link.title -}}</span>
+            <svg
+              viewBox="0 0 20 20"
+              xmlns="http://www.w3.org/2000/svg"
+              focusable="false"
+              aria-hidden="true"
+              class="mega-menu-mobile__link-icon"
+            >
+              {% render 'icon', icon: 'arrow' %}
+            </svg>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  {% if mobile_button_text != blank %}
+    <div class="mega-menu-mobile__footer">
+      <a
+        href="{{ mobile_button_link }}"
+        class="mega-menu-mobile__button"
+      >
+        <span>{{ mobile_button_text }}</span>
+        <svg
+          viewBox="0 0 20 20"
+          xmlns="http://www.w3.org/2000/svg"
+          focusable="false"
+          aria-hidden="true"
+          class="mega-menu-mobile__button-icon"
+        >
+          {% render 'icon', icon: 'arrow' %}
+        </svg>
+      </a>
+    </div>
+  {% endif %}
+</div>
+
+{% style %}
+  {%- assign mega_link_handle = block.settings.handle | strip | downcase | escape -%}
+  {%- if mega_link_handle != blank -%}
+    .menu-list__list-item[title-handle="{{ mega_link_handle }}"] {
+      --mega-link-active-bg: {{ block.settings.active_link_background_color | default: '#e8f6ef' }};
+      --mega-link-active-border: {{ block.settings.active_link_border_color | default: '#23a57b' }};
+      --mega-link-active-color: {{ block.settings.active_link_text_color | default: 'var(--menu-top-level-font-color)' }};
+    }
+  {%- endif -%}
+
+  .mega-menu-mobile--{{ block.id }} .mega-menu-mobile__button:hover,
+  .mega-menu-sidebar--{{ block.id }} .mega-menu-sidebar__button:hover {
+    --mega-menu-sidebar-button-bg: {{ button_hover_bg }};
+    --mega-menu-sidebar-button-color: {{ button_hover_text }};
+    --mega-menu-sidebar-button-border: {{ button_hover_border }};
+  }
+{% endstyle %}
+
+{% stylesheet %}
+  .mega-menu-panel {
+    display: flex;
+    padding: 30px 40px 0 40px;
+    align-items: flex-start;
+    gap: 24px;
+    align-self: stretch;
+    width: 100%;
+  }
+
+  .mega-menu-sidebar {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    flex: 0 0 auto;
+    width: 250px;
+  }
+
+  .mega-menu-sidebar__heading {
+    font-family: var(--mega-menu-sidebar-heading-font-family);
+    font-weight: var(--mega-menu-sidebar-heading-font-weight);
+    font-size: var(--mega-menu-sidebar-heading-font-size);
+    text-transform: var(--mega-menu-sidebar-heading-text-case);
+    color: var(--mega-menu-sidebar-heading-color, var(--color-foreground));
+    margin: 0;
+  }
+
+  .mega-menu-sidebar__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-sm);
+    width: 100%;
+  }
+
+  .mega-menu-sidebar__link {
+    display: inline-block;
+    font-family: var(--mega-menu-sidebar-link-font-family);
+    font-weight: var(--mega-menu-sidebar-link-font-weight);
+    font-size: var(--mega-menu-sidebar-link-font-size);
+    text-transform: var(--mega-menu-sidebar-link-text-case);
+    color: var(--mega-menu-sidebar-link-color, var(--color-foreground));
+    text-decoration: none;
+
+    &:hover {
+      color: rgb(var(--color-foreground-rgb) / var(--opacity-subdued-text));
+    }
+  }
+
+  .mega-menu-sidebar__button {
+    align-items: center;
+    gap: var(--gap-2xs);
+    display: flex;
+    padding: 13px 18px;
+    align-items: center;
+    gap: 6px;
+    border-radius: 100px;
+    border: 1px solid var(--mega-menu-sidebar-button-border);
+    background-color: var(--mega-menu-sidebar-button-bg);
+    color: var(--mega-menu-sidebar-button-color);
+    font-family: var(--mega-menu-sidebar-button-font-family);
+    font-weight: var(--mega-menu-sidebar-button-font-weight);
+    font-size: var(--mega-menu-sidebar-button-font-size);
+    text-transform: var(--mega-menu-sidebar-button-text-case);
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color var(--animation-speed) var(--animation-easing),
+      color var(--animation-speed) var(--animation-easing),
+      border-color var(--animation-speed) var(--animation-easing);
+  }
+ 
+  .mega-menu-sidebar__button-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  .mega-menu-tiles-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  /* Each context shows only its own version of the mega menu. */
+  .menu-list .mega-menu-mobile,
+  .menu-drawer .mega-menu-panel {
+    display: none;
+  }
+
+  .mega-menu-mobile {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+  }
+
+  .mega-menu-mobile__tiles {
+    display: flex;
+    flex-direction: column;
+
+    /* Drawer tiles: compact image-left rows separated by dividers. */
+    .mega-menu-tile {
+      gap: 14px;
+      align-items: center;
+      padding-block: 12px;
+      padding-inline: var(--drawer-padding);
+      border: 0;
+      border-radius: 0;
+      border-block-end: 1px solid var(--tile-border, var(--mega-menu-tile-border-color, var(--color-border)));
+    }
+
+    .mega-menu-tile__image-wrapper {
+      width: 74px;
+      height: 74px;
+      border-radius: 4px;
+    }
+
+    .mega-menu-tile__body {
+      padding: 0;
+      background-color: transparent;
+    }
+
+    .mega-menu-tile__tag {
+      padding: 2px 6px;
+      font-size: 12px;
+    }
+  }
+
+  .mega-menu-mobile__links {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+    padding-block: 20px;
+    padding-inline: var(--drawer-padding);
+  }
+
+  .mega-menu-mobile__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-sm);
+    padding-block: 6px;
+    font-family: var(--mega-menu-mobile-link-font-family);
+    font-weight: var(--mega-menu-mobile-link-font-weight);
+    font-size: var(--mega-menu-mobile-link-font-size);
+    text-transform: var(--mega-menu-mobile-link-text-case);
+    color: var(--mega-menu-mobile-link-color, var(--color-foreground));
+    text-decoration: none;
+  }
+
+  .mega-menu-mobile__link-icon,
+  .mega-menu-mobile__button-icon {
+    flex-shrink: 0;
+
+    /* stylelint-disable-next-line declaration-no-important */
+    width: 18px !important;
+    /* stylelint-disable-next-line declaration-no-important */
+    height: 18px !important;
+  }
+
+  /* Pinned to the bottom of the drawer while the rest scrolls behind it. */
+  .mega-menu-mobile__footer {
+    position: sticky;
+    bottom: 0;
+    margin-top: auto;
+    padding-block: 12px;
+    background-color: var(--color-background);
+    z-index: 1;
+    padding-inline: var(--drawer-padding);
+  }
+
+  .mega-menu-mobile__button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 18px;
+    border-radius: 100px;
+    border: 1px solid var(--mega-menu-sidebar-button-border);
+    background-color: var(--mega-menu-sidebar-button-bg);
+    color: var(--mega-menu-sidebar-button-color);
+    font-family: var(--mega-menu-sidebar-button-font-family);
+    font-weight: var(--mega-menu-sidebar-button-font-weight);
+    font-size: 1rem;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition:
+      background-color var(--animation-speed) var(--animation-easing),
+      color var(--animation-speed) var(--animation-easing),
+      border-color var(--animation-speed) var(--animation-easing);
+  }
+
+  .mega-menu-tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-content: start;
+    min-width: 0;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Mega menu",
+  "tag": null,
+  "blocks": [
+    {
+      "type": "_mega-menu-tile"
+    }
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "Tiles"
+    },
+    {
+      "type": "text",
+      "id": "tiles_heading",
+      "label": "Heading text",
+      "default": "Shop by type"
+    },
+    {
+      "type": "paragraph",
+      "content": "Add up to 6 tile blocks below. 4 tiles stack 2x2; more wrap onto additional rows."
+    },
+    {
+      "type": "text",
+      "id": "handle",
+      "label": "Menu item title",
+      "info": "Type the exact title of the top-level menu link this should appear under (e.g. \"Shop\"). Not case-sensitive."
+    },
+    {
+      "type": "select",
+      "id": "trigger_mode",
+      "label": "Show on",
+      "options": [
+        { "value": "hover", "label": "Hover" },
+        { "value": "click", "label": "Click" }
+      ],
+      "default": "hover"
+    },
+    {
+      "type": "header",
+      "content": "Menu link (active)"
+    },
+    {
+      "type": "color",
+      "id": "active_link_background_color",
+      "label": "Background",
+      "alpha": true,
+      "default": "#e8f6ef"
+    },
+    {
+      "type": "color",
+      "id": "active_link_border_color",
+      "label": "Border",
+      "alpha": true,
+      "default": "#23a57b"
+    },
+    {
+      "type": "color",
+      "id": "active_link_text_color",
+      "label": "Text",
+      "alpha": true
+    },
+    {
+      "type": "header",
+      "content": "Sidebar heading"
+    },
+    {
+      "type": "text",
+      "id": "sidebar_heading",
+      "label": "Heading text",
+      "default": "Shop by need"
+    },
+    {
+      "type": "select",
+      "id": "sidebar_heading_font",
+      "label": "t:settings.font",
+      "options": [
+        { "value": "body", "label": "t:options.body" },
+        { "value": "subheading", "label": "t:options.subheading" },
+        { "value": "heading", "label": "t:options.heading" },
+        { "value": "accent", "label": "t:options.accent" }
+      ],
+      "default": "accent"
+    },
+    {
+      "type": "select",
+      "id": "sidebar_heading_size",
+      "label": "t:settings.size",
+      "options": [
+        { "value": "0.625rem", "label": "10px" },
+        { "value": "0.75rem", "label": "12px" },
+        { "value": "0.875rem", "label": "14px" },
+        { "value": "1rem", "label": "16px" },
+        { "value": "1.125rem", "label": "18px" }
+      ],
+      "default": "0.75rem"
+    },
+    {
+      "type": "select",
+      "id": "sidebar_heading_case",
+      "label": "t:settings.case",
+      "options": [
+        { "value": "none", "label": "t:options.default" },
+        { "value": "uppercase", "label": "t:options.uppercase" }
+      ],
+      "default": "uppercase"
+    },
+    {
+      "type": "select",
+      "id": "sidebar_heading_weight",
+      "label": "t:settings.weight",
+      "options": [
+        { "value": "", "label": "t:options.default" },
+        { "value": "100", "label": "t:options.thin" },
+        { "value": "300", "label": "t:options.light" },
+        { "value": "400", "label": "t:options.regular" },
+        { "value": "500", "label": "t:options.medium" },
+        { "value": "600", "label": "t:options.semibold" },
+        { "value": "700", "label": "t:options.bold" },
+        { "value": "900", "label": "t:options.black" }
+      ],
+      "default": "700"
+    },
+    {
+      "type": "color",
+      "id": "sidebar_heading_color",
+      "label": "t:settings.color",
+      "placeholder": "t:settings.default"
+    },
+    {
+      "type": "header",
+      "content": "Sidebar linklist"
+    },
+    {
+      "type": "link_list",
+      "id": "sidebar_menu",
+      "label": "Menu"
+    },
+    {
+      "type": "select",
+      "id": "sidebar_menu_font",
+      "label": "t:settings.font",
+      "options": [
+        { "value": "body", "label": "t:options.body" },
+        { "value": "subheading", "label": "t:options.subheading" },
+        { "value": "heading", "label": "t:options.heading" },
+        { "value": "accent", "label": "t:options.accent" }
+      ],
+      "default": "body"
+    },
+    {
+      "type": "select",
+      "id": "sidebar_menu_size",
+      "label": "t:settings.size",
+      "options": [
+        { "value": "0.625rem", "label": "10px" },
+        { "value": "0.75rem", "label": "12px" },
+        { "value": "0.875rem", "label": "14px" },
+        { "value": "1rem", "label": "16px" },
+        { "value": "1.125rem", "label": "18px" }
+      ],
+      "default": "1rem"
+    },
+    {
+      "type": "select",
+      "id": "sidebar_menu_case",
+      "label": "t:settings.case",
+      "options": [
+        { "value": "none", "label": "t:options.default" },
+        { "value": "uppercase", "label": "t:options.uppercase" }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "select",
+      "id": "sidebar_menu_weight",
+      "label": "t:settings.weight",
+      "options": [
+        { "value": "", "label": "t:options.default" },
+        { "value": "100", "label": "t:options.thin" },
+        { "value": "300", "label": "t:options.light" },
+        { "value": "400", "label": "t:options.regular" },
+        { "value": "500", "label": "t:options.medium" },
+        { "value": "600", "label": "t:options.semibold" },
+        { "value": "700", "label": "t:options.bold" },
+        { "value": "900", "label": "t:options.black" }
+      ],
+      "default": ""
+    },
+    {
+      "type": "color",
+      "id": "sidebar_menu_color",
+      "label": "t:settings.color",
+      "placeholder": "t:settings.default"
+    },
+    {
+      "type": "header",
+      "content": "Sidebar button"
+    },
+    {
+      "type": "text",
+      "id": "sidebar_button_text",
+      "label": "Button text"
+    },
+    {
+      "type": "url",
+      "id": "sidebar_button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Mobile drawer"
+    },
+    {
+      "type": "link_list",
+      "id": "mobile_menu",
+      "label": "Mobile menu"
+    },
+    {
+      "type": "select",
+      "id": "mobile_menu_font",
+      "label": "t:settings.font",
+      "options": [
+        { "value": "body", "label": "t:options.body" },
+        { "value": "subheading", "label": "t:options.subheading" },
+        { "value": "heading", "label": "t:options.heading" },
+        { "value": "accent", "label": "t:options.accent" }
+      ],
+      "default": "body"
+    },
+    {
+      "type": "select",
+      "id": "mobile_menu_size",
+      "label": "t:settings.size",
+      "options": [
+        { "value": "0.625rem", "label": "10px" },
+        { "value": "0.75rem", "label": "12px" },
+        { "value": "0.875rem", "label": "14px" },
+        { "value": "1rem", "label": "16px" },
+        { "value": "1.125rem", "label": "18px" }
+      ],
+      "default": "0.875rem"
+    },
+    {
+      "type": "select",
+      "id": "mobile_menu_case",
+      "label": "t:settings.case",
+      "options": [
+        { "value": "none", "label": "t:options.default" },
+        { "value": "uppercase", "label": "t:options.uppercase" }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "select",
+      "id": "mobile_menu_weight",
+      "label": "t:settings.weight",
+      "options": [
+        { "value": "", "label": "t:options.default" },
+        { "value": "100", "label": "t:options.thin" },
+        { "value": "300", "label": "t:options.light" },
+        { "value": "400", "label": "t:options.regular" },
+        { "value": "500", "label": "t:options.medium" },
+        { "value": "600", "label": "t:options.semibold" },
+        { "value": "700", "label": "t:options.bold" },
+        { "value": "900", "label": "t:options.black" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "color",
+      "id": "mobile_menu_color",
+      "label": "t:settings.color",
+      "placeholder": "t:settings.default"
+    },
+    {
+      "type": "text",
+      "id": "mobile_button_text",
+      "label": "Button text",
+      "info": "Leave blank to use the sidebar button text.",
+      "default": "Shop bestsellers"
+    },
+    {
+      "type": "url",
+      "id": "mobile_button_link",
+      "label": "Button link",
+      "info": "Leave blank to use the sidebar button link."
+    },
+    {
+      "type": "header",
+      "content": "Button Style"
+    },
+    {
+      "type": "select",
+      "id": "sidebar_button_font",
+      "label": "t:settings.font",
+      "options": [
+        { "value": "body", "label": "t:options.body" },
+        { "value": "subheading", "label": "t:options.subheading" },
+        { "value": "heading", "label": "t:options.heading" },
+        { "value": "accent", "label": "t:options.accent" }
+      ],
+      "default": "body"
+    },
+    {
+      "type": "select",
+      "id": "sidebar_button_size",
+      "label": "t:settings.size",
+      "options": [
+        { "value": "0.625rem", "label": "10px" },
+        { "value": "0.75rem", "label": "12px" },
+        { "value": "0.875rem", "label": "14px" },
+        { "value": "1rem", "label": "16px" },
+        { "value": "1.125rem", "label": "18px" }
+      ],
+      "default": "0.875rem"
+    },
+    {
+      "type": "select",
+      "id": "sidebar_button_case",
+      "label": "t:settings.case",
+      "options": [
+        { "value": "none", "label": "t:options.default" },
+        { "value": "uppercase", "label": "t:options.uppercase" }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "select",
+      "id": "sidebar_button_weight",
+      "label": "t:settings.weight",
+      "options": [
+        { "value": "", "label": "t:options.default" },
+        { "value": "100", "label": "t:options.thin" },
+        { "value": "300", "label": "t:options.light" },
+        { "value": "400", "label": "t:options.regular" },
+        { "value": "500", "label": "t:options.medium" },
+        { "value": "600", "label": "t:options.semibold" },
+        { "value": "700", "label": "t:options.bold" },
+        { "value": "900", "label": "t:options.black" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "color",
+      "id": "sidebar_button_background_color",
+      "label": "Background",
+      "alpha": true
+    },
+    {
+      "type": "color",
+      "id": "sidebar_button_text_color",
+      "label": "Text",
+      "alpha": true
+    },
+    {
+      "type": "color",
+      "id": "sidebar_button_border_color",
+      "label": "Border",
+      "alpha": true
+    },
+    {
+      "type": "color",
+      "id": "sidebar_button_background_hover_color",
+      "label": "Background (hover)",
+      "alpha": true
+    },
+    {
+      "type": "color",
+      "id": "sidebar_button_text_hover_color",
+      "label": "Text (hover)",
+      "alpha": true
+    },
+    {
+      "type": "color",
+      "id": "sidebar_button_border_hover_color",
+      "label": "Border (hover)",
+      "alpha": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Mega menu"
+    }
+  ]
+}
+{% endschema %}

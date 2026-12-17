@@ -30,6 +30,10 @@
     "text": "Tekst"
   },
   "content": {
+    "card_1": "Card 1",
+    "card_2": "Card 2",
+    "card_3": "Card 3",
+    "header_button_desktop_only": "Shown on desktop only. Uses the primary button style.",
     "visible_if_collection_has_more_products": "Vidljivo ako kolekcija ima više proizvoda nego što je prikazano",
     "advanced": "Napredno",
     "appearance": "Izgled",
@@ -215,6 +219,11 @@
     "work_quickly_to_ship": "<p>Radićemo brzo da bismo poslali vašu porudžbinu što je pre moguće. Kada porudžbina bude poslata, dobićete imejl sa daljim informacijama. Vreme isporuke se razlikuje u zavisnosti od vaše lokacije.</p>"
   },
   "info": {
+    "menu_hover_color_default": "Leave empty to use the default hover style",
+    "mega_menu_card_menu_handle": "Top-level menu link these cards belong to, e.g. shop for the Shop link.",
+    "mega_menu_products_menu_handle": "Top-level menu link that should show this collection first, e.g. men for the Men link. Child links keep showing their own collection.",
+    "mega_menu_fallback_collection": "Shown when a menu link doesn't lead to a collection with products.",
+    "button_hover_color_auto": "Leave empty to generate automatically",
     "actions_display_style": "Ikonice se uvek koriste na mobilnom uređaju",
     "applies_on_image_only": "Primenjuje se samo na slike",
     "aspect_ratio_adjusted": "Prilagođeno u nekim rasporedima",
@@ -246,6 +255,8 @@
     "show_physical_stores_help": "Navedite i lokacije označene kao fizički izlog koje imaju proizvod na zalihama, čak i kada ne nude preuzimanje."
   },
   "names": {
+    "mega_menu_card": "Mega menu card",
+    "mega_menu_products": "Mega menu products",
     "column": "Kolona",
     "product_title": "Naziv proizvoda",
     "custom_liquid": "Prilagođeni Liquid",
@@ -408,6 +419,7 @@
     "comparison_slider": "Klizač za poređenje"
   },
   "options": {
+    "same_as_desktop": "Same as desktop",
     "above_carousel": "Iznad vrteške",
     "accent": "Akcenat",
     "all": "Sve",
@@ -489,6 +501,7 @@
     "facebook": "Facebook",
     "featured_collections": "Istaknute kolekcije",
     "featured_products": "Istaknuti proizvodi",
+    "collection_products": "Collection products on hover",
     "fill": "Popuni",
     "fire": "Vatra",
     "fit": "Uklopi",
@@ -690,6 +703,14 @@
     "below_media": "Ispod medija"
   },
   "settings": {
+    "parent_link_color": "Heading link color",
+    "submenu_link_color": "Submenu link color",
+    "submenu_link_hover_color": "Submenu link hover color",
+    "menu_link_hover_color": "Menu link hover color",
+    "parent_link_hover_color": "Heading link hover color",
+    "menu_handle": "Menu handle",
+    "fallback_collection": "Fallback collection",
+    "description": "Description",
     "accordion": "Harmonika",
     "account": "Nalog",
     "actions_display_style": "Stil menija",

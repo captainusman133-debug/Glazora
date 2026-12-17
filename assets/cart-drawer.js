@@ -2,6 +2,12 @@ import { Component } from '@theme/component';
 import { StandardEvents } from '@shopify/events';
 import { DrawerOpenEvent } from '@theme/theme-drawer';
 import { ThemeEvents } from '@theme/events';
+import { sectionRenderer } from '@theme/section-renderer';
+
+/** Bold Stride: how long to wait for the normal add-to-cart update before checking it ourselves. */
+const BS_SYNC_DELAY = 450;
+/** Bold Stride: give up waiting on an event promise that never settles after this long. */
+const BS_PROMISE_TIMEOUT = 5000;
 
 /**
  * A custom element that manages cart drawer behavior within a `<theme-drawer>`.
@@ -18,6 +24,9 @@ import { ThemeEvents } from '@theme/events';
 class CartDrawerComponent extends Component {
   /** @type {number} */
   #summaryThreshold = 0.5;
+
+  /** @type {number | undefined} */
+  #bsSyncTimer;
 
   /** @type {import('@theme/theme-drawer').ThemeDrawer | null} */
   get #themeDrawer() {
@@ -110,6 +119,30 @@ class CartDrawerComponent extends Component {
       this.#themeDrawer?.open();
     }
 
+    // Bold Stride safety net: sometimes the add succeeds on the server but the drawer
+    // never re-renders or opens (the event promise rejects or never settles). Once the
+    // normal flow has had its chance, compare the drawer with the real cart and fix it.
+    if (event.action === 'add') {
+      const wantsOpen = this.hasAttribute('auto-open');
+      const settled = event.promise
+        ? Promise.race([
+            event.promise.then(
+              (result) => result?.detail?.didError === true,
+              () => false
+            ),
+            new Promise((resolve) => setTimeout(() => resolve(false), BS_PROMISE_TIMEOUT)),
+          ])
+        : Promise.resolve(false);
+
+      settled.then((didError) => {
+        if (didError) return;
+        clearTimeout(this.#bsSyncTimer);
+        this.#bsSyncTimer = window.setTimeout(() => {
+          this.#bsEnsureCartInSync(wantsOpen && !sourceModal?.open);
+        }, BS_SYNC_DELAY);
+      });
+    }
+
     event.promise
       ?.then(({ detail }) => {
         const settle = () => requestAnimationFrame(() => this.#updateStickyState());
@@ -134,6 +167,47 @@ class CartDrawerComponent extends Component {
         if (error?.name !== 'AbortError') console.warn('[cart-drawer] Event promise rejected:', error);
       });
   };
+
+  /**
+   * Bold Stride: re-renders the drawer (and header count) from the live cart when the
+   * drawer is out of date after an add, then opens it if auto-open is on.
+   * @param {boolean} shouldOpen
+   */
+  async #bsEnsureCartInSync(shouldOpen) {
+    try {
+      const response = await fetch(`${Theme.routes.cart_url}.js`, {
+        headers: { Accept: 'application/json' },
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      if (!response.ok) return;
+      const cart = await response.json();
+      const itemCount = Number(cart?.item_count) || 0;
+      if (itemCount === 0) return;
+
+      const badge = this.querySelector('.cart-drawer__inner .theme-drawer__badge');
+      const shownCount = badge ? parseInt(badge.textContent?.trim() || '0', 10) : null;
+      const outOfDate = this.#isCartEmpty() || (shownCount !== null && shownCount !== itemCount);
+
+      if (outOfDate) {
+        await sectionRenderer.renderSection('cart-drawer-section', {
+          cache: false,
+          mode: 'hydration',
+          injectStylesheet: true,
+        });
+
+        const cartIcon = /** @type {any} */ (document.querySelector('cart-icon'));
+        cartIcon?.renderCartBubble?.(itemCount, false);
+      }
+
+      if (shouldOpen && !this.#themeDrawer?.isOpen && !this.#isCartEmpty()) {
+        this.#themeDrawer?.open();
+      }
+      requestAnimationFrame(() => this.#updateStickyState());
+    } catch (error) {
+      if (error?.name !== 'AbortError') console.warn('[cart-drawer] Cart sync failed:', error);
+    }
+  }
 
   #isCartEmpty() {
     return Boolean(this.querySelector('.cart-drawer--empty'));

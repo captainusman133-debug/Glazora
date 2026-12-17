@@ -1,0 +1,287 @@
+{%- doc -%}
+  Renders the promotional cards for one top-level menu link.
+  Uses the first `_mega-menu-card` block of the header section whose Menu handle matches the
+  link's handle or title (case and spacing ignored), e.g. "shop" matches the "Shop" link.
+  Each block holds up to 3 cards; empty card slots are skipped. Outputs nothing when no block matches.
+
+  @param {object} section - The header section, whose blocks hold the cards.
+  @param {object} link - The top-level menu link that opens the mega menu.
+  @param {string} [variant] - 'mega_menu' (desktop) or 'drawer' (mobile). Defaults to 'mega_menu'.
+  @param {number} [image_border_radius] - Corner radius of the cards, in px.
+  @param {number} [animation_index] - Drawer variant: animation index of the preceding menu items.
+
+  @example
+  {% render 'mega-menu-cards', section: section, link: link %}
+{%- enddoc -%}
+
+{%- liquid
+  assign variant = variant | default: 'mega_menu'
+  assign link_handle = link.handle | handleize
+  assign link_title_handle = link.title | handleize
+  assign card_block = null
+
+  if link_handle != blank or link_title_handle != blank
+    for candidate in section.blocks
+      if candidate.type == '_mega-menu-card'
+        assign candidate_handle = candidate.settings.menu_handle | handleize
+        if candidate_handle != blank
+          if candidate_handle == link_handle or candidate_handle == link_title_handle
+            assign card_block = candidate
+            break
+          endif
+        endif
+      endif
+    endfor
+  endif
+
+  if variant == 'drawer'
+    assign image_sizes = '(min-width: 750px) 220px, 45vw'
+  else
+    assign image_sizes = '(min-width: 1600px) 420px, 22vw'
+  endif
+-%}
+
+{%- if card_block -%}
+  {%- capture cards -%}
+    {%- for i in (1..3) -%}
+      {%- liquid
+        assign image_key = 'image_' | append: i
+        assign title_key = 'title_' | append: i
+        assign description_key = 'description_' | append: i
+        assign url_key = 'url_' | append: i
+
+        assign card_image = card_block.settings[image_key]
+        assign card_title = card_block.settings[title_key]
+        assign card_description = card_block.settings[description_key]
+        assign card_url = card_block.settings[url_key]
+      -%}
+      {%- if card_image != blank or card_title != blank -%}
+        <li class="mega-menu-cards__item">
+          <a
+            {% if card_url != blank %}
+              href="{{ card_url }}"
+            {% else %}
+              role="link"
+              aria-disabled="true"
+            {% endif %}
+            class="mega-menu-cards__card"
+          >
+            <span class="mega-menu-cards__media">
+              {%- if card_image != blank -%}
+                {{
+                  card_image
+                  | image_url: width: 900
+                  | image_tag:
+                    loading: 'lazy',
+                    class: 'mega-menu-cards__image',
+                    sizes: image_sizes,
+                    widths: '300, 450, 600, 900',
+                    alt: card_image.alt
+                }}
+              {%- else -%}
+                {{ 'image' | placeholder_svg_tag: 'mega-menu-cards__image mega-menu-cards__image--placeholder' }}
+              {%- endif -%}
+            </span>
+            <span class="mega-menu-cards__content">
+              {%- if card_title != blank -%}
+                <span class="mega-menu-cards__title">{{ card_title | escape }}</span>
+              {%- endif -%}
+              {%- if card_description != blank -%}
+                <span class="mega-menu-cards__description">{{ card_description | escape | newline_to_br }}</span>
+              {%- endif -%}
+            </span>
+          </a>
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+
+  {%- if cards != blank -%}
+    {%- if variant == 'drawer' -%}
+      <div
+        class="menu-drawer__featured-content menu-drawer__featured-content--childlist menu-drawer__featured-content--promo"
+        style="--menu-drawer-animation-index: {{ animation_index | plus: 1 }};"
+      >
+    {%- endif -%}
+    <ul
+      class="mega-menu-cards mega-menu-cards--{{ variant }} list-unstyled"
+      style="--mega-menu-card-background: {{ card_block.settings.card_background }}; --mega-menu-card-text: {{ card_block.settings.card_text_color }};{% if image_border_radius != blank %} --mega-menu-card-radius: {{ image_border_radius }}px;{% endif %}"
+      {{ card_block.shopify_attributes }}
+    >
+      {{ cards }}
+    </ul>
+    {%- if variant == 'drawer' -%}
+      </div>
+    {%- endif -%}
+  {%- endif -%}
+{%- endif -%}
+
+{% stylesheet %}
+  .mega-menu-cards {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    min-width: 0;
+  }
+
+  .mega-menu-cards--mega_menu {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .mega-menu-cards--drawer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding-inline: var(--margin-xl);
+    padding-block-end: var(--padding-lg);
+
+    @media screen and (min-width: 750px) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .mega-menu-cards__item {
+    min-width: 0;
+  }
+
+  .mega-menu-cards__card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--mega-menu-card-radius, 0);
+    background-color: var(--mega-menu-card-background);
+    color: var(--mega-menu-card-text);
+    text-decoration: none;
+  }
+
+  .mega-menu-cards__media {
+    display: block;
+    aspect-ratio: 5 / 4;
+    overflow: hidden;
+    background-color: rgb(var(--color-foreground-rgb) / var(--opacity-5, 0.05));
+  }
+
+  .mega-menu-cards__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+
+  .mega-menu-cards__image--placeholder {
+    fill: rgb(var(--color-foreground-rgb) / var(--opacity-30, 0.3));
+  }
+
+  .mega-menu-cards__content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px 20px 22px;
+  }
+
+  .mega-menu-cards__title {
+    font-family: var(--menu-parent-font-family, var(--font-heading--family));
+    font-style: var(--menu-parent-font-style, normal);
+    font-weight: var(--menu-parent-font-weight, inherit);
+    font-size: 1.375rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .mega-menu-cards__description {
+    font-family: var(--menu-child-font-family, var(--font-body--family));
+    font-size: 1.0625rem;
+    line-height: 1.3;
+    max-width: 30ch;
+    overflow-wrap: anywhere;
+  }
+
+  .mega-menu-cards--drawer .mega-menu-cards__content {
+    padding: 12px 12px 14px;
+  }
+
+  .mega-menu-cards--drawer .mega-menu-cards__title {
+    font-size: 1rem;
+  }
+
+  .mega-menu-cards--drawer .mega-menu-cards__description {
+    font-size: 0.875rem;
+  }
+
+  @media screen and (min-width: 990px) and (max-width: 1399px) {
+    .mega-menu-cards--mega_menu .mega-menu-cards__title {
+      font-size: 1.125rem;
+    }
+
+    .mega-menu-cards--mega_menu .mega-menu-cards__description {
+      font-size: 0.9375rem;
+    }
+
+    .mega-menu-cards--mega_menu .mega-menu-cards__content {
+      padding: 16px 16px 18px;
+    }
+  }
+
+  @media (hover: hover) {
+    .mega-menu-cards__card[href]:hover .mega-menu-cards__image {
+      transform: scale(1.04);
+    }
+  }
+
+  /* Cards replace the drawer's featured products/collections for this menu */
+  .menu-drawer__featured-content--promo ~ .menu-drawer__featured-content {
+    display: none;
+  }
+
+  /* Desktop mega menu: link columns on the left, cards on the right */
+  .mega-menu__grid--promo {
+    display: flex;
+    align-items: flex-start;
+    gap: 32px;
+
+    > .mega-menu__list {
+      display: flex;
+      flex: 1 1 0;
+      align-content: flex-start;
+      gap: var(--menu-vertical-gap) 24px;
+      min-width: 0;
+    }
+
+    > .mega-menu__list > .mega-menu__column {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    > .mega-menu-cards {
+      flex: 0 0 64%;
+    }
+  }
+
+  @media screen and (max-width: 1199px) {
+    .mega-menu__grid--promo > .mega-menu__list {
+      flex-wrap: wrap;
+    }
+
+    .mega-menu__grid--promo > .mega-menu__list > .mega-menu__column {
+      flex-basis: 140px;
+    }
+
+    .mega-menu__grid--promo > .mega-menu-cards {
+      flex-basis: 60%;
+    }
+  }
+
+  /* Narrow submenus (e.g. inside the "More" overflow panel): stack links above cards */
+  @container overflow-submenu (max-width: 699px) {
+    .mega-menu__grid--promo {
+      flex-direction: column;
+    }
+
+    .mega-menu__grid--promo > .mega-menu-cards {
+      flex-basis: auto;
+      width: 100%;
+    }
+  }
+{% endstylesheet %}

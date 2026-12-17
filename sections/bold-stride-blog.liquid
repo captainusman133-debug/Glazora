@@ -1,0 +1,698 @@
+{%- comment -%}
+  Bold Stride blog page — same title band as the policy/contact/FAQ pages,
+  tag filter chips, a large featured (latest) post, a grid of post cards and
+  pagination.
+{%- endcomment -%}
+
+{%- liquid
+  assign sid = section.id
+  assign s = section.settings
+  assign title = blog.title | default: 'Blog'
+
+  case s.alignment
+    when 'center'
+      assign align_items = 'center'
+    when 'right'
+      assign align_items = 'flex-end'
+    else
+      assign align_items = 'flex-start'
+  endcase
+-%}
+
+{% style %}
+  .bsb-{{ sid }} {
+    background: {{ s.background_color }};
+    padding-block-end: {{ s.padding_bottom_mobile }}px;
+  }
+
+  /* ---------- Title band ---------- */
+  .bsb-{{ sid }} .bsb__hero { position: relative; overflow: hidden; background: {{ s.hero_bg }}; }
+  .bsb-{{ sid }} .bsb__hero-media { position: absolute; inset: 0; z-index: 0; }
+  .bsb-{{ sid }} .bsb__hero-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .bsb-{{ sid }} .bsb__hero-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: {{ s.overlay_color }};
+    opacity: {{ s.overlay_opacity | divided_by: 100.0 }};
+  }
+  .bsb-{{ sid }} .bsb__hero-inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: {{ align_items }};
+    text-align: {{ s.alignment }};
+    gap: 12px;
+    padding-block: {{ s.hero_padding_mobile }}px;
+  }
+  .bsb-{{ sid }} .bsb__hero-inner > * { margin: 0; }
+  .bsb-{{ sid }} .bsb__eyebrow { color: {{ s.c_eyebrow }}; }
+  .bsb-{{ sid }} .bsb__title { color: {{ s.c_title }}; }
+  .bsb-{{ sid }} .bsb__subtitle { color: {{ s.c_subtitle }}; max-width: 640px; }
+  .bsb-{{ sid }} .bsb__subtitle > * { margin: 0; color: inherit; }
+
+  /* ---------- Body ---------- */
+  .bsb-{{ sid }} .bsb__body {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding-block-start: {{ s.content_gap_mobile }}px;
+  }
+
+  /* Tags */
+  .bsb-{{ sid }} .bsb__tags {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .bsb-{{ sid }} .bsb__tags::-webkit-scrollbar { display: none; }
+  .bsb-{{ sid }} .bsb__tag {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    padding: 8px 16px;
+    border: 1px solid {{ s.tag_border }};
+    border-radius: 4px;
+    background: {{ s.tag_bg }};
+    color: {{ s.c_tag }};
+    text-decoration: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  .bsb-{{ sid }} .bsb__tag:hover {
+    background: {{ s.tag_hover_bg }};
+    border-color: {{ s.tag_hover_border }};
+    color: {{ s.c_tag_hover }};
+  }
+  .bsb-{{ sid }} .bsb__tag[aria-current="page"] {
+    background: {{ s.tag_active_bg }};
+    border-color: {{ s.tag_active_border }};
+    color: {{ s.c_tag_active }};
+  }
+
+  /* Shared card bits */
+  .bsb-{{ sid }} .bsb__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: {{ s.card_bg }};
+    border: 1px solid {{ s.card_border }};
+    border-radius: 4px;
+    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+  .bsb-{{ sid }} .bsb__card:hover { box-shadow: 0 12px 28px rgb(0 0 0 / 0.08); border-color: {{ s.c_accent }}; }
+  .bsb-{{ sid }} .bsb__media {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: {{ s.image_ratio }};
+    background: {{ s.card_border }};
+  }
+  .bsb-{{ sid }} .bsb__media img,
+  .bsb-{{ sid }} .bsb__media svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s ease;
+  }
+  .bsb-{{ sid }} .bsb__card:hover .bsb__media img { transform: scale(1.05); }
+  .bsb-{{ sid }} .bsb__badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 1;
+    padding: 5px 10px;
+    border-radius: 4px;
+    background: {{ s.badge_bg }};
+    color: {{ s.c_badge }};
+  }
+  .bsb-{{ sid }} .bsb__content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    padding: 20px;
+  }
+  .bsb-{{ sid }} .bsb__content > * { margin: 0; }
+  .bsb-{{ sid }} .bsb__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    color: {{ s.c_meta }};
+  }
+  .bsb-{{ sid }} .bsb__meta span + span::before {
+    content: "";
+    display: inline-block;
+    width: 4px;
+    height: 4px;
+    margin-inline-end: 10px;
+    border-radius: 50%;
+    background: {{ s.c_accent }};
+    vertical-align: middle;
+  }
+  .bsb-{{ sid }} .bsb__post-title { color: {{ s.c_post_title }}; }
+  .bsb-{{ sid }} .bsb__post-title a { color: inherit; text-decoration: none; }
+  .bsb-{{ sid }} .bsb__post-title a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+  .bsb-{{ sid }} .bsb__excerpt {
+    color: {{ s.c_excerpt }};
+    display: -webkit-box;
+    -webkit-line-clamp: {{ s.excerpt_lines }};
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .bsb-{{ sid }} .bsb__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-block-start: auto;
+    padding-block-start: 6px;
+    color: {{ s.c_more }};
+  }
+  .bsb-{{ sid }} .bsb__more svg { width: 16px; height: 16px; transition: transform 0.25s ease; }
+  .bsb-{{ sid }} .bsb__card:hover .bsb__more svg { transform: translateX(4px); }
+
+  /* Featured */
+  .bsb-{{ sid }} .bsb__featured .bsb__content { padding: 24px 20px; gap: 12px; }
+
+  /* Grid */
+  .bsb-{{ sid }} .bsb__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: {{ s.grid_gap }}px;
+  }
+
+  /* Pagination */
+  .bsb-{{ sid }} .bsb__pagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .bsb-{{ sid }} .bsb__page {
+    min-width: 44px;
+    height: 44px;
+    padding: 0 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid {{ s.page_border }};
+    border-radius: 4px;
+    background: {{ s.page_bg }};
+    color: {{ s.c_page }};
+    text-decoration: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  .bsb-{{ sid }} a.bsb__page:hover {
+    background: {{ s.page_hover_bg }};
+    border-color: {{ s.page_hover_border }};
+    color: {{ s.c_page_hover }};
+  }
+  .bsb-{{ sid }} .bsb__page[aria-current="page"] {
+    background: {{ s.page_active_bg }};
+    border-color: {{ s.page_active_border }};
+    color: {{ s.c_page_active }};
+  }
+
+  /* Empty */
+  .bsb-{{ sid }} .bsb__empty {
+    padding: 48px 20px;
+    text-align: center;
+    background: {{ s.card_bg }};
+    border: 1px solid {{ s.card_border }};
+    border-radius: 4px;
+    color: {{ s.c_excerpt }};
+  }
+
+  @media screen and (min-width: 750px) {
+    .bsb-{{ sid }} { padding-block-end: {{ s.padding_bottom }}px; }
+    .bsb-{{ sid }} .bsb__hero-inner { gap: 16px; padding-block: {{ s.hero_padding }}px; }
+    .bsb-{{ sid }} .bsb__body { gap: 36px; padding-block-start: {{ s.content_gap }}px; }
+    .bsb-{{ sid }} .bsb__grid { grid-template-columns: repeat(2, 1fr); }
+    .bsb-{{ sid }} .bsb__content { padding: 24px; }
+  }
+  @media screen and (min-width: 990px) {
+    .bsb-{{ sid }} .bsb__grid { grid-template-columns: repeat({{ s.columns }}, 1fr); }
+    .bsb-{{ sid }} .bsb__featured { flex-direction: row; }
+    .bsb-{{ sid }} .bsb__featured .bsb__media { flex: 0 0 58%; aspect-ratio: auto; min-height: 420px; }
+    .bsb-{{ sid }} .bsb__featured .bsb__content { justify-content: center; padding: 48px; gap: 16px; }
+  }
+{% endstyle %}
+
+{%- capture arrow -%}
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+{%- endcapture -%}
+
+<div class="bsb-{{ sid }}">
+  <div class="bsb__hero">
+    {%- if s.hero_image != blank -%}
+      <div class="bsb__hero-media">
+        {{
+          s.hero_image
+          | image_url: width: 2400
+          | image_tag:
+            loading: 'eager',
+            fetchpriority: 'high',
+            sizes: '100vw',
+            widths: '600, 900, 1200, 1600, 2000, 2400',
+            alt: ''
+        }}
+      </div>
+    {%- endif -%}
+
+    {% render 'bold-stride-hero-deco', settings: s, id: sid %}
+
+    <div class="section section--page-width">
+      <div class="bsb__hero-inner">
+        {%- if s.eyebrow != blank -%}
+          <p class="bsb__eyebrow {{ s.t_eyebrow }}">{{ s.eyebrow }}</p>
+        {%- endif -%}
+        <h1 class="bsb__title {{ s.t_title }}">
+          {{- title -}}
+          {%- if current_tags %} — {{ current_tags.first }}{% endif -%}
+        </h1>
+        {%- if s.subtitle != blank -%}
+          <div class="bsb__subtitle {{ s.t_subtitle }}">{{ s.subtitle }}</div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+
+  <div class="section section--page-width">
+    <div class="bsb__body">
+      {%- if s.show_tags and blog.all_tags.size > 0 -%}
+        <ul class="bsb__tags" role="list">
+          <li>
+            <a
+              class="bsb__tag {{ s.t_tag }}"
+              href="{{ blog.url }}"
+              {% unless current_tags %}aria-current="page"{% endunless %}
+            >
+              {{- s.all_label -}}
+            </a>
+          </li>
+          {%- for tag in blog.all_tags -%}
+            <li>
+              <a
+                class="bsb__tag {{ s.t_tag }}"
+                href="{{ blog.url }}/tagged/{{ tag | handleize }}"
+                {% if current_tags contains tag %}aria-current="page"{% endif %}
+              >
+                {{- tag -}}
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+
+      {%- paginate blog.articles by s.posts_per_page -%}
+        {%- liquid
+          assign show_featured = false
+          if s.show_featured and paginate.current_page == 1 and current_tags == blank and blog.articles.size > 0
+            assign show_featured = true
+          endif
+        -%}
+
+        {%- if blog.articles.size == 0 -%}
+          <div class="bsb__empty {{ s.t_excerpt }}">{{ s.empty_text }}</div>
+        {%- endif -%}
+
+        {%- for article in blog.articles -%}
+          {%- liquid
+            assign words = article.content | strip_html | split: ' ' | size
+            assign read_min = words | divided_by: 200
+            if read_min < 1
+              assign read_min = 1
+            endif
+            assign excerpt = article.excerpt | default: article.content | strip_html | truncatewords: 40
+            assign is_featured = false
+            assign open_grid = false
+            assign close_grid = false
+            if show_featured
+              if forloop.first
+                assign is_featured = true
+              endif
+              if forloop.index == 2
+                assign open_grid = true
+              endif
+              if forloop.last and forloop.length > 1
+                assign close_grid = true
+              endif
+            else
+              if forloop.first
+                assign open_grid = true
+              endif
+              if forloop.last
+                assign close_grid = true
+              endif
+            endif
+          -%}
+
+          {%- if open_grid -%}
+            <div class="bsb__grid">
+          {%- endif -%}
+
+          <article class="bsb__card{% if is_featured %} bsb__featured{% endif %}">
+            <div class="bsb__media">
+              {%- if s.show_badge and article.tags.size > 0 -%}
+                <span class="bsb__badge {{ s.t_badge }}">{{ article.tags.first }}</span>
+              {%- endif -%}
+              {%- if article.image -%}
+                {%- if is_featured -%}
+                  {{ article.image | image_url: width: 1600 | image_tag: loading: 'eager', sizes: '(min-width: 990px) 60vw, 100vw', widths: '600, 900, 1200, 1600', alt: article.image.alt | default: article.title }}
+                {%- else -%}
+                  {{ article.image | image_url: width: 1000 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 33vw, (min-width: 750px) 50vw, 100vw', widths: '400, 600, 800, 1000', alt: article.image.alt | default: article.title }}
+                {%- endif -%}
+              {%- else -%}
+                {{ 'blog-apparel-1' | placeholder_svg_tag }}
+              {%- endif -%}
+            </div>
+
+            <div class="bsb__content">
+              {%- if s.show_date or s.show_author or s.show_read_time -%}
+                <p class="bsb__meta {{ s.t_meta }}">
+                  {%- if s.show_date -%}<span>{{ article.published_at | date: format: 'date' }}</span>{%- endif -%}
+                  {%- if s.show_author -%}<span>{{ article.author }}</span>{%- endif -%}
+                  {%- if s.show_read_time -%}<span>{{ read_min }} {{ s.read_time_label }}</span>{%- endif -%}
+                </p>
+              {%- endif -%}
+
+              {%- if is_featured -%}
+                <h2 class="bsb__post-title {{ s.t_featured_title }}"><a href="{{ article.url }}">{{ article.title }}</a></h2>
+              {%- else -%}
+                <h3 class="bsb__post-title {{ s.t_post_title }}"><a href="{{ article.url }}">{{ article.title }}</a></h3>
+              {%- endif -%}
+
+              {%- if s.show_excerpt and excerpt != blank -%}
+                <p class="bsb__excerpt {{ s.t_excerpt }}">{{ excerpt | strip_html }}</p>
+              {%- endif -%}
+
+              {%- if s.more_label != blank -%}
+                <span class="bsb__more {{ s.t_more }}">{{ s.more_label }}{{ arrow }}</span>
+              {%- endif -%}
+            </div>
+          </article>
+
+          {%- if close_grid -%}
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+
+        {%- if paginate.pages > 1 -%}
+          <nav aria-label="Pagination">
+            <ul class="bsb__pagination {{ s.t_page }}" role="list">
+              {%- if paginate.previous -%}
+                <li><a class="bsb__page" href="{{ paginate.previous.url }}" aria-label="Previous page">&larr;</a></li>
+              {%- endif -%}
+              {%- for part in paginate.parts -%}
+                <li>
+                  {%- if part.is_link -%}
+                    <a class="bsb__page" href="{{ part.url }}">{{ part.title }}</a>
+                  {%- elsif part.title == paginate.current_page -%}
+                    <span class="bsb__page" aria-current="page">{{ part.title }}</span>
+                  {%- else -%}
+                    <span class="bsb__page">{{ part.title }}</span>
+                  {%- endif -%}
+                </li>
+              {%- endfor -%}
+              {%- if paginate.next -%}
+                <li><a class="bsb__page" href="{{ paginate.next.url }}" aria-label="Next page">&rarr;</a></li>
+              {%- endif -%}
+            </ul>
+          </nav>
+        {%- endif -%}
+      {%- endpaginate -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Blog page",
+  "tag": "section",
+  "class": "bold-stride-blog",
+  "settings": [
+    { "type": "paragraph", "content": "Title and posts come from the blog automatically." },
+
+    { "type": "header", "content": "Title band" },
+    { "type": "color", "id": "hero_bg", "label": "Background color", "default": "#26282E" },
+    { "type": "image_picker", "id": "hero_image", "label": "Background image" },
+    { "type": "color", "id": "overlay_color", "label": "Image overlay color", "default": "#000000" },
+    { "type": "range", "id": "overlay_opacity", "label": "Image overlay opacity", "min": 0, "max": 90, "step": 5, "unit": "%", "default": 50 },
+    { "type": "color", "id": "lines_color", "label": "Lines color", "default": "#FFFFFF" },
+    { "type": "range", "id": "lines_opacity", "label": "Lines strength", "min": 2, "max": 30, "step": 1, "unit": "%", "default": 8 },
+    { "type": "range", "id": "lines_width", "label": "Lines area width", "min": 20, "max": 100, "step": 5, "unit": "%", "default": 45 },
+    { "type": "checkbox", "id": "lines_animate", "label": "Animate lines", "default": true },
+    { "type": "range", "id": "lines_speed", "label": "Animation duration (higher = slower)", "min": 10, "max": 120, "step": 5, "unit": "s", "default": 40, "visible_if": "{{ section.settings.lines_animate }}" },
+    {
+      "type": "select", "id": "alignment", "label": "Text alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    { "type": "range", "id": "hero_padding", "label": "Band padding (desktop)", "min": 24, "max": 160, "step": 4, "unit": "px", "default": 88 },
+    { "type": "range", "id": "hero_padding_mobile", "label": "Band padding (mobile)", "min": 16, "max": 120, "step": 4, "unit": "px", "default": 52 },
+
+    { "type": "header", "content": "Eyebrow" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow text", "default": "The Bold Journal", "info": "Leave empty to hide." },
+    {
+      "type": "select", "id": "t_eyebrow", "label": "Eyebrow typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h6", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_eyebrow", "label": "Eyebrow color", "default": "#C9A063" },
+
+    { "type": "header", "content": "Title" },
+    {
+      "type": "select", "id": "t_title", "label": "Title typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h2", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_title", "label": "Title color", "default": "#FFFFFF" },
+
+    { "type": "header", "content": "Subtitle" },
+    { "type": "richtext", "id": "subtitle", "label": "Subtitle", "default": "<p>Style tips, training guides, new drops and stories from the Bold Stride crew.</p>" },
+    {
+      "type": "select", "id": "t_subtitle", "label": "Subtitle typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "paragraph", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_subtitle", "label": "Subtitle color", "default": "#FFFFFF" },
+
+    { "type": "header", "content": "Tag filter" },
+    { "type": "checkbox", "id": "show_tags", "label": "Show tag filter", "default": true },
+    { "type": "text", "id": "all_label", "label": "\"All\" label", "default": "All posts" },
+    {
+      "type": "select", "id": "t_tag", "label": "Tag typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h6", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_tag", "label": "Tag text", "default": "#1C1E21" },
+    { "type": "color", "id": "tag_bg", "label": "Tag background", "default": "#FFFFFF" },
+    { "type": "color", "id": "tag_border", "label": "Tag border", "default": "#E4E4E4" },
+    { "type": "color", "id": "c_tag_hover", "label": "Tag text (hover)", "default": "#1C1E21" },
+    { "type": "color", "id": "tag_hover_bg", "label": "Tag background (hover)", "default": "#FFFFFF" },
+    { "type": "color", "id": "tag_hover_border", "label": "Tag border (hover)", "default": "#C9A063" },
+    { "type": "color", "id": "c_tag_active", "label": "Tag text (active)", "default": "#FFFFFF" },
+    { "type": "color", "id": "tag_active_bg", "label": "Tag background (active)", "default": "#C9A063" },
+    { "type": "color", "id": "tag_active_border", "label": "Tag border (active)", "default": "#C9A063" },
+
+    { "type": "header", "content": "Posts" },
+    { "type": "range", "id": "posts_per_page", "label": "Posts per page", "min": 3, "max": 24, "step": 1, "default": 10 },
+    { "type": "checkbox", "id": "show_featured", "label": "Show latest post as large featured card", "default": true },
+    { "type": "range", "id": "columns", "label": "Columns (desktop)", "min": 2, "max": 4, "step": 1, "default": 3 },
+    { "type": "range", "id": "grid_gap", "label": "Space between cards", "min": 8, "max": 48, "step": 2, "unit": "px", "default": 24 },
+    {
+      "type": "select", "id": "image_ratio", "label": "Image ratio",
+      "options": [
+        { "value": "4 / 3", "label": "Landscape (4:3)" },
+        { "value": "16 / 9", "label": "Wide (16:9)" },
+        { "value": "1 / 1", "label": "Square" },
+        { "value": "4 / 5", "label": "Portrait (4:5)" }
+      ],
+      "default": "4 / 3"
+    },
+    { "type": "checkbox", "id": "show_badge", "label": "Show first tag on image", "default": true },
+    {
+      "type": "select", "id": "t_badge", "label": "Badge typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h6", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_badge", "label": "Badge text", "default": "#FFFFFF" },
+    { "type": "color", "id": "badge_bg", "label": "Badge background", "default": "#C9A063" },
+
+    { "type": "header", "content": "Post meta" },
+    { "type": "checkbox", "id": "show_date", "label": "Show date", "default": true },
+    { "type": "checkbox", "id": "show_author", "label": "Show author", "default": false },
+    { "type": "checkbox", "id": "show_read_time", "label": "Show reading time", "default": true },
+    { "type": "text", "id": "read_time_label", "label": "Reading time label", "default": "min read" },
+    {
+      "type": "select", "id": "t_meta", "label": "Meta typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h6", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_meta", "label": "Meta color", "default": "#7A7D82" },
+
+    { "type": "header", "content": "Post title" },
+    {
+      "type": "select", "id": "t_featured_title", "label": "Featured title typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h3", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    {
+      "type": "select", "id": "t_post_title", "label": "Card title typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h5", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_post_title", "label": "Title color", "default": "#1C1E21" },
+
+    { "type": "header", "content": "Excerpt" },
+    { "type": "checkbox", "id": "show_excerpt", "label": "Show excerpt", "default": true },
+    { "type": "range", "id": "excerpt_lines", "label": "Max excerpt lines", "min": 1, "max": 6, "step": 1, "default": 3 },
+    {
+      "type": "select", "id": "t_excerpt", "label": "Excerpt typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "paragraph", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_excerpt", "label": "Excerpt color", "default": "#4A4D52" },
+    { "type": "text", "id": "empty_text", "label": "No posts message", "default": "No posts yet. Check back soon!" },
+
+    { "type": "header", "content": "Read more" },
+    { "type": "text", "id": "more_label", "label": "Read more label", "default": "Read more", "info": "Leave empty to hide." },
+    {
+      "type": "select", "id": "t_more", "label": "Read more typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h6", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_more", "label": "Read more color", "default": "#A67C3D" },
+
+    { "type": "header", "content": "Pagination" },
+    {
+      "type": "select", "id": "t_page", "label": "Pagination typography preset",
+      "options": [
+        { "value": "paragraph", "label": "t:options.paragraph" },
+        { "value": "h1", "label": "t:options.h1" },
+        { "value": "h2", "label": "t:options.h2" },
+        { "value": "h3", "label": "t:options.h3" },
+        { "value": "h4", "label": "t:options.h4" },
+        { "value": "h5", "label": "t:options.h5" },
+        { "value": "h6", "label": "t:options.h6" }
+      ],
+      "default": "h6", "info": "t:info.edit_presets_in_theme_settings"
+    },
+    { "type": "color", "id": "c_page", "label": "Number text", "default": "#1C1E21" },
+    { "type": "color", "id": "page_bg", "label": "Number background", "default": "#FFFFFF" },
+    { "type": "color", "id": "page_border", "label": "Number border", "default": "#E4E4E4" },
+    { "type": "color", "id": "c_page_hover", "label": "Number text (hover)", "default": "#1C1E21" },
+    { "type": "color", "id": "page_hover_bg", "label": "Number background (hover)", "default": "#FFFFFF" },
+    { "type": "color", "id": "page_hover_border", "label": "Number border (hover)", "default": "#26282E" },
+    { "type": "color", "id": "c_page_active", "label": "Number text (current page)", "default": "#FFFFFF" },
+    { "type": "color", "id": "page_active_bg", "label": "Number background (current page)", "default": "#26282E" },
+    { "type": "color", "id": "page_active_border", "label": "Number border (current page)", "default": "#26282E" },
+
+    { "type": "header", "content": "Section" },
+    { "type": "color", "id": "c_accent", "label": "Accent color", "info": "Card hover border and meta dots.", "default": "#C9A063" },
+    { "type": "color", "id": "background_color", "label": "Section background", "default": "#F7F7F5" },
+    { "type": "color", "id": "card_bg", "label": "Card background", "default": "#FFFFFF" },
+    { "type": "color", "id": "card_border", "label": "Card border color", "default": "#E4E4E4" },
+    { "type": "range", "id": "content_gap", "label": "Space above content (desktop)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 },
+    { "type": "range", "id": "content_gap_mobile", "label": "Space above content (mobile)", "min": 0, "max": 80, "step": 4, "unit": "px", "default": 32 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 64 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 40 }
+  ],
+  "presets": [
+    { "name": "Blog page" }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,210 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "bold-stride-faq-page",
+      "blocks": {
+        "q1": {
+          "type": "question",
+          "settings": {
+            "question": "How can I place an order?",
+            "answer": "<p>Simply select your product, choose your size, and click <strong>Add to cart</strong>. Once you check out, you'll be guided through the payment and delivery process.</p>",
+            "open": true
+          }
+        },
+        "q2": {
+          "type": "question",
+          "settings": {
+            "question": "What payment methods do you accept?",
+            "answer": "<p>You can pay with the options shown at checkout, including <strong>Cash on Delivery</strong> and online payment methods available in Pakistan.</p>",
+            "open": false
+          }
+        },
+        "q3": {
+          "type": "question",
+          "settings": {
+            "question": "Do you deliver all over Pakistan?",
+            "answer": "<p>Yes. We deliver to cities and towns all across Pakistan.</p>",
+            "open": false
+          }
+        },
+        "q4": {
+          "type": "question",
+          "settings": {
+            "question": "How long does delivery take?",
+            "answer": "<p>Delivery time depends on your city. You'll see the expected delivery time at checkout, and we'll keep you updated once your order ships.</p>",
+            "open": false
+          }
+        },
+        "q5": {
+          "type": "question",
+          "settings": {
+            "question": "Can I exchange a product if it doesn't fit?",
+            "answer": "<p>Yes. If your size isn't right, you can request an exchange. Please read our <a href=\"/pages/return-exchange-policy\">Return &amp; Exchange Policy</a> for the full details.</p>",
+            "open": false
+          }
+        },
+        "q6": {
+          "type": "question",
+          "settings": {
+            "question": "Are your products suitable for both men and women?",
+            "answer": "<p>Many of our styles are unisex. Check the product description and size chart on each product page to find your best fit.</p>",
+            "open": false
+          }
+        },
+        "q7": {
+          "type": "question",
+          "settings": {
+            "question": "How do I care for my activewear?",
+            "answer": "<p>Wash in cold water with similar colours, avoid bleach, and air dry. Washing inside out helps keep prints and colours fresh for longer.</p>",
+            "open": false
+          }
+        },
+        "q8": {
+          "type": "question",
+          "settings": {
+            "question": "Do you offer discounts or bundle deals?",
+            "answer": "<p>Yes, from time to time. Join our newsletter to be the first to know about new drops, restocks and exclusive offers.</p>",
+            "open": false
+          }
+        },
+        "q9": {
+          "type": "question",
+          "settings": {
+            "question": "How can I contact customer support?",
+            "answer": "<p>Email us at <a href=\"mailto:info@boldstride.shop\">info@boldstride.shop</a>, call <a href=\"tel:+923004388045\">+923004388045</a>, or use the form on our <a href=\"/pages/contact\">Contact page</a>.</p>",
+            "open": false
+          }
+        },
+        "q10": {
+          "type": "question",
+          "settings": {
+            "question": "Are your products suitable for daily wear, or just for workouts?",
+            "answer": "<p>Both. Our pieces are made to be comfortable at the gym and stylish for everyday wear.</p>",
+            "open": false
+          }
+        },
+        "q11": {
+          "type": "question",
+          "settings": {
+            "question": "How do I know if my order is confirmed?",
+            "answer": "<p>Once your order is placed, you'll receive a confirmation by email or SMS with your order details. Our team may also call you to confirm.</p>",
+            "open": false
+          }
+        },
+        "q12": {
+          "type": "question",
+          "settings": {
+            "question": "Do you charge extra for delivery?",
+            "answer": "<p>Any delivery charges are shown clearly at checkout before you place your order.</p>",
+            "open": false
+          }
+        },
+        "q13": {
+          "type": "question",
+          "settings": {
+            "question": "Can I cancel my order?",
+            "answer": "<p>Yes, as long as your order hasn't been shipped yet. Contact us as soon as possible with your order number and we'll help you.</p>",
+            "open": false
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6",
+        "q7",
+        "q8",
+        "q9",
+        "q10",
+        "q11",
+        "q12",
+        "q13"
+      ],
+      "settings": {
+        "hero_bg": "{{ settings.color_palette.color1 }}",
+        "overlay_color": "#000000",
+        "overlay_opacity": 50,
+        "lines_color": "{{ settings.color_palette.background }}",
+        "lines_opacity": 6,
+        "lines_width": 50,
+        "lines_animate": true,
+        "lines_speed": 40,
+        "alignment": "left",
+        "hero_padding": 88,
+        "hero_padding_mobile": 52,
+        "eyebrow": "Help center",
+        "t_eyebrow": "h6",
+        "c_eyebrow": "{{ settings.color_palette.color3 }}",
+        "t_title": "h2",
+        "c_title": "{{ settings.color_palette.background }}",
+        "subtitle": "<p>From checkout to workout — here's what you need to know.</p>",
+        "t_subtitle": "paragraph",
+        "c_subtitle": "{{ settings.color_palette.background }}",
+        "intro_heading": "Frequently Asked Questions",
+        "t_intro_heading": "h4",
+        "c_intro_heading": "{{ settings.color_palette.foreground }}",
+        "intro_text": "<p>Quick answers about orders, delivery, payments, exchanges and caring for your Bold Stride gear.</p>",
+        "t_intro_text": "paragraph",
+        "c_intro_text": "{{ settings.color_palette.foreground }}",
+        "show_count": true,
+        "count_label": "questions answered",
+        "t_count": "h6",
+        "c_count": "{{ settings.color_palette.color3 }}",
+        "sticky_offset": 100,
+        "show_numbers": true,
+        "t_num": "h6",
+        "num_bg": "{{ settings.color_palette.color2 }}",
+        "num_color": "{{ settings.color_palette.foreground }}",
+        "num_color_active": "{{ settings.color_palette.background }}",
+        "t_question": "h5",
+        "c_question": "{{ settings.color_palette.foreground }}",
+        "t_answer": "paragraph",
+        "c_answer": "{{ settings.color_palette.foreground }}",
+        "c_accent": "{{ settings.color_palette.color3 }}",
+        "anim_speed": 400,
+        "item_gap": 12,
+        "faq_schema": true,
+        "show_help": true,
+        "help_bg": "{{ settings.color_palette.color1 }}",
+        "help_title": "Still have questions?",
+        "t_help_title": "h4",
+        "c_help_title": "{{ settings.color_palette.background }}",
+        "help_text": "<p>Can't find your answer? Our support team is happy to help.</p>",
+        "t_help_text": "paragraph",
+        "c_help_text": "{{ settings.color_palette.background }}",
+        "label": "Contact us",
+        "link": "",
+        "style_class": "button-custom",
+        "custom_button_background": "{{ settings.color_palette.color3 }}",
+        "custom_button_text": "{{ settings.color_palette.background }}",
+        "custom_button_border": "{{ settings.color_palette.color3 }}",
+        "custom_button_hover_background": "#26282e",
+        "custom_button_hover_text": "{{ settings.color_palette.color3 }}",
+        "custom_button_hover_border": "{{ settings.color_palette.color3 }}",
+        "link_text_color": "#ffffff",
+        "background_color": "{{ settings.color_palette.background }}",
+        "card_bg": "{{ settings.color_palette.background }}",
+        "card_border": "#e4e4e4",
+        "content_gap": 48,
+        "content_gap_mobile": 32,
+        "padding_bottom": 64,
+        "padding_bottom_mobile": 40
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

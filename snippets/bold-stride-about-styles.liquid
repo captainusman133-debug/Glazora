@@ -1,0 +1,110 @@
+{%- doc -%}
+  Shared styles for the Bold Stride About page sections (bold-stride-about-*):
+  section shell, header (eyebrow / heading / text), image placeholders and the
+  scroll reveal. Each section sets its colors and spacing as --bsa-* custom
+  properties on its root element.
+
+  @example
+  {% render 'bold-stride-about-styles' %}
+{%- enddoc -%}
+
+{% stylesheet %}
+  .bsa {
+    padding-block: var(--bsa-pt-mobile) var(--bsa-pb-mobile);
+    background: var(--bsa-bg);
+    color: var(--bsa-text);
+  }
+
+  @media screen and (min-width: 750px) {
+    .bsa {
+      padding-block: var(--bsa-pt) var(--bsa-pb);
+    }
+  }
+
+  /* Header: eyebrow, heading, intro text */
+  .bsa-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    min-width: 0;
+    text-align: start;
+  }
+
+  .bsa-head--center {
+    align-items: center;
+    max-width: 760px;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .bsa-head > * {
+    margin: 0;
+  }
+
+  /* Theme preset classes (.h6.h6 etc.) set color: var(--color), so set --color as well */
+  .bsa-head__eyebrow {
+    --color: var(--bsa-eyebrow);
+    color: var(--bsa-eyebrow);
+  }
+
+  .bsa-head__heading {
+    --color: var(--bsa-heading);
+    color: var(--bsa-heading);
+    overflow-wrap: anywhere;
+  }
+
+  /* Words set in italic in the editor get the accent color */
+  .bsa-head__heading em {
+    font-style: normal;
+    color: var(--bsa-accent);
+  }
+
+  .bsa-head__text {
+    --color: var(--bsa-text);
+    color: var(--bsa-text);
+  }
+
+  .bsa-head__text > * {
+    margin-block: 0 14px;
+    color: inherit;
+  }
+
+  .bsa-head__text > :last-child {
+    margin-block-end: 0;
+  }
+
+  .bsa-head__text strong {
+    color: var(--bsa-heading);
+  }
+
+  .bsa-placeholder {
+    width: 100%;
+    height: 100%;
+    background: rgb(var(--color-foreground-rgb) / var(--opacity-5, 0.05));
+    fill: rgb(var(--color-foreground-rgb) / var(--opacity-30, 0.3));
+  }
+
+  /* Gentle reveal while scrolling, only where scroll-driven animations exist */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .bsa-reveal {
+        animation: bsa-reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 35%;
+      }
+    }
+  }
+
+  @keyframes bsa-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+{% endstylesheet %}

@@ -4,6 +4,7 @@
 
   @param {string} [variant] - What version of the menu to render. Defaults to header menu.
   @param {string} [transparent] - Show a transparent menu
+  @param {string} [product_sources] - Output of the `_mega-menu-products` blocks of the header section.
 {%- enddoc -%}
 
 {% liquid
@@ -21,6 +22,7 @@
     >
       {% render 'header-drawer',
         linklist: block_settings.menu,
+        product_sources: product_sources,
         data_header_drawer_type: 'mobile-drawer',
         block: block,
         section: section
@@ -85,11 +87,6 @@
         assign background_color_classes = background_color_classes | append: ' background-matches-parent'
       endif
 
-      if block_settings.menu_style == 'featured_collections'
-        assign ratio = block_settings.featured_collections_aspect_ratio
-      elsif block_settings.menu_style == 'featured_products'
-        assign ratio = block_settings.featured_products_aspect_ratio
-      endif
     %}
 
     {% capture children %}
@@ -145,24 +142,60 @@
                 class="menu-list__submenu-inner"
                 style="{% render 'submenu-font-styles', settings: block_settings %}"
               >
-                {% assign list_id = 'MegaMenuList-' | append: forloop.index %}
+                {% liquid
+                  assign list_id = 'MegaMenuList-' | append: forloop.index
+
+                  # Promotional cards whose Menu handle matches this top-level link (e.g. "shop")
+                  capture promo_cards
+                    render 'mega-menu-cards', section: section, link: link, variant: 'mega_menu', image_border_radius: image_border_radius
+                  endcapture
+
+                  # Featured products/collections are not used in the mega menu; cards take their place
+                  assign submenu_content_type = menu_content_type
+                  if submenu_content_type == 'featured_products' or submenu_content_type == 'featured_collections'
+                    assign submenu_content_type = 'text'
+                  endif
+
+                  # Collection products: links on the left, live product cards on the right.
+                  # Promotional cards added for this link keep priority.
+                  assign is_dynamic = false
+                  if submenu_content_type == 'collection_products'
+                    if promo_cards == blank
+                      assign is_dynamic = true
+                    endif
+                    assign submenu_content_type = 'text'
+                  endif
+
+                  assign grid_class = 'mega-menu__grid'
+                  if promo_cards != blank
+                    assign grid_class = 'mega-menu__grid mega-menu__grid--promo'
+                  endif
+                %}
                 <div class="mega-menu section section--full-width-margin section--{{ section.settings.section_width }}">
+                  {% if is_dynamic %}
+                    {% render 'mega-menu-dynamic',
+                      parent_link: link,
+                      product_sources: product_sources,
+                      id: list_id,
+                      fallback_url: block_settings.products_fallback_collection.url
+                    %}
+                  {% else %}
                   <div
-                    class="mega-menu__grid"
+                    class="{{ grid_class }}"
                     data-menu-grid-id="{{ list_id }}"
                   >
                     {% render 'mega-menu-list',
                       parent_link: link,
                       id: list_id,
-                      section: section,
                       grid_columns_count: 6,
                       grid_columns_count_tablet: 4,
                       grid_columns_count_collection_images: 8,
-                      menu_content_type: menu_content_type,
-                      content_aspect_ratio: ratio,
-                      image_border_radius: image_border_radius
+                      menu_content_type: submenu_content_type,
+                      image_border_radius: image_border_radius,
+                      promo_cards: promo_cards
                     %}
                   </div>
+                  {% endif %}
                 </div>
               </div>
             </div>
@@ -220,6 +253,13 @@
         type="module"
         fetchpriority="low"
       ></script>
+      {% if menu_content_type == 'collection_products' %}
+        <script
+          src="{{ 'mega-menu-products.js' | asset_url }}"
+          type="module"
+          fetchpriority="low"
+        ></script>
+      {% endif %}
     </header-menu>
 {% endcase %}
 
@@ -239,6 +279,7 @@
   #header-component[data-menu-style='drawer'] .header__drawer {
     display: flex;
     min-height: var(--header-drawer-min-height);
+    justify-content: center;
   }
 
   @media screen and (min-width: 750px) {
@@ -328,6 +369,7 @@
     cursor: pointer;
     height: 100%;
     margin-block: 0;
+    transition: 0.3s ease;
 
     &::after {
       content: '';
@@ -400,10 +442,54 @@
   }
 
   .menu-list__link-title {
+    position: relative;
     padding-inline: var(--gap-sm);
+    letter-spacing: 0.06em;
   }
+
+  /* Underline that draws in under the hovered, open or current top-level link */
+  .menu-list__link-title::after {
+    content: '';
+    position: absolute;
+    inset-inline: var(--gap-sm);
+    inset-block-end: -7px;
+    height: 1px;
+    background-color: currentcolor;
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 0.35s var(--ease-out-cubic);
+  }
+
+  .menu-list__list-item:is(:hover, :focus-within, :has([aria-expanded='true'])) .menu-list__link-title::after,
+  .menu-list__link[aria-current='page'] .menu-list__link-title::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+
+  /* Two classes: `.header a` resets transitions with a higher specificity than one class */
+  .menu-list .menu-list__link {
+    transition: color 0.35s var(--ease-out-cubic);
+  }
+
+  /* The open item keeps its color while the pointer is elsewhere in the header */
+  .menu-list .menu-list__list-item:where(:has([aria-expanded='true'])) .menu-list__link {
+    color: var(--menu-top-level-hover-color, var(--menu-top-level-font-color));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu-list .menu-list__link,
+    .menu-list__link-title::after {
+      transition: none;
+    }
+  }
+
   [slot='overflow'] .menu-list__link-title {
     padding-inline: 0;
+  }
+
+  [slot='overflow'] .menu-list__link-title::after {
+    inset-inline: 0;
+    inset-block-end: -5px;
   }
 
   .menu-list__list-item:not([slot='overflow']) {
@@ -434,9 +520,15 @@
 
   /* stylelint-disable-next-line selector-max-specificity */
   .menu-list:not(:has(.menu-list__list-item:hover)) .menu-list__link--active,
+  .menu-list .menu-list__list-item:where(:hover, :focus-within) .menu-list__link {
+    color: var(--menu-top-level-font-color);
+  }
+
+  /* Optional hover color for top-level menu links (header menu block setting) */
+  /* stylelint-disable-next-line selector-max-specificity */
   .menu-list .menu-list__list-item:where(:hover, :focus-within) .menu-list__link,
   .menu-list .menu-list__list-item:is([slot='more'], [slot='overflow']):has([aria-expanded='true']) .menu-list__link {
-    color: var(--menu-top-level-font-color);
+    color: var(--menu-top-level-hover-color, var(--menu-top-level-font-color));
   }
 
   .overflow-menu::part(list) {
@@ -576,9 +668,11 @@
          link is inside the trigger and this is simply ignored. */
       grid-area: left;
       grid-row: auto;
+      align-items: flex-start;
       height: min-content;
-      font-size: var(--font-size--xl);
-      transition: var(--submenu-content-animation);
+      min-height: 42px;
+      font-size: var(--menu-top-level-font-size-desktop);
+      transition: var(--submenu-content-animation), color 0.35s var(--ease-out-cubic);
     }
 
     .menu-list__submenu {
@@ -985,6 +1079,37 @@
       "placeholder": "t:settings.default"
     },
     {
+      "type": "color",
+      "id": "link_hover_color",
+      "label": "t:settings.menu_link_hover_color",
+      "placeholder": "t:settings.default"
+    },
+    {
+      "type": "color",
+      "id": "parent_link_color",
+      "label": "t:settings.parent_link_color",
+      "placeholder": "t:settings.default"
+    },
+    {
+      "type": "color",
+      "id": "parent_link_hover_color",
+      "label": "t:settings.parent_link_hover_color",
+      "placeholder": "t:settings.default"
+    },
+    {
+      "type": "color",
+      "id": "submenu_link_color",
+      "label": "t:settings.submenu_link_color",
+      "placeholder": "t:settings.default"
+    },
+    {
+      "type": "color",
+      "id": "submenu_link_hover_color",
+      "label": "t:settings.submenu_link_hover_color",
+      "placeholder": "t:settings.default",
+      "info": "t:info.menu_hover_color_default"
+    },
+    {
       "type": "header",
       "content": "t:content.typography"
     },
@@ -1101,9 +1226,19 @@
         {
           "value": "featured_collections",
           "label": "t:options.featured_collections"
+        },
+        {
+          "value": "collection_products",
+          "label": "t:options.collection_products"
         }
       ],
       "default": "collection_images"
+    },
+    {
+      "type": "collection",
+      "id": "products_fallback_collection",
+      "label": "t:settings.fallback_collection",
+      "info": "t:info.mega_menu_fallback_collection"
     },
     {
       "type": "select",
@@ -1155,7 +1290,7 @@
       "max": 32,
       "step": 1,
       "unit": "px",
-      "default": 0,
+      "default": 4,
       "visible_if": "{{ block.settings.menu_style != 'text' }}"
     },
     {
